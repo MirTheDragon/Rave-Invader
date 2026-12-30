@@ -28,7 +28,7 @@ All pictures are rendered by the game. Bosses are shown closer than you meet the
 
 | | Phone | Keyboard |
 |---|---|---|
-| Steer | Slide the left pad | A and D, or the arrows |
+| Steer | Slide the left pad, or double tap and hold it to tilt | A and D, or the arrows |
 | Fire | Push the right stick forward | Space |
 | Reload | Double tap the right stick, or tap once when empty | R |
 | Railgun, from form 4 | Rail button | W |
