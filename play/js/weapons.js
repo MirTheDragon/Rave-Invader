@@ -67,7 +67,7 @@ function drawWeapons2(){
  c.lineCap='round';
  for(const m of G.mis){const h=.35+.5*sin(min(1,m.t*1.4)*PI);for(let i=m.tr.length-1;i>0;i--){const a=place(...m.tr[i],h-.53),b=place(...m.tr[i-1],h-.53),f=1-i/m.tr.length;P();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.globalAlpha=f*.75;c.lineWidth=max(1,11*b[2]*unit*f);c.strokeStyle=hs(m.h+i*24,100,64);c.stroke()}}c.globalAlpha=1;
  const nose=place(G.u,tipZ(max(4,G.tier),.0)*SHS/DEPTH,GUNY);
- if(G.railC>0){const k=min(1,G.railC/ARMS.charge*1.3);for(let i=0;i<10;i++){const a=i/10*TAU+T*5,r=(1-k)*130*unit+8*unit;P();c.moveTo(nose[0]+cos(a)*r*1.5,nose[1]+sin(a)*r*1.5);c.lineTo(nose[0]+cos(a)*r,nose[1]+sin(a)*r);c.lineWidth=2.5*unit;c.strokeStyle=hs(i*36+T*300,100,68);c.stroke()}
+ if(G.railC>0||G.railN>0){const k=clamp(1-railWait()/(G.railC>0?G.railW:1))*.9+.1;for(let i=0;i<10;i++){const a=i/10*TAU+T*5,r=(1-k)*130*unit+8*unit;P();c.moveTo(nose[0]+cos(a)*r*1.5,nose[1]+sin(a)*r*1.5);c.lineTo(nose[0]+cos(a)*r,nose[1]+sin(a)*r);c.lineWidth=2.5*unit;c.strokeStyle=hs(i*36+T*300,100,68);c.stroke()}
   P();c.arc(nose[0],nose[1],(4+26*k)*unit,0,TAU);c.fillStyle=hs(T*500,100,70);c.fill();P();c.arc(nose[0],nose[1],(3+15*k)*unit,0,TAU);c.fillStyle='#fff';c.fill()}
  for(const R of G.rail||[]){const f=1-R.t/.9,pt=[],hu=R.i?R.i==1?120:-150:0,ws=1-.12*(R.i||0);if(f<=0)continue;for(let i=0;i<=26;i++)pt.push(place(R.u,lerp(tipZ(max(4,G.tier),0)*SHS/DEPTH,1.05,(i/26)**1.7),GUNY*(1-i/26)));
   const path=(w,s,al,o=0,h)=>{c.globalAlpha=al;for(let i=1;i<pt.length;i++){const a=pt[i-1],b=pt[i],q=j=>o?sin(j*1.15-R.t*26+h)*o*unit*pt[j][2]*(1+R.t*3):0;P();c.moveTo(a[0]+q(i-1),a[1]);c.lineTo(b[0]+q(i),b[1]);c.lineWidth=max(1,w*ws*b[2]*unit*f);c.strokeStyle=typeof s=='string'?s:hs(s+hu+i*30-T*400+7200,100,62);c.stroke()}};

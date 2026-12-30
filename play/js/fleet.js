@@ -2,7 +2,7 @@
    Five warships that come as bosses. The hulls are put together from simple solids (dyKit in dyson.js); one shader plates, lights, scars and
    burns them all. The hive ship is alive and comes from the monster kit instead.
    Kinds of surface (aG): 0 hull, 1 second hull colour, 2 light, 3 engine, 4 trim. */
-const FLF=GLWIN+`varying vec3 vO,vN,vW;varying float vG;uniform vec3 uA,uB,uL1,uE,uTr;uniform float uPl,uSc,uWin,uSeam,uSt,uDy,uT,uBeat,uBass,uFl,uLw;
+const FLF=GLWIN+`varying vec3 vO,vN,vW;varying float vG;uniform vec3 uA,uB,uL1,uE,uTr;uniform float uPl,uSc,uWin,uSeam,uSt,uDy,uT,uBeat,uBass,uFl,uLw,uDay;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=vec4(i.xy,i.z,0.);float a=h2(q.xy+q.z*17.3),b=h2(q.xy+vec2(1.,0.)+q.z*17.3),c=h2(q.xy+vec2(0.,1.)+q.z*17.3),d=h2(q.xy+1.+q.z*17.3);float z=q.z+1.;float e=h2(q.xy+z*17.3),g=h2(q.xy+vec2(1.,0.)+z*17.3),h=h2(q.xy+vec2(0.,1.)+z*17.3),k=h2(q.xy+1.+z*17.3);return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,k,f.x),f.y),f.z);}
 void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;vec3 on=abs(normalize(cross(dFdx(vO),dFdy(vO))));vec2 p=on.y>on.x&&on.y>on.z?vO.xz:on.x>on.z?vO.zy:vO.xy;p*=uSc;
@@ -22,10 +22,13 @@ void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n
  // wounds: the hull glows where it has been shot open, more with every stage
  float hurt=smoothstep(.50-.13*uSt,.34-.13*uSt,noi)*step(.5,uSt);c=mix(c,vec3(1.,.34,.06)*(.25+1.1*smoothstep(.4,.75,n3(vO*2.3+vec3(0.,uT*.7,0.)))),hurt*.8*step(vG,1.5));
  if(uDy>0.)c+=vec3(1.,.55,.15)*smoothstep(uDy*1.15+.10,uDy*1.15,noi)*2.;
- c+=vec3(.5)*uFl;gl_FragColor=vec4(c,1.);}`;
+ c+=vec3(.5)*uFl;
+ // out in the open under a high sun: plain daylight, and the haze of the coast with distance
+ if(uDay>0.){vec3 e=vG>1.5&&vG<3.5?c:base*(vec3(.42,.52,.66)*(.75+.35*n.y)+vec3(1.45,1.36,1.18)*d)*(1.-.4*seam)+vec3(.5)*sp*.4;float D=length(cameraPosition-vW);c=mix(c,mix(e,vec3(.70,.82,.91),1.-exp(-D*D*1.6e-6)),uDay);}
+ gl_FragColor=vec4(c,1.);}`;
 // The hull material. C: a, b hull colours, l light, e engines, t trim, sc plate size, win windows, seam light in the seams. vs: another vertex shader.
 const FLV=`attribute float aG;varying vec3 vO,vN,vW;varying float vG;`;
-function flMat(C,vs,more={}){const V=a=>({value:V3(...a)}),u={uA:V(C.a),uB:V(C.b),uL1:V(C.l),uE:V(C.e||C.l),uTr:V(C.t||[.5,.4,.25]),uSc:{value:C.sc||1},uWin:{value:C.win??.2},uSeam:{value:C.seam||0},uSt:{value:0},uDy:{value:0},uFl:{value:0},uSway:{value:C.sway||0},uPl:{value:C.pl??1},uLw:{value:C.lw??1},...more};
+function flMat(C,vs,more={}){const V=a=>({value:V3(...a)}),u={uA:V(C.a),uB:V(C.b),uL1:V(C.l),uE:V(C.e||C.l),uTr:V(C.t||[.5,.4,.25]),uSc:{value:C.sc||1},uWin:{value:C.win??.2},uSeam:{value:C.seam||0},uSt:{value:0},uDy:{value:0},uFl:{value:0},uSway:{value:C.sway||0},uPl:{value:C.pl??1},uLw:{value:C.lw??1},uDay:{value:0},...more};
  return[mat({side:THREE.DoubleSide,uniforms:{...common(),...u},vertexShader:FLV+(vs||`uniform float uSway,uT;void main(){vO=position;vG=aG;vec3 p=position;float q=max(0.,length(p)-4.)*uSway;p+=vec3(sin(uT*1.1+p.z*.4+p.x*.3),cos(uT*.9+p.z*.35+p.x*.4),sin(uT*.8+p.y*.5)*.6)*q;if(aG>4.5)p+=normal*.09*sin(uT*2.3+position.x*1.7+position.y*2.3+position.z);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}`),fragmentShader:FLF}),u]}
 /* flagship(d): a titan made of hull parts. col: colours of the shader. parts: [callback for dyKit, ...]; pose(g,meshes,t,b,B,dt) moves them. glow: [radius, place] soft light. */
 function flagship(d){titan({beat:escortBeat,h:9,vz:.95,steady:.75,hw:.62,grow:.15,...d,build:()=>{

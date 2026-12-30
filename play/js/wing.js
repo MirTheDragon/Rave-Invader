@@ -29,11 +29,23 @@ function drawWing2(){c.lineCap='round';for(const s of WG.shots){const a=place(s.
 
 /* The railgun has its own trigger. It is slow to recharge, and nothing in its way survives. */
 const RAIL={from:4,rest:[0,0,0,0,18,17,16,15,14],dmg:[0,0,0,0,40,46,52,60,75],w:.13};
-function railPull(){if(G.mode!='play'||G.tier<RAIL.from||G.railC>0)return;if(G.railT>0){const[x,y]=arch(G.u,80*unit);if(G.texts.length<2)pop(x,y,`RAILGUN ${Math.ceil(G.railT)}s`,200,.8);return}G.railC=.001;G.railG=0}
+function railPull(){if(G.mode!='play'||G.tier<RAIL.from||G.railC>0)return;if(G.railT>0){const[x,y]=arch(G.u,80*unit);if(G.texts.length<2)pop(x,y,`RAILGUN ${Math.ceil(G.railT)}s`,200,.8);return}G.railC=.001;G.railG=0;G.railW=max(.05,railWait());fxRing(...arch(G.u,22*unit),70*unit,190,.35,7);try{navigator.vibrate?.(12)}catch{}}
 // Form 7 fires two rails on one charge and form 8 three, so fast that they stand in the air together. Each one after the first hits a little less hard.
 const RBURST=[1,1,1,1,1,1,1,2,3],RLESS=.85;
-// Rails land on the bass: on the next half beat, or right on a bass hit that is really heard. The first one never waits longer than it takes to charge.
-function railDue(dt,lo,hi){const n=floor(M.pos*2),beat=n>(G.rail8??n),hit=M.mic&&!M.silent&&M.onset>(G.railH??M.onset);G.rail8=n;G.railH=M.onset;if(!(G.railC>0||G.railN>0))return false;G.railG+=dt;return G.railG>=lo&&(beat||hit)||G.railG>=hi}
+/* Rails land on the slowest steady pulse of the bass. Every beat of a group of four has its own memory of how hard the bass comes in there.
+   If one of the four stands out the pulse is a whole bar, if every other one does it is half a bar, otherwise it is the beat. It is never
+   faster than SLOW[0] seconds, and never so slow that the trigger feels dead. The first rail waits for it too, and charges up to it. */
+const SLOW=[.62,2.1],SP={e:new Float32Array(4),n:0,up:0,was:0,p:2,o:0,t:0};
+function slowPulse(dt){const q=SP,n=floor(M.pos+.25);q.up+=max(0,M.bass-q.was)+M.bass*dt*2;q.was=M.bass;if(n==q.n)return;
+ {const i=((q.n%4)+4)%4;if(n==q.n+1)q.e[i]=lerp(q.e[i],q.up,.22);q.up=0;q.n=n}
+ const e=q.e,b=60/M.bpm,m=(e[0]+e[1]+e[2]+e[3])/4+1e-4,top=e.indexOf(max(...e)),rest=(m*4-e[top])/3,h=e[0]+e[2]>e[1]+e[3]?0:1,hi=max(e[0]+e[2],e[1]+e[3]),lo=min(e[0]+e[2],e[1]+e[3]);
+ let p=e[top]>rest*1.45&&e[top]>e[(top+2)%4]*1.35?4:hi>lo*1.18?2:1;while(b*p<SLOW[0]&&p<4)p*=2;while(b*p>SLOW[1]&&p>1)p/=2;
+ // stay with a pulse once it is found: a new one has to hold for eight beats
+ const o=p==4?(e[top]>e[q.o%4]*1.15||q.p!=4?top:q.o%4):p==2?(hi>lo*1.12?h:q.o%2):0;if(p!=q.p||o!=q.o){if(++q.t>=8&&!(G.railC>0||G.railN>0)){q.p=p;q.o=o;q.t=0}}else q.t=0}
+const railBeat=()=>(M.pos-SP.o)/SP.p; // counts the pulses
+// Time for the next rail? The last way out is for a beat that is lost while it waits.
+function railDue(dt,lo){const n=floor(railBeat()+.02),beat=n>(G.rail8??n);G.rail8=n;if(!(G.railC>0||G.railN>0))return false;G.railG+=dt;return G.railG>=lo&&beat||G.railG>=SLOW[1]*1.25}
+const railWait=()=>1-(railBeat()+.02)%1; // how much of the pulse is still to go
 function railShot(){const t=G.tier;G.railC=0;G.railT=RAIL.rest[t];G.railN=RBURST[t]-1;G.railG=0;railOne(0)}
 function railOne(i){const t=G.tier,dmg=RAIL.dmg[t]*RLESS**i,u=clamp(G.u+[0,-.045,.045][i],-1,1),hue=[190,310,45][i];(G.rail??=[]).push({u,t:0,i});G.shake=max(G.shake,1-.15*i);IN.cock=1;G.stop=i?.03:.07;G.boost=max(G.boost||0,.8+.2*i);try{navigator.vibrate?.(i?[45]:[30,30,90])}catch{}
  for(let k=0;k<5;k++)flare(u,.05+k*.17,hue+k*30,8,.6);if(RBURST[t]>1){const[x,y]=place(u,.05,GUNY);fxRing(x,y,(150+45*i)*unit,hue,.4,11);fxSparks(x,y,12,560*unit,hue)}
@@ -52,10 +64,10 @@ function railStun(B,i){if(B.dying||B.shift>0||!B.def)return;if(SHIPS.has(B.type)
  const[x,y,q]=place(B.u,B.vz??B.z,2);fxRing(x,y,230*unit*(.4+q),195,.6,12);flare(B.u,B.z,195,7,.6);pop(0,0,n?'ATTACK BROKEN':'STUNNED',190,1.2)}
 // Lightning crawls over a stunned boss.
 function drawStun(){const B=G.boss;if(!B||!(B.stun>0))return;const[x,y,q]=place(B.u,B.vz??B.z,2.2),R=(150+240*q)*unit*.55,k=min(1,B.stun*3);c.lineCap=c.lineJoin='round';for(let i=0;i<6;i++){const s=floor(T*16)+i*7.3,h=n=>{const v=sin((s+n)*127.1)*43758.5;return v-floor(v)};let a=h(1)*TAU,r=R*(.5+.5*h(2));P();for(let j=0;j<6;j++){const X=x+cos(a)*r,Y=y+sin(a)*r*.8;j?c.lineTo(X,Y):c.moveTo(X,Y);a+=.32+.2*h(j+3);r=clamp(r+R*(h(j+9)-.5)*.7,R*.3,R*1.15)}c.globalAlpha=k*.5;c.lineWidth=6*unit;c.strokeStyle='#38b6ff';c.stroke();c.globalAlpha=k;c.lineWidth=1.8*unit;c.strokeStyle='#f0fbff';c.stroke()}c.globalAlpha=1}
-function stepRail(dt){if(G.tier<RAIL.from){G.railC=G.railN=0;return}
- const due=railDue(dt,.12,G.railC>0?ARMS.charge:.36);if(G.railN>0&&due){G.railG=0;railOne(RBURST[G.tier]-G.railN>0?RBURST[G.tier]-G.railN:1);G.railN--}
+function stepRail(dt){slowPulse(dt);if(G.tier<RAIL.from){G.railC=G.railN=0;return}
+ const due=railDue(dt,G.railN>0?.3:.1);if(G.railN>0&&due){G.railG=0;railOne(RBURST[G.tier]-G.railN>0?RBURST[G.tier]-G.railN:1);G.railN--}
  if(G.railC>0){G.railC+=dt;if(due)railShot()}else if(G.railT>0&&(G.railT-=dt)<=0){G.railT=0;const[x,y]=arch(G.u,84*unit);pop(x,y,'RAILGUN READY',190,1);fxRing(...arch(G.u,22*unit),90*unit,190,.5,7)}}
-function railHud(){const b=$('rail'),on=G.tier>=RAIL.from;if(b.hidden==on)b.hidden=!on;if(!on)return;const k=1-clamp(G.railT/RAIL.rest[G.tier]),s=G.railT>0?`${Math.ceil(G.railT)}`:RBURST[G.tier]>1?`Rail x${RBURST[G.tier]}`:'Rail';b.style.setProperty('--k',k.toFixed(2));b.classList.toggle('ready',G.railT<=0);if($('rl').textContent!=s)$('rl').textContent=s}
+function railHud(){const b=$('rail'),on=G.tier>=RAIL.from;if(b.hidden==on)b.hidden=!on;if(!on)return;const k=1-clamp(G.railT/RAIL.rest[G.tier]),s=G.railC>0?'Armed':G.railN>0?`${G.railN} more`:G.railT>0?`${Math.ceil(G.railT)}`:RBURST[G.tier]>1?`Rail x${RBURST[G.tier]}`:'Rail';b.style.setProperty('--k',k.toFixed(2));b.classList.toggle('ready',G.railT<=0||G.railN>0);if($('rl').textContent!=s)$('rl').textContent=s}
 $('rail').addEventListener('pointerdown',e=>{e.preventDefault();railPull()});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k=='w'||k=='arrowup'||k=='e'||k=='f')&&!e.repeat&&G.mode=='play'){railPull();e.preventDefault()}});
 

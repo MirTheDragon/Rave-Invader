@@ -1,5 +1,5 @@
 /* ---------- THE HOME WORLD: everything around the launch ----------
-   The city under the pad, the launch tower, the shipyard station the ship passes on its way out, and the defence platforms above the planet.
+   The coast around the pad, the launch tower with its crane, the shipyard station the ship passes on its way out, and the defence platforms above the planet.
    launch.js moves them and films them. YD.seed gives the same world every time. */
 const YD={},ydR=(()=>{let s=7;return(a=0,b=1)=>{s=(s*16807)%2147483647;return a+(b-a)*(s/2147483647)}})();
 // a square lattice mast: legs, rings and crossed struts. x, z: where. w: half width. n floors of h
@@ -7,36 +7,52 @@ function ydMast(a,x,z,w,n,h,y0=0,t=.3){for(const i of[-w,w])for(const j of[-w,w]
  for(let k=0;k<=n;k++){const y=y0+k*h;for(const s of[-w,w]){a(FL3.box,[x,y,z+s],[0,0,0],[w*2,t*.7,t*.7],0);a(FL3.box,[x+s,y,z],[0,0,0],[t*.7,t*.7,w*2],0);if(k<n){const L=hypot(w*2,h),q=Math.atan2(h,w*2);for(const d of[1,-1]){if(d<0&&k%3)continue;a(FL3.box,[x,y+h/2,z+s],[0,0,q*d],[L,t*.42,t*.42],0);a(FL3.box,[x+s,y+h/2,z],[q*d,0,0],[t*.42,t*.42,L],0)}}}}}
 // small machinery scattered over a cylinder's skin
 function ydGreeb(a,r,y0,y1,n,s=1){for(let i=0;i<n;i++){const t=ydR()*TAU,y=ydR(y0,y1),k=ydR();a(FL3.box,[cos(t)*r,y,sin(t)*r],[0,-t,0],[ydR(.05,.16)*s,ydR(.2,1.1)*s,ydR(.12,.5)*s],k<.12?2:k<.5?1:k<.8?4:0)}}
-function ydTower(){return dyKit(a=>{const X=-13.5,w=3.6,h=5.2,n=15;ydMast(a,X,0,w,n,h,0,.62);
- a(FL3.box,[X,n*h/2,0],[0,0,0],[2.6,n*h,2.6],1);for(const s of[-1,1])a(FL3.box,[X+s*1.36,n*h/2,1.36],[0,0,0],[.12,n*h,.12],2); // lift shaft with light rails
- for(let i=1;i<n;i++){const y=i*h;a(FL3.box,[X,y,0],[0,0,0],[w*2.1,.16,w*2.1],1);a(FL3.box,[X+w+1.1,y,0],[0,0,0],[2.2,.2,w*2.4],0);a(FL3.box,[X+w+2.15,y+.65,0],[0,0,0],[.08,.08,w*2.4],4);if(i%2)a(FL3.box,[X+w+2.2,y+.16,0],[0,0,0],[.12,.12,w*2.2],2);
-  for(let k=0;k<3;k++){const sd=ydR()<.5?-1:1,b=[ydR(1.2,3.2),ydR(1.2,3.6),ydR(1.4,3.4)];a(FL3.box,[X+ydR(-2.5,1.5),y+b[1]/2+.1,sd*(w+b[2]/2-.4)],[0,0,0],b,ydR()<.5?0:1);a(FL3.box,[X+ydR(-2.5,1.5),y+1.2,sd*(w+b[2]-.35)],[0,0,0],[1.1,.22,.12],2)}}
- for(const[x,z,r]of[[X-w-.7,2,.34],[X-w-.7,.9,.22],[X-w-.7,-.6,.5],[X-w-.8,-2.2,.3]]){a(FL3.cyl,[x,n*h/2,z],[0,0,0],[r,n*h,r],4);for(let i=1;i<9;i++)a(FL3.cyl,[x,i*n*h/9,z],[0,0,0],[r*1.35,.35,r*1.35],1)}
- // crane, head house, antennas
- const T=n*h;a(FL3.box,[X,T+2.4,0],[0,0,0],[9.6,4.6,9],1);a(FL3.box,[X,T+2.4,4.55],[0,0,0],[8,.9,.1],2);a(FL3.box,[X+4.85,T+2.4,0],[0,0,0],[.1,.9,7],2);a(FL3.box,[X,T+5.1,0],[0,0,0],[11,.6,10.4],0);
- for(let i=0;i<10;i++){const x=X+4+i*2.1;for(const s of[-.8,.8]){a(FL3.box,[x,T+7,s],[0,0,0],[2.1,.26,.26],0);a(FL3.box,[x,T+8.6,s*.5],[0,0,0],[2.1,.22,.22],0);a(FL3.box,[x,T+7.8,s*.75],[0,0,i%2?.65:-.65],[2.5,.14,.14],0)}}a(FL3.box,[X-6,T+7.3,0],[0,0,0],[7,2.4,3],1);a(FL3.cyl,[X+13.5,T+1.5,0],[0,0,0],[.07,11,.07],4);a(FL3.box,[X+13.5,T-4.2,0],[0,0,0],[1.4,1,1.4],4);a(FL3.box,[X+24.6,T+7.3,0],[0,0,0],[.5,.5,1.9],2);
- for(const[x,z,l]of[[-2,-3,11],[2,3,8],[-3,3,6]]){a(FL3.cyl,[X+x,T+5+l/2,z],[0,0,0],[.10,l,.10],4);a(FL3.oct,[X+x,T+5+l,z],[0,0,0],[.26,.5,.26],2)}
- // a second mast behind, tanks, and floodlights
- ydMast(a,-3,-15,2.1,11,4.6,0,.42);a(FL3.box,[-3,26,-15],[0,0,0],[1.6,51,1.6],1);a(FL3.box,[-8,40,-8.5],[0,.86,0],[13,.5,1.4],0);a(FL3.box,[-8,20,-8.5],[0,.86,0],[13,.5,1.4],0);a(FL3.oct,[-3,52.6,-15],[0,0,0],[.4,.8,.4],2);
- for(let i=0;i<5;i++){a(FL3.sph,[10+i%3*6.4,1.6,-15-floor(i/3)*7],[0,0,0],[2.8,2.8,2.8],i%2?0:4);a(FL3.cyl,[10+i%3*6.4,-.4,-15-floor(i/3)*7],[0,0,0],[2.2,2.2,2.2],1)}
- for(const[x,z]of[[13,9],[13,-9],[-20,12]]){a(FL3.cyl,[x,8,z],[0,0,0],[.22,18,.22],0);a(FL3.box,[x,17,z],[0,Math.atan2(-x,-z),0],[3,1.6,.4],1);a(FL3.box,[x*.985,17,z*.97],[.2,Math.atan2(-x,-z),0],[2.6,1.2,.3],2)}
- // the pad: a deep round table with ribs, and the flame trench
- a(new THREE.CylinderGeometry(1,1.12,1,48),[0,-3,0],[0,0,0],[24,5.6,24],1);a(FL3.tor(23.6,.22,72),[0,-.1,0],[PI/2,0,0],[1,1,1],2);a(FL3.tor(17,.12,64),[0,-.14,0],[PI/2,0,0],[1,1,1],4);for(let i=0;i<24;i++){const t=i/24*TAU;a(FL3.box,[cos(t)*24.6,-3,sin(t)*24.6],[0,-t,0],[1.6,5.8,.9],0)}
- a(FL3.box,[0,.0,0],[0,0,0],[8.6,.35,8.6],4);for(const x of[-1,1])for(const z of[-1,1]){a(FL3.box,[x*3.9,1.3,z*3.9],[z*.3,0,-x*.3],[.8,3.2,.8],0);a(FL3.box,[x*4.4,2.4,z*4.4],[0,PI/4,0],[.3,.3,.3],2)}})}
+const YDT={x:-10,w:2.5,h:4,n:8};
+function ydTower(){return dyKit(a=>{const{x:X,w,h,n}=YDT,T=n*h;ydMast(a,X,0,w,n,h,0,.44);
+ a(FL3.box,[X,T/2,0],[0,0,0],[1.9,T,1.9],1);for(const s of[-1,1])a(FL3.box,[X+s*1.0,T/2,1.0],[0,0,0],[.09,T,.09],2); // lift shaft with light rails
+ for(let i=1;i<n;i++){const y=i*h;a(FL3.box,[X,y,0],[0,0,0],[w*2.1,.13,w*2.1],0);a(FL3.box,[X+w+.5,y,0],[0,0,0],[1.1,.15,w*2.3],0);a(FL3.box,[X+w+1,y+.55,0],[0,0,0],[.06,.06,w*2.3],4);
+  for(let k=0;k<2;k++){const sd=ydR()<.5?-1:1,b=[ydR(.9,2.3),ydR(1,2.4),ydR(.9,2)];a(FL3.box,[X+ydR(-1.6,1),y+b[1]/2+.1,sd*(w+b[2]/2-.3)],[0,0,0],b,ydR()<.5?0:1)}}
+ for(const[x,z,r]of[[X-w-.5,1.5,.24],[X-w-.5,.6,.16],[X-w-.5,-.5,.35]]){a(FL3.cyl,[x,T/2,z],[0,0,0],[r,T,r],4);for(let i=1;i<7;i++)a(FL3.cyl,[x,i*T/7,z],[0,0,0],[r*1.35,.28,r*1.35],1)}
+ a(FL3.box,[X,T+.2,0],[0,0,0],[6.2,.4,6.2],0);a(FL3.cyl,[X,T+1.1,0],[0,0,0],[1.5,1.8,1.5],1); // the crane turns on this
+ // a slim mast behind, joined to the tower, and three tall lightning masts around the pad
+ ydMast(a,-2.5,-12,1.4,7,3.8,0,.30);for(const y of[13,24])a(FL3.box,[-6.2,y,-6.8],[0,.95,0],[10.5,.34,.9],0);
+ for(const[x,z]of[[21,-19],[-27,-17],[-24,18]]){ydMast(a,x,z,.9,9,4,-4,.20);a(FL3.cyl,[x,37,z],[0,0,0],[.16,10,.16],0);a(FL3.oct,[x,42.4,z],[0,0,0],[.35,.7,.35],2)}
+ // the pad: a raised concrete table with a flame trench
+ a(new THREE.CylinderGeometry(1,1.45,1,8),[0,-2.8,0],[0,PI/8,0],[23,5.2,23],0);a(FL3.box,[0,-.1,0],[0,0,0],[6.2,.3,30],1);a(FL3.box,[0,.05,0],[0,0,0],[6.6,.35,6.6],4);
+ for(const x of[-1,1])for(const z of[-1,1]){a(FL3.box,[x*2.9,.9,z*2.9],[z*.3,0,-x*.3],[.6,2.2,.6],0);a(FL3.box,[x*3.3,1.7,z*3.3],[0,PI/4,0],[.24,.24,.24],2)}
+ for(let i=0;i<8;i++){const t=i/8*TAU+PI/8;for(const y of[.35,.95])a(FL3.box,[cos(t)*20.4,y,sin(t)*20.4],[0,-t,0],[.07,.07,15],1);for(let k=-3;k<=3;k++)a(FL3.box,[cos(t)*20.4-sin(t)*k*2.3,.4,sin(t)*20.4+cos(t)*k*2.3],[0,-t,0],[.08,1.1,.08],1)}})}
+// The crane on top of the tower, turning about its own foot. It hangs over the rocket along +x until the countdown starts
+function ydCrane(){return dyKit(a=>{a(FL3.box,[0,3,0],[0,0,0],[4.2,2.3,3],4);a(FL3.box,[1.6,3,1.55],[0,0,0],[1.4,1.1,.1],2);
+ for(let i=0;i<9;i++){const x=2.8+i*1.7;for(const s of[-.6,.6]){a(FL3.box,[x,4.1,s],[0,0,0],[1.7,.2,.2],4);a(FL3.box,[x,5.4,s*.4],[0,0,0],[1.7,.17,.17],4);a(FL3.box,[x,4.75,s*.7],[0,0,i%2?.65:-.65],[2.1,.11,.11],4)}}
+ a(FL3.box,[-4.3,4.4,0],[0,0,0],[5,.5,1.6],4);a(FL3.box,[-6.2,3.6,0],[0,0,0],[1.8,1.8,2],1);a(FL3.cyl,[10.2,1.9,0],[0,0,0],[.05,4.4,.05],1);a(FL3.box,[10.2,-.4,0],[0,0,0],[.9,.7,.9],1);a(FL3.box,[17.6,4.4,0],[0,0,0],[.35,.35,1.4],2)})}
+// White buildings: the tall assembly hall, tanks, a water tower, and more launch pads with rockets down the beach
+function ydSite(){return dyKit(a=>{const G0=-5,{box,cyl,sph}=FL3;
+ {const x=-240,z=-34;a(box,[x,G0+34,z],[0,0,0],[62,68,70],0);a(box,[x+4,G0+24,z],[0,0,0],[70,48,54],0);for(const s of[-1,1]){a(box,[x+s*15,G0+30,z+35.2],[0,0,0],[13,56,.8],1);a(box,[x+31.3,G0+30,z+s*17],[0,0,0],[.8,56,13],1)}a(box,[x,G0+63,z+35.3],[0,0,0],[50,3,.8],2);a(box,[x+66,G0+7,z+16],[0,0,0],[54,14,26],0);a(box,[x+66,G0+8,z+29.2],[0,0,0],[48,4,.6],1)}
+ for(let i=0;i<3;i++){const x=46+i*13,z=-28-i*5;a(sph,[x,G0+7,z],[0,0,0],[5.2,5.2,5.2],0);for(let k=0;k<5;k++){const t=k/5*TAU;a(cyl,[x+cos(t)*4,G0+3,z+sin(t)*4],[0,0,0],[.3,6,.3],1)}}
+ {const x=-46,z=-34;a(cyl,[x,G0+11,z],[0,0,0],[1.1,22,1.1],0);a(sph,[x,G0+25,z],[0,0,0],[5.4,4.6,5.4],0);a(cyl,[x,G0+25,z],[0,0,0],[5.5,.6,5.5],2)}
+ for(const[x,z,k]of[[-120,-88,1],[165,-96,1.1],[300,-104,1],[470,-112,1.2],[-420,-100,1.2],[680,-122,1.2]]){a(cyl,[x,G0+1.5,z],[0,0,0],[17*k,3,17*k],4);a(cyl,[x,G0+16*k,z],[0,0,0],[2*k,26*k,2*k],0);a(FL3.cone,[x,G0+32*k,z],[0,0,0],[2*k,6*k,2*k],1);for(const s of[-1,1])a(cyl,[x+s*3*k,G0+10*k,z],[0,0,0],[1*k,15*k,1*k],0);a(box,[x-9*k,G0+20*k,z],[0,0,0],[5*k,40*k,5*k],1);for(let i=0;i<4;i++)a(box,[x-5*k,G0+(9+i*7)*k,z],[0,0,0],[6*k,.9*k,1.4*k],4)}
+ for(let i=0;i<16;i++){const t=i*2.4,r=75+i*13,x=cos(t)*r,z=Math.abs(sin(t))*r*.9+34;a(box,[x,G0+2,z],[0,ydR(0,3),0],[ydR(8,18),ydR(4,8),ydR(7,14)],i%4?0:4)}})}
 
-/* The city: towers to the horizon. Their windows are the music: every block listens to one octave and lights up as high as it plays. */
-function ydCity(par,UU){
- const box=new THREE.BoxGeometry(1,1,1);box.translate(0,.5,0);const N=1300,D=[];for(let i=0;i<N;i++){let r=52+620*ydR()**1.25,t=ydR()*TAU;const b=ydR();while(r<190&&abs(((t-1.03+PI*5)%TAU)-PI)<.36)t=ydR()*TAU;/* a clear view for the wide shot */D.push([cos(t)*r,sin(t)*r,ydR(5,15)*(1+r*.0016),b<.8?ydR(8,34):b<.97?ydR(36,85):ydR(100,170)])}
- const m=o=>mat({transparent:true,uniforms:UU,...o}),g=instanced(box,N,i=>D[i],4);
- const FOG=`uniform float uCf,uT,uBeat;uniform float uOct[9];vec3 fog(vec3 c,vec3 w){vec3 d=w-cameraPosition;float D=length(d),s=max(dot(d/D,normalize(vec3(.30,.0,-1.))),0.);return mix(c,mix(vec3(.035,.06,.17),vec3(.62,.27,.18),pow(s,6.)),1.-exp(-D*D*.0000052));}float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`;
- const o=new THREE.Mesh(g,m({vertexShader:`attribute vec4 aI;varying vec3 q,w,n;varying vec4 k;void main(){vec3 s=vec3(aI.z,aI.w,aI.z*(.7+.6*fract(aI.x*.37)));float c=1.;if(position.y>.5&&fract(aI.y*1.7)<.5)c=.72;q=position*s;n=normal;k=vec4(fract(aI.x*.713),fract(aI.y*.531),aI.w,aI.z);vec3 p=vec3(aI.x,-5.,aI.y)+q*vec3(c,1.,c);w=(modelMatrix*vec4(p,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
- fragmentShader:FOG+`varying vec3 q,w,n;varying vec4 k;void main(){vec2 p=abs(n.y)>.5?q.xz:abs(n.x)>.5?q.zy:q.xy;vec3 c=vec3(.055,.06,.075)*(.5+.8*max(dot(n,normalize(vec3(.35,.5,-.6))),0.))*(.7+.6*hh(floor(p*vec2(.35,.12))+k.xy*9.));
-  if(abs(n.y)<.5){vec2 g=p*vec2(1.1,.8),i=floor(g),f=abs(fract(g)-.5);float r=hh(i+k.xy*57.),h=q.y/k.z;int o=int(k.x*8.99);float lv=smoothstep(h-.05,h+.12,.25+uOct[o]*.95),px=max(fwidth(g.x),fwidth(g.y)),on=step(.62,r)*step(f.x,.30)*step(f.y,.26);on=mix(on,.12,smoothstep(.35,1.1,px));
-   c+=mix(vec3(1.,.66,.30),vec3(.45,.8,1.),step(.72,k.y))*on*(.25+1.0*lv);c+=mix(vec3(1.,.35,.12),vec3(.2,.7,1.),step(.6,k.x))*smoothstep(.10,.03,abs(fract(q.y/k.z*3.+k.y)-.5))*.35*(.4+uBeat)*step(60.,k.z);}
-  else c+=vec3(1.,.15,.1)*step(34.,k.z)*smoothstep(1.4,.6,length(q.xz))*(.4+uBeat);gl_FragColor=vec4(fog(c,w),uCf);}`}));o.frustumCulled=false;o.renderOrder=-4;par.add(o);
- // streets, with traffic running along them
- const pl=new THREE.PlaneGeometry(1500,1500);pl.rotateX(-PI/2);const f=new THREE.Mesh(pl,m({depthWrite:false,vertexShader:`varying vec3 w,l;void main(){l=position;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
- fragmentShader:FOG+`varying vec3 w,l;void main(){vec2 p=l.xz/22.,f=abs(fract(p)-.5),i=floor(p);float px=max(fwidth(p.x),fwidth(p.y)),s=1.-smoothstep(.0,1.,px*2.);vec2 L=smoothstep(.05+px,.0,f);float run=.4+.6*step(.6,fract(l.x*.05+hh(i.yy)*7.-uT*.9)),ru2=.4+.6*step(.6,fract(l.z*.05+hh(i.xx)*7.+uT*.9));vec3 c=vec3(.014,.016,.022)+vec3(1.,.55,.22)*(L.y*run+L.x*ru2)*.55+vec3(.6,.3,.12)*.10*(1.-s);float r=length(l.xz);gl_FragColor=vec4(fog(c,w),uCf*smoothstep(745.,560.,r));}`}));f.position.y=-5;f.frustumCulled=false;f.renderOrder=-5;par.add(f)}
+/* The coast: flat green land with lagoons, a beach, surf, and the open sea out to the horizon. Bushes near the pad give it scale. */
+function ydCoast(par,UU){const HZ='vec3(.70,.82,.91)',m=o=>mat({transparent:true,uniforms:UU,...o}),pl=new THREE.PlaneGeometry(8000,8000);pl.rotateX(-PI/2);
+ const f=new THREE.Mesh(pl,m({depthWrite:false,vertexShader:`varying vec3 w,l;void main(){l=position;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+ fragmentShader:`varying vec3 w,l;uniform float uCf,uT,uBeat,uTh,uS;uniform sampler2D uN;float sg(vec2 p,vec2 a,vec2 b){vec2 u=p-a,v=b-a;return length(u-v*clamp(dot(u,v)/dot(v,v),0.,1.));}
+ void main(){vec2 p=l.xz;float r=length(p),D=length(w-cameraPosition),a=texture2D(uN,p*.0011).g,b=texture2D(uN,p*.0062+.3).g,e=mix(.5,texture2D(uN,p*.041).g,smoothstep(700.,60.,D)),g=mix(.5,texture2D(uN,p*.31).g,smoothstep(110.,10.,D));
+  float sh=p.y+128.+110.*(a-.5)+16.*(b-.5);// how far from the water line, sea below 0
+  vec3 c=mix(vec3(.15,.23,.09),vec3(.36,.38,.19),smoothstep(.35,.65,b*.6+e*.4))*(.72+.56*e)*(.8+.4*g);
+  c=mix(c,vec3(.12,.18,.08),smoothstep(.55,.62,e)*.6);
+  float lg=smoothstep(.535,.555,texture2D(uN,p*.0021+.61).g+.10*(b-.5))*smoothstep(52.,75.,r)*smoothstep(8.,30.,sh);
+  vec3 v=normalize(w-cameraPosition),wt=mix(vec3(.05,.24,.33),${HZ},.12+.70*pow(1.-abs(v.y),5.));c=mix(c,vec3(.62,.58,.42),smoothstep(0.,.5,lg)*.6);c=mix(c,wt*vec3(.95,1.05,1.),smoothstep(.45,.9,lg));
+  // concrete round the pad, the wide gravel way to the assembly hall, and the road along the beach
+  float cr=sg(p,vec2(-20.,6.),vec2(-205.,-8.)),rd=min(abs(p.y+62.-14.*sin(p.x*.006)),sg(p,vec2(8.,20.),vec2(60.,900.)));
+  c=mix(c,vec3(.62,.60,.55)*(.85+.3*g),smoothstep(6.8,6.,cr)*(1.-.45*smoothstep(1.2,.6,cr)));c=mix(c,vec3(.36,.37,.38),smoothstep(2.4,1.8,rd));c=mix(c,vec3(.64,.63,.60)*(.82+.24*e+.12*g),smoothstep(39.,37.5,r+3.*(e-.5)));
+  c=mix(c,vec3(.93,.86,.70)*(.88+.2*e),smoothstep(26.,12.,sh+10.*(e-.5)));
+  if(sh<3.){float dp=clamp(-sh/420.,0.,1.),wv=texture2D(uN,p*.017+vec2(0.,uT*.010)).g-texture2D(uN,p*.023-vec2(uT*.008,0.)).g,su=.5+.5*sin(sh*.42+uT*1.1+6.*(b-.5)+4.*(e-.5));
+   vec3 s=mix(vec3(.16,.62,.64),vec3(.025,.20,.42),pow(dp,.45));s=mix(s,${HZ},.62*pow(1.-abs(v.y),6.))+vec3(.9,.95,1.)*smoothstep(.10,.30,wv)*.28;s=mix(s,vec3(1.),smoothstep(.80,.96,su)*smoothstep(-46.,-6.,sh)*.8);c=mix(c,s,smoothstep(1.5,-1.5,sh));}
+  c+=vec3(1.,.55,.2)*uTh*exp(-r*r*.0016)*.5;c=mix(c,${HZ},1.-exp(-D*D*5.5e-7));gl_FragColor=vec4(c,uCf);}`}));f.position.y=-5;f.frustumCulled=false;f.renderOrder=-5;par.add(f);
+ const N=900,B=[];while(B.length<N){const r=40+230*ydR()**1.4,t=ydR()*TAU,x=cos(t)*r,z=sin(t)*r;if(z<-72||abs(z)<14&&x<0)continue;B.push([x,z,ydR(.7,2.4),ydR()])}
+ const o=new THREE.Mesh(instanced(new THREE.IcosahedronGeometry(1,1),N,i=>B[i],4),m({transparent:false,vertexShader:`attribute vec4 aI;varying vec3 n,w;varying float k,h;void main(){vec3 s=aI.z*vec3(1.3,aI.w>.86?2.3:.85,1.2);n=normal;k=aI.w;h=position.y;vec3 p=position*(1.+.22*sin(position.x*7.+aI.x)*cos(position.z*6.+aI.y));w=(modelMatrix*vec4(vec3(aI.x,-5.+aI.z*.4,aI.y)+p*s,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+ fragmentShader:`varying vec3 n,w;varying float k,h;void main(){vec3 c=mix(vec3(.13,.22,.08),vec3(.27,.33,.13),k)*(.55+.45*h+.75*max(dot(normalize(n),normalize(vec3(-.45,.8,.55))),0.));float D=length(w-cameraPosition);gl_FragColor=vec4(mix(c,${HZ},1.-exp(-D*D*5.5e-7)),1.);}`}));o.frustumCulled=false;o.renderOrder=-4;par.add(o)}
 
 /* A warship in three states: k 0 bare ribs, 1 half plated, 2 finished. It lies along z, nose at -z, about 30 long. */
 function ydHull(a,k,X,Y,Z,s=1){const n=19,W=t=>s*(t<.14?1.2+t*13:t<.72?3.0-(t-.14)*.4:2.8+(t-.72)*3.2)*.95,HT=t=>s*(t<.2?.7+t*6:1.9+.5*sin((t-.2)*4)),z=t=>Z+s*(t-.5)*30;
