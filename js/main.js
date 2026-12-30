@@ -1,0 +1,56 @@
+/* ---------- LOOP ---------- */
+let lastT=performance.now(),slow=0;const letters=[];
+// The title tears into red, green and blue on the bass. Mellow, the reduced motion default, keeps the tear small and the letters still.
+function titleFx(){
+ const v=TR[trip].v,calm=trip==0,d=1.5+(M.bass*7+M.pulse*3)*v*(calm?.4:1),h=$('title').style;
+ h.setProperty('--d',d.toFixed(1)+'px');h.setProperty('--y',(calm?0:sin(T*1.7)*d*.35).toFixed(1)+'px');
+ letters.forEach((s,i)=>{const b=calm?0:M.bands[(i*5+2)%NB]*v;s.style.transform=calm?'':`translateY(${(-b*9).toFixed(1)}px) scaleY(${(1+b*.16).toFixed(3)})`})}
+function frame(now){
+ requestAnimationFrame(frame);const real=(now-lastT)/1000,dt=clamp(real,.001,.05);lastT=now;T+=dt;
+ const beat=music(dt,now/1000);hear(dt,beat);
+ view(G.mode=='pause'?0:dt);if(beat)onNewBeat(M.last);if(G.mode!='pause')step(dt);draw();drawBg(dt);
+ if(G.mode=='play')hudLive();else if(!$('menu').hidden)titleFx();
+ // Slow phone: give the background fewer pixels.
+ slow=real<.2?lerp(slow,real,.03):slow;if(slow>.026&&bgScale>.2){bgScale*=.75;res3=max(.8,res3*.82);slow=.016;resize()}
+}
+for(const w of['Rave','Invader']){const d=document.createElement('div');for(const ch of w){const s=document.createElement('span');s.textContent=ch;d.append(s);letters.push(s)}$('title').append(d)}
+
+/* ---------- CONTROLS ---------- */
+const st=$('steer');let sid=null;
+// Two quick taps on the same side of the steering pad roll the ship that way.
+const tapd={t:-1e4,s:0};
+const flick=e=>{const r=st.getBoundingClientRect(),s=e.clientX<r.left+r.width/2?-1:1;if(s==tapd.s&&e.timeStamp-tapd.t<330){tapd.t=-1e4;dodge(s)}else{tapd.t=e.timeStamp;tapd.s=s}};
+const steer=e=>{const r=st.getBoundingClientRect(),x=clamp((e.clientX-r.left-r.width/2)/(r.width*.32),-1,1);IN.x=abs(x)<.08?0:x;$('knob').style.transform=`translateX(${x*r.width*.27}px)`};
+st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;flick(e);try{st.setPointerCapture(sid)}catch{}steer(e)});
+st.addEventListener('pointermove',e=>{if(e.pointerId===sid)steer(e)});
+for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;IN.x=0;$('knob').style.transform=''}});
+// The gun stick: hold it forward to fire. Pull it back twice from the middle, like working a bolt, to reload. A double tap anywhere on it reloads too.
+const gun=$('gun'),bolt={id:null,tap:-1e4,armed:true,n:0,at:0};
+const gunLabel=()=>{$('reload').querySelector('span').textContent=bolt.n?'Once more':auto?'Auto':'Tap x2'};
+function rack(){const t=performance.now();if(t-bolt.at>1500)bolt.n=0;bolt.at=t;bolt.n++;IN.cock=1;try{navigator.vibrate?.(18)}catch{}
+ if(G.rel>0&&G.relAuto||bolt.n>1){bolt.n=0;reload()}gunLabel();setTimeout(()=>{if(bolt.n&&performance.now()-bolt.at>1450){bolt.n=0;gunLabel()}},1500)}
+const gunMove=e=>{const r=gun.getBoundingClientRect(),y=clamp((e.clientY-r.top-r.height/2)/(r.height*.32),-1,1);$('bolt').style.transform=`translateY(${y*r.height*.29}px)`;
+ const f=y<-.3;if(f&&!IN.fire&&G.mode=='play'){IN.fire=true;shoot()}IN.fire=f&&G.mode=='play';$('shoot').classList.toggle('on',f);
+ if(y>.55&&bolt.armed){bolt.armed=false;rack()}else if(y<.25)bolt.armed=true;$('reload').classList.toggle('on',y>.55)};
+const hold=()=>$('game').classList.toggle('holding',sid!==null||bolt.id!==null);
+gun.addEventListener('pointerdown',e=>{e.preventDefault();if(bolt.id!==null)return;bolt.id=e.pointerId;const now=e.timeStamp;if(now-bolt.tap<360){bolt.tap=-1e4;bolt.n=0;if(G.rel<=0)IN.cock=1;reload();gunLabel()}else bolt.tap=now;try{gun.setPointerCapture(e.pointerId)}catch{}hold();gunMove(e)});
+gun.addEventListener('pointermove',e=>{if(e.pointerId===bolt.id)gunMove(e)});
+const gunOff=()=>{bolt.id=null;bolt.armed=true;IN.fire=false;$('bolt').style.transform='';$('shoot').classList.remove('on');$('reload').classList.remove('on');hold()};
+for(const n of['pointerup','pointercancel','lostpointercapture']){gun.addEventListener(n,e=>{if(e.pointerId===bolt.id)gunOff()});st.addEventListener(n,()=>hold())}
+st.addEventListener('pointerdown',hold);
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();if(!M.mic&&TUNE.live())TUNE.toggle();else if(!M.mic||M.silent)tapBeat()});
+$('pause').onclick=pause;
+addEventListener('keydown',e=>{if(G.mode!='play')return;const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=1;else if(k=='arrowright'||k=='d')IN.r=1;else if(k==' ')IN.fire=true;else if(k=='shift'){if(!e.repeat)dodge(IN.l?-1:IN.r?1:G.u>0?-1:1)}else if(k=='r'||k=='arrowdown')reload();else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=0;if(k=='arrowright'||k=='d')IN.r=0;if(k==' ')IN.fire=false});
+addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();remember();if(TUNE.on)M.ctx?.suspend();FILES.el?.pause()}else {M.ctx?.resume();if(M.mic&&M.kind=='file')FILES.el?.play().catch(()=>{})}});
+addEventListener('resize',resize);
+const setAuto=()=>{$('auto').textContent='Auto reload: '+(auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
+const setTrip=()=>$('trip').textContent='Trip: '+TR[trip].n;setTrip();$('trip').onclick=()=>{trip=(trip+1)%3;store.set('ri-trip',trip);setTrip()};
+const resume=()=>{if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else begin()};
+if(Date.now()-(+store.get('ri-mic')||0)<20000){$('msg').textContent='Mic allowed? Tap once more to enter.'}
+makeSources();
+const hot=window.claude?.hot,boot=d=>{init3();resize();if(d&&d.score>0){Object.assign(G,d);G.tier=clamp(floor(d.tier)||1,1,MAXT);G.ammo=clip();G.armor=ARMOR[G.tier];G.mode='pause';menu(`${G.score} points`,'The game was updated. Your run is still here.','Continue')}requestAnimationFrame(frame)};
+hot?.snapshot?.(()=>G.mode=='play'||G.mode=='pause'?{score:G.score,lives:G.lives,wave:G.wave,tier:G.tier,left:max(8,G.left)}:{});
+hot?.ready?hot.ready(boot):boot(hot?.data);
+window.__ri={HEAR,G,M,IN,FOES,spawn,begin};

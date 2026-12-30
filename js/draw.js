@@ -1,0 +1,72 @@
+
+/* ---------- 2D OVERLAY: beams, sparks and words over the 3D scene ---------- */
+const INK='#05010c',hs=(h,s=95,l=60)=>`hsl(${h%360} ${s}% ${l}%)`,c=ctx;
+const O=(f,w=5)=>{c.fillStyle=f;c.fill();if(w){c.lineWidth=w;c.strokeStyle=INK;c.stroke()}};
+const P=()=>c.beginPath(),rr=(x,y,w,h,r)=>{P();c.roundRect(x,y,w,h,r)};
+function txt(s,x,y,size,fill){c.font=`900 ${size}px Orbitron,"Arial Black",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=size*.24;c.strokeStyle=INK;c.strokeText(s,x,y);c.fillStyle=fill;c.fillText(s,x,y)}
+// Effects that only exist on screen: shock rings and spark streaks, found by watching the game's own data.
+const FXV={cuts:[],flash:[],rings:[],sparks:[],seen:[],boss:null,t:0,run:9,peak:new Float32Array(NB)};
+const fxRing=(x,y,r,h,l=.5,w=9)=>{if(FXV.rings.length<14)FXV.rings.push({x,y,r,h,l,w,t:0})};
+function fxSparks(x,y,n,v,h){for(let i=0;i<n&&FXV.sparks.length<90;i++){const a=(i+random()*.8)/n*TAU,k=v*rnd(.55,1.2);FXV.sparks.push({x,y,vx:cos(a)*k,vy:sin(a)*k,h:h+rnd(-40,40),t:0,l:rnd(.2,.42)})}}
+function watchFx(dt){
+ const I=TR[trip].v,F=FXV;
+ let shot=null;const ms=[];for(const x of G.shots)if(!x.fx){x.fx=1;if(!shot||!x.edge)shot=x;ms.push({du:x.u0-G.u,z:x.mz,w:x.w})}if(shot&&F.flash.length<4)flare(G.u,.035,T*400,shot.hot?3.2:2.3,.13);if(shot&&F.flash.length<4)F.flash.push({u:G.u,t:0,r:random()*TAU,h:random()*360,tier:shot.tier||1,hot:shot.hot,ms});for(const f of F.flash)f.t+=dt;F.flash=F.flash.filter(f=>f.t<.16);
+ for(const e of G.ents)if(e.flash===1&&e.hp>0){if(e.kind=='foe')bleed(e.u,e.z,7,.6,.8);const[x,y,k]=place(e.u,e.z);fxSparks(x,y,6,(160+260*k)*unit,e.hue);fxRing(x,y,46*k*unit,e.hue+180,.25,6)}
+ if(F.seen.length)for(const e of F.seen)if(e.hp<=0&&e.dead){if(e.kind=='foe'){bleed(e.u,e.z,26,1,1.15);splat(e.u,e.z);flare(e.u,e.z,e.hue,3.4,.35)}const[x,y,k]=place(e.u,e.z),s=(.35+k)*unit;
+  fxRing(x,y,95*s,e.hue,.45,13*s);if(I>.5)fxRing(x,y,150*s,e.hue+140,.65,7*s);fxSparks(x,y,11,430*s,e.hue+60)}
+ F.seen.length=0;for(const e of G.ents)if(e.kind=='foe'||e.kind=='rock')F.seen.push(e);
+ const B=G.boss;if(B&&B.flash===1){bleed(B.u,B.z,5,.9,1.2);const[x,y]=place(B.u,B.z);fxSparks(x+rnd(-30,30)*unit,y+rnd(-30,30)*unit,7,340*unit,T*300)}
+ if(F.boss&&!B&&F.boss.hp<=0){bleed(F.boss.u,F.boss.z,130,1.9,1.9);for(const d of[-.6,0,.6])splat(F.boss.u+d,F.boss.z-.1,1.4);flare(F.boss.u,F.boss.z,T*90,6,1);const[x,y]=place(F.boss.u,F.boss.z);for(let i=0;i<5;i++)fxRing(x,y,(120+i*75)*unit,i*70,.6+i*.14,18-i*2);fxSparks(x,y,34,720*unit,T*200)}F.boss=B;
+ for(const k of F.cuts)k.t+=dt;F.cuts=F.cuts.filter(k=>k.t<.24);
+ for(const p of F.rings)p.t+=dt;F.rings=F.rings.filter(p=>p.t<p.l);
+ for(const p of F.sparks){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=1-3*dt;p.vx*=k;p.vy*=k}F.sparks=F.sparks.filter(p=>p.t<p.l);
+}
+function drawFx(){
+ for(const k of FXV.cuts){const p=k.t/.24,r=k.r*(.5+p),w=14*unit*(1-p),C=cos(k.a),S=sin(k.a);P();c.moveTo(k.x-C*r,k.y-S*r);c.lineTo(k.x-S*w,k.y+C*w);c.lineTo(k.x+C*r,k.y+S*r);c.lineTo(k.x+S*w,k.y-C*w);c.closePath();c.globalAlpha=1-p*p;c.fillStyle='#f4ffe0';c.fill();c.lineWidth=2;c.strokeStyle='#7ff0ff';c.stroke()}c.globalAlpha=1;
+ c.lineCap='round';
+ for(const p of FXV.rings){const k=p.t/p.l,q=1-(1-k)*(1-k),r=max(.1,p.r*q),w=max(.6,p.w*(1-k));c.globalAlpha=1-k;P();c.arc(p.x,p.y,r,0,TAU);c.lineWidth=w+3;c.strokeStyle=INK;c.stroke();c.lineWidth=w;c.strokeStyle=hs(p.h+k*90,100,66);c.stroke()}
+ for(const p of FXV.sparks){const k=1-p.t/p.l,l=.055;c.globalAlpha=min(1,k*1.6);P();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*l,p.y-p.vy*l);c.lineWidth=5*k*unit+1;c.strokeStyle=hs(p.h,100,64);c.stroke();P();c.arc(p.x,p.y,(2.6*k+.6)*unit,0,TAU);c.fillStyle='#fff';c.fill()}
+ c.globalAlpha=1}
+// A blast is a rainbow comet: a white head, a long tail that runs through every colour, and strands coiling round it.
+const BLAST=9;
+function drawShot(s){
+ const n=s.edge?max(4,BLAST-3):BLAST,len=(.1+(s.tier||1)*.012)*(s.edge?.6:1),k0=(s.w||1)*(s.hot?6.4:4.6)*(1+((s.tier||1)-1)*.06),pt=[];
+ for(let i=0;i<=n;i++){const z=max(s.mz??0,s.z-len*i/n);pt.push(place(fan(s,z),z,GUNY*clamp(1-(z-(s.mz||0))*6)))}
+ c.lineCap='round';const line=(off,w,l,sh)=>{for(let i=n;i>0;i--){const p=pt[i],q=pt[i-1],f=1-i/(n+1),dx=q[0]-p[0],dy=q[1]-p[1],L=hypot(dx,dy)||1,o=off?sin(T*30-i*1.1)*off*k0*2*unit:0,o2=off?sin(T*30-(i-1)*1.1)*off*k0*2*unit:0;
+   P();c.moveTo(p[0]-dy/L*o*p[2],p[1]+dx/L*o*p[2]);c.lineTo(q[0]-dy/L*o2*q[2],q[1]+dx/L*o2*q[2]);c.lineWidth=max(1,w*k0*unit*q[2]*(.25+.75*f));c.strokeStyle=hs(s.h+sh+i*38-T*500+3600*9,100,l);c.stroke()}};
+ c.globalAlpha=.35;line(0,3.6,58,0);c.globalAlpha=1;line(0,1.9,60,0);if(!s.edge){line(1,.55,68,120);line(-1,.55,68,240)}
+ const[x,y,k]=pt[0],r=max(1.6,k0*k*unit);P();c.arc(x,y,r*1.5,0,TAU);c.fillStyle=hs(s.h+T*500,100,66);c.fill();P();c.arc(x,y,r*.85,0,TAU);c.fillStyle='#fff';c.fill()}
+// Muzzle flash: petals of colour that open at the nose of the ship.
+function drawFlash(){for(const f of FXV.flash){for(const m of f.ms){const k=f.t/.16,[x,y]=place(G.u+m.du,m.z,GUNY),R=(f.tier==1?17:12)*(m.w||1)*unit*(.5+k*.9)*(f.hot?1.35:1);c.globalAlpha=1-k;
+  for(let i=0;i<9;i++){const a=i/9*TAU+f.r,w=.2;P();c.moveTo(x,y);c.lineTo(x+cos(a-w)*R*.55,y+sin(a-w)*R*.55);c.lineTo(x+cos(a)*R*(i%2?1:1.5),y+sin(a)*R*(i%2?1:1.5));c.lineTo(x+cos(a+w)*R*.55,y+sin(a+w)*R*.55);c.closePath();c.fillStyle=hs(i*40+f.h,100,62);c.fill()}
+  P();c.arc(x,y,R*.3,0,TAU);c.fillStyle='#fff';c.fill()}}c.globalAlpha=1}
+// Danger ahead: your own shots can hide what is coming down your lane, so red embers run down the road towards you beneath them.
+function drawWarn(){
+ if(G.mode!='play')return;const sp=pace(),low=-19*unit*6/Ra,near=[];
+ for(const e of G.ents){if(isPick(e)||e.dead||e.under||e.touched||e.hold||e.z<.05)continue;const d=abs(e.u-G.u)-e.r-HITW,t=e.z/(sp*e.spd),w=clamp((2-t)*1.6)*clamp(1-d/.08);if(w>.05)near.push([t,w,e])}
+ near.sort((a,b)=>a[0]-b[0]);c.lineCap='round';c.lineJoin='round';
+ for(const[t,w,e]of near.slice(0,3)){const n=near.length>1?9:14,to=.035,hot=clamp(1.3-t);
+  for(let i=0;i<n;i++){const s=i*7.13%1,k=(i/n+T*(.9+hot*.8))%1,z=lerp(e.z,to,k),u=clamp(e.u+(s-.5)*(e.r*2.8),-1,1),[x,y,q]=place(u,z,low),[x2,y2]=place(u,z+.03+.02*hot,low),r=(3+3*s+3*hot)*unit*(.4+q);
+   c.globalAlpha=w*min(1,k*5,(1-k)*5);P();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=r*2.4;c.strokeStyle='#ff102855';c.stroke();c.lineWidth=r;c.strokeStyle=i%3?'#ff2436':'#ff8a3c';c.stroke();P();c.arc(x,y,r*.6,0,TAU);c.fillStyle='#fff';c.fill()}}
+ c.globalAlpha=1}
+function draw(){
+ const I=TR[trip].v,dt=clamp(T-FXV.t,0,.05);FXV.t=T;watchFx(dt);draw3(dt);
+ // Leaving part of the last frame behind makes the ghost trails.
+ c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle=`rgba(0,0,0,${trip==0?1:trip==1?.6:.4})`;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
+ const q=G.shake*14*I,sx=rnd(-q,q),sy=rnd(-q,q);{ // the whole picture breathes a little on the beat
+  const f=VW.f,r=(G.u*2.2-G.v*1.3)*f*(.4+.6*I);FXV.roll=lerp(FXV.roll||0,r,1-Math.exp(-dt*7)); // the chase view banks into turns
+  const rad=abs(FXV.roll)*PI/180,z=`rotate(${FXV.roll.toFixed(2)}deg) scale(${(1+M.pulse*.014*I+q*.004+sin(rad)*max(W/H,H/W)).toFixed(4)})`;cv.style.transform=z;{const g=abs(VW.tilt),b=cos(g)+sin(g)*max(W/H,H/W);bg.style.transform=`rotate(${(VW.tilt*180/PI+FXV.roll).toFixed(1)}deg) scale(${(b*(1.06+.02*HA.hit[3]*I)).toFixed(3)})`}glc.style.transform=q>.3?`${z} translate(${sx}px,${sy}px)`:z}
+ c.save();c.translate(sx,sy);const B=G.boss;
+ drawWarp();drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawTough();drawDog();drawHard();drawDrain();
+ drawBossBar(B);
+ drawFx();drawLens(dt);
+ for(const p of G.parts){c.globalAlpha=1-p.t/p.l;c.fillStyle=hs(p.h+p.t*200,100,65);const r=p.r;c.save();c.translate(p.x,p.y);c.rotate(p.t*8);P();p.k==0?c.arc(0,0,r,0,TAU):p.k==1?c.rect(-r,-r*.4,r*2,r*.8):(c.moveTo(0,-r),c.lineTo(r,r),c.lineTo(-r,r));c.fill();c.restore()}c.globalAlpha=1;
+ // Every word of the game stands in one column at the very top, the newest first. Nothing is written over the road.
+ {const b0=banner.t>0&&WARN.t<=0,y0=G.mode!='play'?60:B?.def?.drive||G.sling?b0?(W<600?126:116):82:B?b0?(W<600?92:82):50:WARN.t>0?66:b0?(W<600?62:50):20;G.wy=lerp(G.wy??y0,y0,min(1,dt*12));G.texts.slice(-3).reverse().forEach((p,i)=>{const k=min(1,p.t*8);c.save();c.globalAlpha=clamp((p.l-p.t)*3)*(1-i*.3);c.translate(W/2,G.wy+i*16);c.scale(k,k);txt(p.s,0,0,i?10.5:12.5,hs(p.h,90,80));c.restore()})}
+ if(G.mode=='play'){
+  {const w=162,x=min(W*.28,150)-w/2,y=H-140,k=1-G.dodge/DODGE.rest;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*k),4,2);c.fillStyle=k<1?'#4a6f9c':'#7ff0ff';c.fill()} // the dodge, charging
+  drawDefences(dt);
+  // One quiet line under the score. The middle of the screen belongs to the game.
+  if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=B?.def?.drive||G.sling?80:B?46:18;txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
+ if(G.voy?.ice)drawIce();
+ c.restore()}
