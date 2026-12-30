@@ -57,7 +57,7 @@ function draw(){
   const f=VW.f,r=(G.u*2.2-G.v*1.3)*f*(.4+.6*I);FXV.roll=lerp(FXV.roll||0,r,1-Math.exp(-dt*7)); // the chase view banks into turns
   const rad=abs(FXV.roll)*PI/180,z=`rotate(${FXV.roll.toFixed(2)}deg) scale(${(1+M.pulse*.014*I+q*.004+sin(rad)*max(W/H,H/W)).toFixed(4)})`;cv.style.transform=z;{const g=abs(VW.tilt),b=cos(g)+sin(g)*max(W/H,H/W);bg.style.transform=`rotate(${(VW.tilt*180/PI+FXV.roll).toFixed(1)}deg) scale(${(b*(1.06+.02*HA.hit[3]*I)).toFixed(3)})`}glc.style.transform=q>.3?`${z} translate(${sx}px,${sy}px)`:z}
  c.save();c.translate(sx,sy);const B=G.boss;
- drawWarp();drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawAlly2();drawStun();drawTough();drawDog();drawHard();drawDrain();
+ drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawAlly2();drawStun();drawTough();drawDog();drawHard();drawDrain();
  drawBossBar(B);
  drawFx();drawLens(dt);
  for(const p of G.parts){c.globalAlpha=1-p.t/p.l;c.fillStyle=hs(p.h+p.t*200,100,65);const r=p.r;c.save();c.translate(p.x,p.y);c.rotate(p.t*8);P();p.k==0?c.arc(0,0,r,0,TAU):p.k==1?c.rect(-r,-r*.4,r*2,r*.8):(c.moveTo(0,-r),c.lineTo(r,r),c.lineTo(-r,r));c.fill();c.restore()}c.globalAlpha=1;

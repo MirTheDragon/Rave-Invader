@@ -39,7 +39,7 @@ function drawPlaces(dt,v,I){
  const S=PLACES[P.now],go=P.next?0:1;
  for(const k in P.w)P.w[k]=clamp(P.w[k]+((P.now==k&&go?1:0)-P.w[k]>0?dt*.3:-dt*.36));
  BHclear=lerp(BHclear,S.clear,min(1,dt*.6));P.bg=lerp(P.bg,S.bg,min(1,dt*.6));bg.style.opacity=(P.bg*d).toFixed(2);
- const dv=P.w.deep*d;for(const o of P.old)o.visible=dv>.5;const mg=max(P.w.relay,P.w.ring,P.w.quarry,P.w.warworlds,P.w.kerr)*d;if(P.shards)P.shards.visible=mg<.05&&!G.boss?.def;P.stars.visible=d>.05&&!(P.w.relay>.02&&HY.k>.3)&&P.w.star<.6&&P.w.unmaker+P.w.quarry<.6&&(P.w.kerr<.6||P.q<.62||KR.sl>.55)&&P.w.inside<.5;P.far.visible=P.stars.visible;
+ const dv=P.w.deep*d;for(const o of P.old)o.visible=dv>.5;const mg=max(P.w.relay,P.w.ring,P.w.quarry,P.w.warworlds,P.w.kerr)*d;if(P.shards)P.shards.visible=mg<.05&&!G.boss?.def;runSky(dt,d);
  P.land=lerp(P.land??1,S.land*d*go*(G.voy||G.fall?0:1),min(1,dt*1.5));LAND.visible=P.land>.02;LAND.uV.value=P.land;
  // How far into this flight we are, 0 to 1. The star and the swarm move with it.
  if(G.mode=='play'&&!P.next&&P.wave==G.wave)P.q=max(P.q,lerp(P.q,clamp(1-(G.left-1)/G.len),min(1,dt*.8)));
@@ -48,13 +48,6 @@ function drawPlaces(dt,v,I){
  // The shield: on for the whole voyage, and a faint skin while the ship's own shield is charged.
  G.vhit=max(0,(G.vhit||0)-dt*1.6);const on=G.mode=='play',w=G.voy||G.fall?clamp(t*1.5)*clamp((34-t)*1.6):G.tier>=DEF.shd.tier&&G.def.shd<=0?.22:0;
  P.sh=lerp(P.sh||0,on?max(w,G.vhit):0,min(1,dt*6));BHshield(dt,ship.position.x,ship.position.y,ship.position.z,P.sh,G.vhit)}
-// Warp streaks: light drawn out from the vanishing point, thickest halfway through the jump.
-const STREAK=Array.from({length:70},(_,i)=>({a:i*2.39996,s:random(),h:random()}));
-function drawWarp(){const k=warpK();if(k<.02)return;const x=vx,y=VW.vy,R=hypot(W,H)*.75,I=TR[trip].v;c.lineCap='round';
- for(const s of STREAK){const f=(s.s+T*(.5+s.h*.9)*(.4+.6*I))%1,r0=R*(.05+f*f),r1=r0+R*(.04+.4*f)*k,C=cos(s.a),S=sin(s.a);
-  P();c.moveTo(x+C*r0,y+S*r0);c.lineTo(x+C*r1,y+S*r1);c.globalAlpha=k*.55*min(1,f*4)*(1-f*.5);c.lineWidth=(1+3.5*f)*unit;c.strokeStyle=hs(205+s.h*110,80,78);c.stroke()}
- c.globalAlpha=1}
-
 /* Warnings: a strip across the top, shown before each new place. On the voyage the same strip is the ship's clock. */
 const WARN={t:0};
 function warn(a,b,hot,sec=4.2){WARN.t=sec;const w=$('warn');w.hidden=false;w.className=hot?'hot':'';$('w0').textContent=hot?'Warning':'Notice';$('w1').textContent=a;$('w2').textContent=b;w.style.animation='none';w.offsetWidth;w.style.animation=''}

@@ -17,6 +17,9 @@ vec3 bhHeat(float x){return vec3(1.,.9,.68)*smoothstep(.62,1.,x)*.35+vec3(1.,.62
 /* The hole itself, seen from a little above its disk. p is in units of the horizon's radius.
    Each ray runs straight to the plane of the hole and leaves it bent inwards. Where it then meets the disk
    behind the hole gives the arch over the top and the thin second image below. Returns premultiplied colour. */
+const BHRB=`// the flashing stars with their rainbow bursts, bent round the hole like everything else
+ vec3 rb(vec2 b,float n,float o){vec2 g=b*n,i=floor(g);g=g-i-.5;float h=bhH(i+o),w=exp(-3.*fract(uBp*.5+h*7.))*step(.36,fract(h*91.7+floor(uBp*.125)*.37));vec2 j=(vec2(bhH(i+o+3.7),bhH(i+o+9.1))-.5)*.4;vec2 q=(g-j)/(.17+.17*h);float r=length(q);
+  return step(.45,h)*(vec3(2.4)*exp(-r*r*70.)+(clamp(hue2(.8-.8*clamp((r-.34)/.5,0.,1.))*1.2,0.,1.)*exp(-pow((r-.6)*4.,2.))+1.2*exp(-abs(q.x*q.y)*60.)*pow(max(0.,1.-r),1.5)+.5*exp(-r*r*12.))*w*2.4)*smoothstep(1.,.85,r);}`;
 const BHOLE=`uniform float uV,uSt,uHot;
 vec4 bhDisk(vec2 P,float dopp){float R=length(P),out1=4.1+.14*uSt;if(R<1.55||R>out1+.9)return vec4(0.);
  float a=atan(P.y,P.x)/TAU,k=0.;
@@ -81,12 +84,12 @@ float bhFar(float z){return smoothstep(-330.,-250.,z);}`;
 function makeVoyage(){
  if(!R3||BH)return;
  const card=new THREE.PlaneGeometry(2,2),u={uS:{value:0},uF:{value:0},uGo:{value:0},uSp:{value:0},uW:{value:0},uA:{value:0},uC:{value:new THREE.Vector2()},uR:{value:.03},uRo:{value:0},uV:{value:0},uSt:{value:1},uHot:{value:0},uTr:{value:1},uK:{value:1},uIn:{value:0}},hu={value:.06};
- const sky=f=>mat({...BHglass,uniforms:{...common(),...u,uHue:hu},vertexShader:BHCV,fragmentShader:`varying vec2 vQ;uniform float uS,uF,uA,uR,uRo,uTr;${GLSL_LIT}${BHN}${f}`});
+ const sky=f=>mat({...BHglass,uniforms:{...common(),...u,uHue:hu,uBp:U3.uBp},vertexShader:BHCV,fragmentShader:`varying vec2 vQ;uniform float uS,uF,uA,uR,uRo,uTr,uBp;${GLSL_LIT}${BHN}${f}`});
  // 1. Falling in. The stars behind the hole follow the lens equation, which draws them out into arcs round its edge.
- const fall=sky(`${BHOLE}
+ const fall=sky(`${BHOLE}${BHRB}
  float st(vec2 b,float n,float o){vec2 g=b*n,i=floor(g);g=g-i-.5;float h=bhH(i+o);vec2 j=vec2(bhH(i+o+3.7),bhH(i+o+9.1))-.5;return step(.6,h)*exp(-dot(g-j*.6,g-j*.6)*mix(420.,160.,h*h))*(h-.35)*2.4;}
  void main(){float C=cos(uRo),S=sin(uRo);vec2 p=mat2(C,-S,S,C)*vQ/uR;float r=length(p);vec2 b=p*(1.-1./max(r*r,1.))*uR;
-  vec4 h=bhole(p);vec3 c=(vec3(.62,.72,1.)*st(b,17.,0.)+vec3(1.,.8,.6)*st(b,9.,31.)*.9)*step(1.,r)*uA;
+  vec4 h=bhole(p);vec3 c=(vec3(.62,.72,1.)*st(b,17.,0.)+vec3(1.,.8,.6)*st(b,9.,31.)*.9)*step(1.,r)*uA+(rb(b,7.,5.)+rb(b,4.,57.)*.8)*step(1.,r)*SS(0.,.5,uF);
   float l=log(max(r,.2)),n=bhP(vec2(atan(p.y,p.x)/TAU*24.+l*8.,l*3.+uT*1.1),24.);c+=bhHeat(.45)*pow(n,4.)*.35*SS(1.2,2.4,r)*(1.-SS(3.,9.,r));
   float fd=1.-SS(2.3,3.,uF),a=max(uA,h.a*fd);
   c=(h.rgb+c*(1.-h.a))*fd;gl_FragColor=vec4(c,max(a,min(1.,max(c.r,max(c.g,c.b)))));}`);

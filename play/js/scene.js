@@ -138,11 +138,12 @@ function makeGates(){for(let i=0;i<7;i++){const g=new THREE.TorusGeometry(12.5,.
 
 /* Stars: a hard white point in a soft coloured aura. How big one looks, and its burst, comes only from how far away it is. All of them
    hang far behind everything: none ever comes past the ship, and none is drawn over anything. Their bursts run through the sky in patterns on the beat, and the pattern changes every eight beats. */
-function makeStars(){
+const SKY={vis:{value:1},rb:{value:.4},j:{value:0},in:{value:0},fl:{value:0},s:0,p:0};
+function makeStars(){const list=[];
  for(const far of[0,1]){const g=new THREE.BufferGeometry(),p=[],a=[];for(let i=0;i<(far?430:90);i++){p.push(rnd(-1.75,1.75),random(),far?10+150*random()**.8:rnd(16,62));a.push(random(),floor(random()*32),random()**2)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aI',new THREE.Float32BufferAttribute(a,3));
- const o=new THREE.Points(g,mat({transparent:true,premultipliedAlpha:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...common(),uRoad:U3.uRoad,uPx:U3.uPxS,uBp:U3.uBp,uFar:{value:far}},
- vertexShader:`attribute vec3 aI;uniform float uBands[32],uNote[12],uHit[9];uniform float uRoad,uBeat,uPx,uBp,uFar;varying float vF,vB,vS;
+ const o=new THREE.Points(g,mat({transparent:true,premultipliedAlpha:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...common(),uRoad:U3.uRoad,uPx:U3.uPxS,uBp:U3.uBp,uFar:{value:far},uVis:SKY.vis,uRb:SKY.rb,uJ:SKY.j},
+ vertexShader:`attribute vec3 aI;uniform float uBands[32],uNote[12],uHit[9];uniform float uRoad,uBeat,uPx,uBp,uFar,uRb,uJ;varying float vF,vB,vS;
  float hit(float x){return exp(-5.*fract(x));}
  void main(){float L=mix(150.,110.,uFar),z=mod(position.y*L+uRoad*mix(.45,.06,uFar),L)-L-uFar*95.+4.,s=uFar>.5?smoothstep(-201.,-180.,z)*(1.-smoothstep(-108.,-94.,z)):smoothstep(-146.,-120.,z)*(1.-smoothstep(-84.,-60.,z));vB=max(uBands[int(aI.y)]*.6,uNote[int(aI.x*11.99)]);vF=aI.x;
   vec4 m=modelViewMatrix*vec4(sin(position.x)*position.z,cos(position.x)*position.z,z,1.);gl_Position=projectionMatrix*m;gl_Position.z=gl_Position.w*.99995;float R=max(9.,length(m.xyz)),k=R/200.,a=abs(position.x)/1.75,side=step(0.,position.x),bar=floor(uBp/8.),kind=mod(bar,5.);
@@ -151,13 +152,35 @@ function makeStars(){
    :kind<2.5?hit(uBp)*step(abs(side-mod(floor(uBp),2.)),.5)       // left, right, left, right
    :kind<3.5?hit(uBp)*step(.5,mod(floor(a*4.)+floor(k*7.)+floor(uBp),2.)) // checkers
    :smoothstep(.45,.95,vB);                                       // every star its own note
-  w=max(w,.9*uHit[int(aI.y)%5+3]*step(.6,fract(aI.x*37.3)));vS=w*smoothstep(.45,.62,fract(sin(aI.x*91.7+bar*7.31)*4375.5));
+  w=max(w,.9*uHit[int(aI.y)%5+3]*step(.6,fract(aI.x*37.3)));vS=w*(1.-uJ)*smoothstep(mix(.45,.22,uRb),mix(.62,.40,uRb),fract(sin(aI.x*91.7+bar*7.31)*4375.5));
   gl_PointSize=clamp(uPx*s*(2.4+aI.z*4.)*(1.+vB*.4+w*.35+vS*3.)*60./R,2.*s,150.);}`,
- fragmentShader:`varying float vF,vB,vS;${GLSL_LIT}void main(){float r=length(gl_PointCoord-.5)*2.;float h=pow(max(0.,1.-r),2.2);
+ fragmentShader:`varying float vF,vB,vS;uniform float uVis;${GLSL_LIT}void main(){float r=length(gl_PointCoord-.5)*2.;float h=pow(max(0.,1.-r),2.2);
   vec3 t=vF<.3?mix(vec3(1.,.45,.22),vec3(1.,.66,.38),vF/.3):vF<.62?mix(vec3(1.,.80,.55),vec3(1.,.95,.86),(vF-.3)/.32):mix(vec3(.92,.95,1.),vec3(.58,.74,1.),(vF-.62)/.38);
   vec2 p=(gl_PointCoord-.5)*2.;float sp=exp(-abs(p.x*p.y)*90.)*pow(max(0.,1.-r),1.5);vec3 c=t*(h*h*(.55+vB*.4)+sp*(.25+.5*vS))+mix(t,vec3(1.),.7)*smoothstep(.13,.05,r);
   // the burst: starlight split into its colours, violet inside and red outside
-  c+=clamp(hue2(.8-.8*clamp((r-.34)/.5,0.,1.))*1.2,0.,1.)*vS*(exp(-pow((r-.6)*4.,2.))*(.45+.55*pow(abs(sin(atan(p.y,p.x)*8.)),3.))*.8+sp*.9)*smoothstep(1.,.85,r);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.frustumCulled=false;o.renderOrder=far?-4.6:-4.5;S3.add(o)}}
+  c+=clamp(hue2(.8-.8*clamp((r-.34)/.5,0.,1.))*1.2,0.,1.)*vS*(exp(-pow((r-.6)*4.,2.))*(.45+.55*pow(abs(sin(atan(p.y,p.x)*8.)),3.))*.8+sp*.9)*smoothstep(1.,.85,r);c*=uVis;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.frustumCulled=false;o.renderOrder=far?-4.6:-4.5;S3.add(o);for(let i=0;i<p.length;i+=3)if(!far||i%2==0)list.push([p[i],p[i+1],p[i+2],a[i]+2*far])}
+ // The jump. Every star is drawn out towards the ship until it is a line, light runs down the lines while the ship is between two places,
+ // and on arrival the lines shrink back into the stars of the new sky. aI: angle, place along the road, distance, colour (+2 for the far ones).
+ const n=list.length,N=n+170,o=add3(instanced(new THREE.PlaneGeometry(1,1,1,10),N,i=>i<n?list[i]:[rnd(-PI,PI),random(),12+90*random()**1.4,4+random()],4),mat({...MGglow,uniforms:{...common(),uRoad:U3.uRoad,uJ:SKY.j,uIn:SKY.in,uFl:SKY.fl,uVis:SKY.vis},
+ vertexShader:`attribute vec4 aI;uniform float uRoad,uJ,uIn;varying vec4 q;varying float vD;
+ void main(){float kd=floor(aI.w*.5),far=step(.5,kd),L=mix(150.,110.,far),z=mod(aI.y*L+uRoad*mix(.45,.06,far),L)-L-far*95.+4.,s=far>.5?smoothstep(-201.,-180.,z)*(1.-smoothstep(-108.,-94.,z)):smoothstep(-146.,-120.,z)*(1.-smoothstep(-84.,-60.,z));
+  float h=fract(aI.w*51.7),v=position.y+.5,g=clamp(uJ*(1.25-.25*h)),e=z+v*g*(cameraPosition.z+6.-z);
+  vec3 p=vec3(sin(aI.x)*aI.z,cos(aI.x)*aI.z,e);vec3 t=normalize(cross(vec3(0.,0.,1.),cameraPosition-p)+1e-5);float d=length(cameraPosition-p);
+  p+=t*position.x*d*(.0045+.0055*h);vD=e;q=vec4(position.x*2.,v,aI.w-2.*kd,(kd>1.5?uIn:s)*smoothstep(0.,.05,uJ));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position.z=gl_Position.w*.9999;}`.replace('clamp(uJ*(1.25-.25*h))','clamp(uJ*(1.25-.25*h),0.,1.)'),
+ fragmentShader:`varying vec4 q;varying float vD;uniform float uJ,uIn,uFl,uVis;${GLSL_LIT}void main(){float x=q.x,e=max(0.,1.-abs(x)),h=fract(q.z*51.7);
+  vec3 t=mix(vec3(.62,.78,1.),vec3(.95,.97,1.),h);float core=pow(e,3.);
+  // white in the middle, the rainbow of the star's burst along both sides
+  vec3 c=t*core*1.1+mix(vec3(1.,.24,.16),vec3(.42,.26,1.),smoothstep(-.35,.35,x))*e*(.34+.35*uBeat);
+  float run=.35+.9*pow(.5+.5*sin(vD*(.10+.09*h)-uFl*(1.+h)+h*40.),3.);c*=mix(1.,run,uIn)*mix(1.,.45,q.y)*q.w*uVis*(.55+.45*uJ);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));
+ o.renderOrder=-4.4;SKY.o=o}
+/* How the jump runs. k: length of the lines, 0 to 1. It gathers slowly, leaps, holds while the place changes, and snaps back. */
+function runSky(dt,d){const P=PLC,I=TR[trip].v,p=P.warp>0?1-P.warp/WARPT:0,S=(a,b,x)=>mgS((x-a)/(b-a));let k=p<=0?0:p<.34?.10*S(0,.2,p)+.90*clamp((p-.14)/.20)**2.6:1-S(.60,.70,p)**.6;
+ if(G.voy||G.fall)k=0;SKY.s=k>SKY.s?min(k,SKY.s+dt*1.6):max(k,SKY.s-dt*3.2);if(SKY.s<.002)SKY.s=0;const s=SKY.s;
+ const hot=s>.93;if(G.mode=='play'&&hot!=!!SKY.hot){G.shake=max(G.shake,hot?.55:.4);if(hot)G.boost=max(G.boost,.5)}SKY.hot=hot;
+ SKY.j.value=s*(I<.5?.55:1);SKY.in.value=S(.55,.98,s);SKY.fl.value=(SKY.fl.value+dt*(I<.5?5:19))%(TAU*100);SKY.o.visible=s>0;
+ // Rainbow stars hang under every dark sky. Only behind a horizon, in hyperspace and at the end of time there are none.
+ const q=P.q,hole=P.w.kerr>.02&&!(KR.sl>.55)?1-S(.57,.64,q)*clamp(P.w.kerr*3):1,t=G.voy?G.voy.s:G.fall?G.fall.s:null,dk=t==null?d:max(1-clamp(t/.4),S(24,29,t)),v=min(dk,1-clamp(P.w.inside*2),1-(P.w.relay>.02?S(.05,.5,HY.k):0),hole);
+ SKY.vis.value=v;SKY.rb.value=lerp(SKY.rb.value,max(P.w.hole,P.w.quarry,P.w.kerr)>.3?1:.45,min(1,dt));P.stars.visible=P.far.visible=v>.01&&s<.995}
 
 /* The thing at the end of the road. */
 let sun;function makeSun(){

@@ -96,6 +96,7 @@ Move when you see red embers in your lane. **Previews** on the start screen lets
 
 ## Latest versions
 
+- **5.1** rainbow stars in every dark sky, lightspeed jumps between places
 - **5.0** Install it as an app, a share button, and road edges made of flowing pixel blocks.
 - **4.9** Fairer small black holes: marked lanes, fewer, less damage
 - **4.8** Stacked boss health bars, a sunny coast launch, rails on the slowest bass pulse.

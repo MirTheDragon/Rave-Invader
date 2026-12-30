@@ -24,10 +24,12 @@ function makeKerr(){const u=KR.u={uS:{value:new THREE.Vector4()},uH:{value:new T
   fragmentShader:MGN+`varying vec3 vN,vW,vO;varying float vP;uniform float uW,uT,uBeat,uEat;void main(){vec3 n=normalize(vN);float m=max(dot(n,normalize(cameraPosition-vW)),0.);vec3 q=vO*.42+vec3(uT*.006,0.,uT*.004);float g=tri(q*1.7,vO).b*.6+tri(q*4.3+.3,vO).b*.4,b=tri(q*.6+.7,vO).g;
    vec3 c=mix(vec3(.85,.20,.04),vec3(1.,.66,.26),smoothstep(.25,.75,g))+vec3(1.,.85,.6)*pow(g,4.)*.8;c*=.42+.75*m;c*=1.-.6*smoothstep(.60,.78,b);c+=vec3(1.,.55,.22)*pow(1.-m,3.)*.6+vec3(1.,.86,.62)*pow(vP,5.)*.8;c*=.92+.2*uBeat;gl_FragColor=vec4(min(c,vec3(1.)),uW);}`}),-4.2);
  // the hole and its disk. The spin drags the shadow out of round and piles the light up on the side that comes towards us
- KR.hole=add(new THREE.PlaneGeometry(11.4,11.4),mat({...BHglass,uniforms:U,vertexShader:BHQV.replace(/}$/,'gl_Position.z=gl_Position.w*.9999;}'),fragmentShader:`varying vec2 vU;varying vec3 vP;uniform float uW;${GLSL_LIT}${BHN}${BHOLE}
+ KR.hole=add(new THREE.PlaneGeometry(11.4,11.4),mat({...BHglass,uniforms:{...U,uBp:U3.uBp},vertexShader:BHQV.replace(/}$/,'gl_Position.z=gl_Position.w*.9999;}'),fragmentShader:`varying vec2 vU;varying vec3 vP;uniform float uW,uBp;uniform vec4 uH;${GLSL_LIT}${BHN}${BHOLE}${BHRB}
   void main(){vec2 p=vU/1.06;float r=length(p),ed=1.-SS(4.4,5.3,r);if(ed<=0.)discard;vec2 k=p;k.x+=.17*exp(-r*r*.45);k.x*=1.+.13*SS(0.,-1.,p.x)*exp(-r*r*.3);vec4 c=bhole(k);
    float a=atan(p.y*2.6,p.x)/TAU,l=log(max(r,.1)),n=bhP(vec2(a*7.+l*4.2+uV*.55,l*1.6),7.)*.6+bhP(vec2(a*31.+l*17.+uV*1.6,l*5.+uV*.4),31.)*.4,side=SS(1.,-1.,p.x/max(r,1.));
    c.rgb*=mix(vec3(.62,.36,.26),vec3(.82,.92,1.2),side);c.rgb=c.rgb/(1.+.30*dot(c.rgb,vec3(.33)));c.a=max(c.a,.92*(1.-SS(1.7,3.2,r)));c.rgb+=mix(vec3(.9,.25,.08),vec3(.5,.7,1.),side)*pow(n,3.2)*SS(1.3,2.2,r)*.55*(1.-c.a);
+   // up to the horizon the rainbow stars burn on, between and behind the hot matter
+   {vec2 b=p*(1.-1./max(r*r,1.))*uH.w/110.;c.rgb+=(rb(b,6.,5.)+rb(b,3.5,57.)*.8)*SS(1.02,1.12,r)*SS(12.,24.,uH.w)*(1.-.8*clamp(dot(c.rgb,vec3(.6)),0.,1.));}
    gl_FragColor=vec4(c.rgb,clamp(max(c.a,max(c.r,max(c.g,c.b))*.8),0.,1.))*ed*uW;}`}),-4.1);
  // the ring: all that is left at the bottom. Pure white, and nothing at all to be seen of it until the ship is deep enough
  KR.ring=add(new THREE.PlaneGeometry(12,12),mat({...BHglass,uniforms:U,vertexShader:BHQV.replace(/}$/,'gl_Position.z=gl_Position.w*.9999;}'),fragmentShader:`varying vec2 vU;varying vec3 vP;uniform float uW,uV,uDeep,uC;${GLSL_LIT}${BHN}
