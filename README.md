@@ -30,7 +30,7 @@ All pictures are rendered by the game. Bosses are shown closer than you meet the
 |---|---|---|
 | Steer | Slide the left pad | A and D, or the arrows |
 | Fire | Push the right stick forward | Space |
-| Reload | Double tap the right stick | R |
+| Reload | Double tap the right stick, or tap once when empty | R |
 | Railgun, from form 4 | Rail button | W |
 | Roll | Double tap a side of the left pad | Shift |
 | Tap the beat | Button at the top left | T |
