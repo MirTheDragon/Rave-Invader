@@ -13,7 +13,7 @@ function labStart(p){LAB.last=p;LAB.next=null;$('lab').hidden=true;if(p.foe){PLC
 function labEnd(stat){G.mode='over';G.trial=null;G.boss=null;G.voy=G.fall=G.sling=null;G.q=[];G.shots=[];G.mis=[];G.rail=null;IN.fire=false;IN.x=IN.l=IN.r=0;labOpen(stat)}
 function labOpen(stat=''){$('labstat').textContent=stat;$('menu').hidden=true;$('lab').hidden=false;$('hud').hidden=$('pads').hidden=true;labPaint();$('lab').scrollTop=0}
 function labClose(){LAB.next=null;$('lab').hidden=true;if(G.mode=='pause'){G.mode='over';G.boss=null}G.lab=null;G.trial=null;menu('','','Play')}
-function labPaint(){const L=$('lab'),on=G.lab&&G.mode=='pause';$('labgo').hidden=!on;$('labre').hidden=!LAB.last;if(LAB.last)$('labre').textContent=`Play ${LAB.last.n} again`;
+function labPaint(){const L=$('lab'),on=G.lab&&G.mode=='pause';$('labgo').hidden=!on;{const q=$('qr');L.append(q);q.hidden=!on}$('labre').hidden=!LAB.last;if(LAB.last)$('labre').textContent=`Play ${LAB.last.n} again`;
  $('labship').textContent=`Ship form ${LAB.tier}`;$('labsafe').textContent=`Ship can be hurt: ${LAB.safe?'No':'Yes'}`;$('labsafe').setAttribute('aria-pressed',LAB.safe);$('labwild').textContent=`Bosses: ${LAB.wild?'Unchained':'Normal'}`;$('labwild').setAttribute('aria-pressed',LAB.wild);$('labwild').hidden=LAB.tab<2||LAB.tab>4;
  [...$('labtabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==LAB.tab));
  $('lablist').replaceChildren(...LABS[LAB.tab][1].map(p=>{const b=document.createElement('button');b.textContent=p.n;if(p==LAB.last)b.className='last';b.onclick=()=>labPlay(p);return b}))}

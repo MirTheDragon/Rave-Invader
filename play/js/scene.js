@@ -237,7 +237,7 @@ function stageFx(B,dt){
 const MB={k:0};
 function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I<.5?0:.55+.45*I)*(1-iceK()):0,ke=G.mode=='play'&&I>=.5?(.5+.5*I)*(1-iceK()):0;MB.k=k;if(k<.03&&ke<.03){R3.render(S3,cam);return}
  const s=R3.getDrawingBufferSize(MB.v||(MB.v=new THREE.Vector2()));
- if(!MB.t){MB.t=new THREE.WebGLRenderTarget(s.x,s.y,{samples:4});MB.u={uTx:{value:MB.t.texture},uK:{value:0},uE:{value:0},uC:{value:new THREE.Vector2()},uP:{value:new THREE.Vector2()},uA:{value:1},uSz:{value:.1}};MB.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);MB.s=new THREE.Scene();
+ if(!MB.t){MB.t=new THREE.WebGLRenderTarget(s.x,s.y,{samples:BLUR?4:2});MB.u={uTx:{value:MB.t.texture},uK:{value:0},uE:{value:0},uC:{value:new THREE.Vector2()},uP:{value:new THREE.Vector2()},uA:{value:1},uSz:{value:.1}};MB.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);MB.s=new THREE.Scene();
   const m=new THREE.ShaderMaterial({uniforms:MB.u,depthTest:false,depthWrite:false,blending:THREE.NoBlending,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:`varying vec2 v;uniform sampler2D uTx;uniform vec2 uC,uP;uniform float uK,uE,uA,uSz;void main(){vec2 d=v-uC,e=d*vec2(uA,1.),s=(v-uP)*vec2(uA,1.)/uSz;float r=length(e);
     float k=max(uK*smoothstep(.13,.85,r),uE*smoothstep(.30,1.,r))*smoothstep(.85,1.7,length(s*vec2(1.,1.25)));if(k<.004){gl_FragColor=texture2D(uTx,v);return;}
