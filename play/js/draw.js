@@ -57,7 +57,7 @@ function draw(){
   const f=VW.f,r=(G.u*2.2-G.v*1.3)*f*(.4+.6*I);FXV.roll=lerp(FXV.roll||0,r,1-Math.exp(-dt*7)); // the chase view banks into turns
   const rad=abs(FXV.roll)*PI/180,z=`rotate(${FXV.roll.toFixed(2)}deg) scale(${(1+M.pulse*.014*I+q*.004+sin(rad)*max(W/H,H/W)).toFixed(4)})`;cv.style.transform=z;{const g=abs(VW.tilt),b=cos(g)+sin(g)*max(W/H,H/W);bg.style.transform=`rotate(${(VW.tilt*180/PI+FXV.roll).toFixed(1)}deg) scale(${(b*(1.06+.02*HA.hit[3]*I)).toFixed(3)})`}glc.style.transform=q>.3?`${z} translate(${sx}px,${sy}px)`:z}
  c.save();c.translate(sx,sy);const B=G.boss;
- drawWarp();drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawTough();drawDog();drawHard();drawDrain();
+ drawWarp();drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawAlly2();drawTough();drawDog();drawHard();drawDrain();
  drawBossBar(B);
  drawFx();drawLens(dt);
  for(const p of G.parts){c.globalAlpha=1-p.t/p.l;c.fillStyle=hs(p.h+p.t*200,100,65);const r=p.r;c.save();c.translate(p.x,p.y);c.rotate(p.t*8);P();p.k==0?c.arc(0,0,r,0,TAU):p.k==1?c.rect(-r,-r*.4,r*2,r*.8):(c.moveTo(0,-r),c.lineTo(r,r),c.lineTo(-r,r));c.fill();c.restore()}c.globalAlpha=1;
@@ -68,6 +68,6 @@ function draw(){
   drawDefences(dt);
   // One quiet line under the score. The middle of the screen belongs to the game.
   if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=B?.def?.drive||G.sling?80:B?46:18;txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
- lnFlash(dt);
+ drawTalk(dt);lnFlash(dt);
  if(G.voy?.ice)drawIce();
  c.restore()}

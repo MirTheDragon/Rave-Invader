@@ -33,7 +33,7 @@ function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
  U3={uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
- makeHist();makeRoad();makeTowers();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);resize3()}
+ makeHist();makeRoad();makeTowers();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
 function resize3(){if(!R3)return;
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);
  pxu=Ra/RR;U3.uPx.value=min(devicePixelRatio||1,res3)*pxu*.13;U3.uPxS.value=U3.uPx.value*lerp(1,.6,VW.spd);aim3()}
@@ -180,7 +180,7 @@ function draw3(dt){
  sun.scale.setScalar(9+M.fast*3);sun.rotation.y=T*.12;const sb=bend(118);sun.position.set(sb[0]*.8,cam.position.y-1+sb[1]*.6,-118);
  // ship
  const on=G.mode=='play'||G.mode=='pause';ship.visible=on&&!(G.hit>0&&floor(G.hit*5)%2);
- if(on){at3(ship,G.u,22*unit/pxu+sin(T*3)*.05-(G.inv>0?.22*sin(PI*G.inv/DODGE.inv):0),0);IN.cock=max(0,(IN.cock||0)-dt*5);ship.position.z+=IN.cock*.45+(FXV.flash.length?.12:0);ship.rotation.set(.12+M.pulse*.04,-G.v*.12,G.u*SPAN*LEAN-(G.inv>0?0:G.v*.26)-(G.inv>0?G.dir*TAU*(1-(G.inv/DODGE.inv)**2):0));ship.scale.setScalar(.98*SHS*(1+M.pulse*.06*I));drawShip3(dt,I)}drawSling(G.mode=='pause'?0:dt);drawWeapons3();drawWing3();drawBooms3(dt);drawClouds3();
+ if(on){at3(ship,G.u,22*unit/pxu+sin(T*3)*.05-(G.inv>0?.22*sin(PI*G.inv/DODGE.inv):0),0);IN.cock=max(0,(IN.cock||0)-dt*5);ship.position.z+=IN.cock*.45+(FXV.flash.length?.12:0);ship.rotation.set(.12+M.pulse*.04,-G.v*.12,G.u*SPAN*LEAN-(G.inv>0?0:G.v*.26)-(G.inv>0?G.dir*TAU*(1-(G.inv/DODGE.inv)**2):0));ship.scale.setScalar(.98*SHS*(1+M.pulse*.06*I));drawShip3(dt,I)}drawSling(G.mode=='pause'?0:dt);drawWeapons3();drawWing3();drawAlly3(dt);drawBooms3(dt);drawClouds3();
  lights3(dt);if(G.mode!='pause')runHist(dt);drawBars();
  for(const s of SPL){s.y-=v*dt;s.w=max(0,s.w-dt*.16)}U3.uGo.value.forEach((q,i)=>q.copy(SPL[i]));
  // foes, rocks, pickups, boss

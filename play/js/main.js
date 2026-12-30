@@ -28,20 +28,20 @@ st.addEventListener('pointermove',e=>{if(e.pointerId===sid)steer(e)});
 for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;IN.x=0;$('knob').style.transform=''}});
 // The gun stick: hold it forward to fire. Pull it back twice from the middle, like working a bolt, to reload. A double tap anywhere on it reloads too.
 const gun=$('gun'),bolt={id:null,tap:-1e4,armed:true,n:0,at:0};
-const gunLabel=()=>{$('reload').querySelector('span').textContent=bolt.n?'Once more':auto?'Auto':'Tap x2'};
+const gunLabel=()=>{$('reload').querySelector('span').textContent=MAGE.need?BLUR?'R to reload':'Tap to reload':bolt.n?'Once more':auto?'Auto':'Tap x2'};
 function rack(){const t=performance.now();if(t-bolt.at>1500)bolt.n=0;bolt.at=t;bolt.n++;IN.cock=1;try{navigator.vibrate?.(18)}catch{}
  if(G.rel>0&&G.relAuto||bolt.n>1){bolt.n=0;reload()}gunLabel();setTimeout(()=>{if(bolt.n&&performance.now()-bolt.at>1450){bolt.n=0;gunLabel()}},1500)}
 const gunMove=e=>{const r=gun.getBoundingClientRect(),y=clamp((e.clientY-r.top-r.height/2)/(r.height*.32),-1,1);$('bolt').style.transform=`translateY(${y*r.height*.29}px)`;
  const f=y<-.3;if(f&&!IN.fire&&G.mode=='play'){IN.fire=true;shoot()}IN.fire=f&&G.mode=='play';$('shoot').classList.toggle('on',f);
  if(y>.55&&bolt.armed){bolt.armed=false;rack()}else if(y<.25)bolt.armed=true;$('reload').classList.toggle('on',y>.55)};
 const hold=()=>$('game').classList.toggle('holding',sid!==null||bolt.id!==null);
-gun.addEventListener('pointerdown',e=>{e.preventDefault();if(bolt.id!==null)return;bolt.id=e.pointerId;const now=e.timeStamp;if(now-bolt.tap<360){bolt.tap=-1e4;bolt.n=0;if(G.rel<=0)IN.cock=1;reload();gunLabel()}else bolt.tap=now;try{gun.setPointerCapture(e.pointerId)}catch{}hold();gunMove(e)});
+gun.addEventListener('pointerdown',e=>{e.preventDefault();if(bolt.id!==null)return;bolt.id=e.pointerId;const now=e.timeStamp;if(now-bolt.tap<360||MAGE.need&&G.mode=='play'){bolt.tap=-1e4;bolt.n=0;if(G.rel<=0)IN.cock=1;reload();gunLabel()}else bolt.tap=now;try{gun.setPointerCapture(e.pointerId)}catch{}hold();gunMove(e)});
 gun.addEventListener('pointermove',e=>{if(e.pointerId===bolt.id)gunMove(e)});
 const gunOff=()=>{bolt.id=null;bolt.armed=true;IN.fire=false;$('bolt').style.transform='';$('shoot').classList.remove('on');$('reload').classList.remove('on');hold()};
 for(const n of['pointerup','pointercancel','lostpointercapture']){gun.addEventListener(n,e=>{if(e.pointerId===bolt.id)gunOff()});st.addEventListener(n,()=>hold())}
 st.addEventListener('pointerdown',hold);
 $('tap').addEventListener('pointerdown',e=>{e.preventDefault();if(!M.mic&&TUNE.live())TUNE.toggle();else if(!M.mic||M.silent)tapBeat()});
-$('pause').onclick=pause;
+$('pause').onclick=pause;$('rtap').addEventListener('pointerdown',e=>{e.preventDefault();if(G.rel<=0)IN.cock=1;try{navigator.vibrate?.(18)}catch{}reload()});
 addEventListener('keydown',e=>{if(G.mode!='play')return;const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=1;else if(k=='arrowright'||k=='d')IN.r=1;else if(k==' ')IN.fire=true;else if(k=='shift'){if(!e.repeat)dodge(IN.l?-1:IN.r?1:G.u>0?-1:1)}else if(k=='r'||k=='arrowdown')reload();else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=0;if(k=='arrowright'||k=='d')IN.r=0;if(k==' ')IN.fire=false});
 addEventListener('contextmenu',e=>e.preventDefault());

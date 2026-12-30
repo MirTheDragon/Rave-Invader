@@ -86,6 +86,7 @@ h1 span{display:inline-block;will-change:transform}
 #mag{--w:min(4.1vw,30px);position:absolute;right:calc(min(34vw,132px) + 20px);bottom:16px;height:172px;display:flex;flex-flow:column-reverse wrap-reverse;align-content:flex-start;gap:0 3px;pointer-events:none;filter:drop-shadow(0 0 3px #000)}
 #pads[hidden]~#mag,#game:has(#pads[hidden]) #mag{display:none}
 #mag i{width:var(--w);height:9.4px;margin-bottom:2px;clip-path:polygon(0 50%,8% 22%,24% 3%,40% 0,93% 0,93% 12%,100% 12%,100% 88%,93% 88%,93% 100%,40% 100%,24% 97%,8% 78%);background:linear-gradient(#fff6 0 28%,#0000 45%,#0006),linear-gradient(90deg,#ff8f5a 0 38%,#5a3510 38% 41%,#ffcf5a 41% 88%,#a8741c 88%)}
+#mag.empty i{visibility:hidden}#rtap{position:absolute;right:calc(min(34vw,132px) + 18px);bottom:14px;width:36px;height:176px;padding:0;writing-mode:vertical-rl;transform:rotate(180deg);--c:var(--g);border-radius:12px;font-size:14px;letter-spacing:.5px;color:#d6ffe4;background:#0d3a20e6;animation:need2 .45s infinite alternate}@keyframes need2{to{background:#1f9a50e6;color:#fff}}#game:has(#pads[hidden]) #rtap{display:none}@media (prefers-reduced-motion:reduce){#rtap{animation:none}}
 #mag i.no{display:none}#mag i.out{opacity:.13;filter:grayscale(1);animation:shell .2s ease-out}@keyframes shell{from{opacity:1;filter:brightness(2.2);transform:translateX(-14px) scale(1.15)}}#mag.low i:not(.out){background:linear-gradient(#fff6 0 28%,#0000 45%,#0006),linear-gradient(90deg,#ff5a6a,#ff1f3d)}
 #ep{margin:-2px 0 0;font:700 14px/1.3 var(--head);color:#c6cae0;text-shadow:0 0 8px #000}
 #bb{display:none;inset:9px auto auto 50%;height:30px;transform:translateX(-50%);pointer-events:none}#game.boss #bb{display:block}#game.boss #warn{top:40px}
@@ -102,6 +103,7 @@ h1 span{display:inline-block;will-change:transform}
  <div id="right"><div id="lives" role="img"></div><div id="tier" role="img" data-t="1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="arm" role="img" aria-label="Armor"><i></i><i></i></div><button id="pause">Pause</button></div>
 </div>
 <div id="mag" role="img" aria-label="Bullets"></div>
+<button id="rtap" hidden>Tap to reload</button>
 <div id="pads" hidden>
  <div id="steer" role="group" aria-label="Steer left and right. Double tap a side to dodge"><i></i><i></i><span id="dg">Dodge x2</span><div id="knob"></div></div>
  <button id="rail" hidden aria-label="Railgun"><b></b><span id="rl">Rail</span></button>
@@ -117,7 +119,7 @@ h1 span{display:inline-block;will-change:transform}
 </div>
 <div id="menu">
  <h1 id="title" aria-label="Rave Invader"></h1>
- <p id="ep">Version 4.2</p>
+ <p id="ep">Version 4.3</p>
  <div class="card">
   <p id="stat"></p>
   <p id="msg"></p>
@@ -130,7 +132,7 @@ h1 span{display:inline-block;will-change:transform}
    <button id="nomic">The game’s music<small>Made while you play.</small></button>
   </div>
   <button id="labopen">Previews<small>Play any place or boss right away</small></button>
-  <p id="how">Right stick: push forward to fire, double tap to reload.<br>The blue Rail button (W on a keyboard) fires the railgun from form 4.<br>Left pad: steer, double tap a side to roll.<br>Roll through monsters to slice them, and under asteroids.<br>Red embers mean something is coming at you.</p>
+  <p id="how">Right stick: push forward to fire, double tap to reload. When it is empty, one tap does it.<br>The blue Rail button (W on a keyboard) fires the railgun from form 4.<br>Left pad: steer, double tap a side to roll.<br>Roll through monsters to slice them, and under asteroids.<br>Red embers mean something is coming at you.</p>
   <input id="pickf" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav" multiple hidden>
   <label id="lagb" hidden>Speaker delay <output id="lagv">0 ms</output><input id="lag" type="range" min="0" max="500" step="10" value="0"></label>
   <button id="auto">Auto reload: Off</button>
@@ -168,6 +170,7 @@ h1 span{display:inline-block;will-change:transform}
 <script src="js/hole.js"></script><script src="js/inside.js"></script>
 <script src="js/hazards.js"></script>
 <script src="js/wing.js"></script>
+<script src="js/ally.js"></script>
 <script src="js/titan.js"></script>
 <script src="js/health.js"></script>
 <script src="js/t-widow.js"></script>

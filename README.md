@@ -42,6 +42,7 @@ Pickups give you more guns, and your ship grows through eight forms. A hit takes
 
 ## Latest versions
 
+- **4.3** A wingman flies in when you are losing a boss fight, one tap reloads an empty gun, and the launch climbs through every layer of the air
 - **4.2** The rocket flows into the ship without a seam, held by a slim claw that opens like petals
 - **4.1** A bigger launch: a planet covered in city, a massive tower, a 3, 2, 1 countdown and a fly-by of an orbital shipyard.
 - **4.0** Every run opens with a rocket launch.
