@@ -29,6 +29,7 @@ function view(dt){
  VW.ay=ay+16*unit*f;VW.hc=(VW.ay-VW.vy)/VW.p;
  {const e=W>H?.38:.68;VW.cx=surf(G.u*SPAN,0)[0]*lerp(e,.8,f)+.35*f} // the view slides along with the ship, more on a narrow screen
  // In a steep bank the low side of the road would sink under the buttons, so the view rides up with the ship.
+ {const J=slK();VW.vy-=H*(W>H?.075:.05)*J.dive*(1-J.out)*(TR[trip].v<.5?.4:1);VW.hc=(VW.ay-VW.vy)/VW.p} // looking down in the dive
  const lift=max(0,sin(VW.tilt)*VW.p*(surf(G.u*SPAN,0)[0]-VW.cx))*(W>H?.95:1);VW.ay-=lift;VW.vy-=lift*.8;VW.hc=(VW.ay-VW.vy)/VW.p;
  // The turn is about a point between the ship and the horizon, and leans after the ship, so that both stay in the picture.
  const S=sin(VW.tilt);VW.ox=-.52*(VW.ay-VW.vy)*S-abs(S)*(W>H?.2:.62)*VW.p*(surf(G.u*SPAN,0)[0]-VW.cx);

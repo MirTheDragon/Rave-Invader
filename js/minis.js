@@ -108,10 +108,10 @@ mini({type:'leech',name:'The Lodestone',line:'It drags you in. Pull away before 
     for(let i=0;i<5;i++){const a=i/5*TAU;k.tooth([s*1.0+sin(a)*.2,1.9+cos(a)*.2,1.65],[sin(a)*.14-s*.2,cos(a)*.14+.1,.55],.09,{e:1.3})}for(let i=0;i<4;i++)k.eye([s*(1.55+.28*sin(i)),-.6+.45*i,.62+.05*i],.2-.02*i,{c:2},[-s*.2,.1,1],7)}
    k.blob([0,-.2,0],[.95,.95,.8],15,18,{c:2,L:u=>u*8,e:1.7},d=>1-.4*MNb(d,0,0,1,.12));k.blob([0,-.2,.35],[.55,.55,.4],9,12,{m:3,c:0,L:()=>1});k.glow([0,-.2,1],1.5,{c:0});for(let i=0;i<16;i++){const a=i/16*TAU;k.tooth([sin(a)*.62,-.2+cos(a)*.62,.55],[-sin(a)*.35,-cos(a)*.35,.35],.09,{mt:8,w:.35,pv:[0,-.2,.5],e:1.3})}
    for(let i=0;i<7;i++){const x=(i-3)*.32;k.tube([[x,-1,-.1],[x*1.7,-1.9,.3],[x*1.2,-2.6,.9]],u=>.17*(1-u*.9),10,5,{mt:3,ph:i*1.6,w:u=>u*1.2,c:i%3,L:u=>u*9,e:1.6})}},{j:[-.1,.8]}]],
- move:(B,ph)=>sin(ph*PI/10)*.7,step(B,dt){const s=B.st.find(s=>s.pull&&s.p>=0&&s.p<2);B.pull=lerp(B.pull||0,s?1:0,1-Math.exp(-dt*4));if(s)s.u=s.u1=s.p<.7?B.u:s.u;if(B.pull>.05&&G.mode=='play'&&G.inv<=0)G.u=clamp(G.u+clamp(B.u-G.u,-1,1)*dt*B.pull*(.9+.35*B.stage),-1,1)},
+ move:(B,ph)=>sin(ph*PI/10)*.7,step(B,dt){const s=B.st.find(s=>s.pull&&s.p>=0&&s.p<.8);B.pull=lerp(B.pull||0,s?1:0,1-Math.exp(-dt*4));if(s)s.u=s.u1=s.p<.7?B.u:s.u;if(B.pull>.05&&G.mode=='play'&&G.inv<=0)G.u=clamp(G.u+clamp(B.u-G.u,-1,1)*dt*B.pull*(.85+.12*B.stage),-1,1)},
  armor:B=>B.pull>.5?2:1,ring:B=>B.pull>.5?[0,-.2,1.6,1.3]:null,on:(P,B)=>{P[0].w.scale.multiplyScalar(1+.12*(B.pull||0))},
- atk:[{n:'IT PULLS',run(B,k){strike(B,{pull:1,u:B.u,w:.3,warn:4.2,fly:.6,hold:.9,hue:.78,tall:2.4});return 9-k}},
-  {n:'POLES',run(B,k){const e=flip();strike(B,{u:e*.6,w:.38,warn:3.2,fly:.7,hold:.4,hue:.0,tall:1.4});strike(B,{u:-e*.6,w:.38,delay:3,warn:3.2,fly:.7,hold:.4,hue:.6,tall:1.4});return 9}}]});
+ atk:[{n:'IT PULLS',run(B,k){strike(B,{pull:1,u:B.u,w:.25,warn:4.2,fly:.6,hold:.9,hue:.78,tall:2.4});return 9-k}},
+  {n:'POLES',run(B,k){const e=flip();strike(B,{u:e*.62,w:.33,warn:3.2,fly:.7,hold:.4,hue:.0,tall:1.4});strike(B,{u:-e*.62,w:.33,delay:3.6,warn:3.2,fly:.7,hold:.4,hue:.6,tall:1.4});return 9}}]});
 
 /* The three old bosses, each with its own fight now. */
 const MNold=(type,o)=>{const b=BOSS3D[type];titan({type,mini:1,grow:0,vz:.52,steady:.35,stages:3,breed:1e9,...o,build:()=>{const g=new THREE.Group(),m=b();g.add(m.obj);let lt=T;

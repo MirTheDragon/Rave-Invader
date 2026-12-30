@@ -33,13 +33,13 @@ function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
  U3={uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
- makeHist();makeRoad();makeTowers();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeWing();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);resize3()}
+ makeHist();makeRoad();makeTowers();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);resize3()}
 function resize3(){if(!R3)return;
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);
  pxu=Ra/RR;U3.uPx.value=min(devicePixelRatio||1,res3)*pxu*.13;U3.uPxS.value=U3.uPx.value*lerp(1,.6,VW.spd);aim3()}
 // The road changes its temper every 16 beats, and a drop always throws it into a corkscrew. Side swing, hills, sway, roll.
 const CALM=[7,3,.2,.3],ORBIT=[17,3,.12,0];/* round the ring: one long curve that never ends */const WILD=[[11,5,.35,.8],[21,4,.2,1.1],[8,10,.3,.7],[7,4,.15,3.7],[17,7,.4,-1.9],[8,5,.15,-3.7]],TURN={n:-1,i:0};
-function stretch(){const n=floor(M.pos/16);if(n!=TURN.n){const was=TURN.i;if(TURN.n>=0)do TURN.i=floor(random()*WILD.length);while(TURN.i==was);TURN.n=n}if(VIBE.w>.5&&abs(WILD[TURN.i][3])<3)TURN.i=random()<.5?3:5;if(G.boss?.def?.drive||G.sling)return ORBIT;if(G.boss?.def)return CALM;const P=PLACES[PLC.now].path;return WILD[VIBE.w>.5?TURN.i:P[TURN.i%P.length]]}
+function stretch(){const n=floor(M.pos/16);if(n!=TURN.n){const was=TURN.i;if(TURN.n>=0)do TURN.i=floor(random()*WILD.length);while(TURN.i==was);TURN.n=n}if(VIBE.w>.5&&abs(WILD[TURN.i][3])<3)TURN.i=random()<.5?3:5;if(G.sling)return slPath();if(G.boss?.def?.drive)return ORBIT;if(G.boss?.def)return CALM;const P=PLACES[PLC.now].path;return WILD[VIBE.w>.5?TURN.i:P[TURN.i%P.length]]}
 function aim3(){cam.fov=2*Math.atan(H/2/(VW.p*VW.d))*180/PI;cam.aspect=W/H;cam.position.set(VW.cx,VW.hc,VW.d);{const h=VW.ay-VW.vy;cam.rotation.z=VW.tilt;cam.setViewOffset(W,H,-h*sin(VW.tilt)-VW.ox,H/2-VW.vy-h*(1-cos(VW.tilt)),W,H)}cam.updateMatrixWorld()}
 const at3=(o,u,h,z)=>{const q=road(u*SPAN,h,DEPTH*z);o.position.set(q[0],q[1],-DEPTH*z)};
 
@@ -169,8 +169,8 @@ function draw3(dt){
  if(!R3)return;const I=TR[trip].v,B=G.boss;aim3();
  U3.uT.value=T*(.45+.55*I);U3.uBeat.value=M.pulse*(.4+.6*I);U3.uBass.value=M.bass;U3.uHigh.value=M.high;U3.uDrop.value=lerp(U3.uDrop.value,G.frenzy>0?1:0,.08);
  const v=(G.mode=='pause'?0:1)*(1-iceK())*(1+warpK()*2.2+(G.voy?1:0)+VW.spd*.5)*(8+M.bass*7*I+(G.frenzy>0?5:0))*(G.mode=='play'?.8+.35*G.flow:1);U3.uRoad.value=(U3.uRoad.value+dt*v)%(119*130*20);
- PATH.a=stretch()===ORBIT?PATH.a+((.35-PATH.a+PI*5)%TAU-PI)*min(1,dt*.9):(PATH.a+dt*v*.042)%TAU;PATH.b=(PATH.b+dt*v*.055)%TAU;PATH.c=(PATH.c+dt*v*.03)%TAU;PATH.r=(PATH.r+dt*v*.04)%TAU;
- {const k=min(1,dt*.7)*(G.mode=='pause'?0:1),W4=stretch();PATH.x=lerp(PATH.x,(W4[0]+M.fast*5)*(.4+.6*I),k);PATH.y=lerp(PATH.y,(W4[1]*.7+M.mid*2)*(.4+.6*I),k);PATH.t=lerp(PATH.t,(W4[2]+M.tone*.3)*(.4+.6*I),k);PATH.o=lerp(PATH.o,W4[3]*min(1,.25+.75*I),k);
+ PATH.a=stretch()===ORBIT?PATH.a+((.35-PATH.a+PI*5)%TAU-PI)*min(1,dt*.9):(PATH.a+dt*v*.042)%TAU;{const t=G.sling?.t,g=t==null?null:t>SLT.dive-.6&&t<SLT.run?PI:t>SLT.out-.3?0:null;PATH.b=g==null?(PATH.b+dt*v*.055)%TAU:PATH.b+((g-PATH.b+PI*5)%TAU-PI)*min(1,dt*3)}PATH.c=(PATH.c+dt*v*.03)%TAU;PATH.r=(PATH.r+dt*v*.04)%TAU;
+ {const k=min(1,dt*(G.sling?1.8:.7))*(G.mode=='pause'?0:1),W4=stretch();PATH.x=lerp(PATH.x,(W4[0]+M.fast*5)*(.4+.6*I),k);PATH.y=lerp(PATH.y,(W4[1]*.7+M.mid*2)*(.4+.6*I),k);PATH.t=lerp(PATH.t,(W4[2]+M.tone*.3)*(.4+.6*I),k);PATH.o=lerp(PATH.o,W4[3]*min(1,.25+.75*I),k);
   const tl=G.mode=='play'?clamp(rollAt(26)*.25-(bend(26)[0]*.045+bend(48)[0]*.022),-PI/4,PI/4)*(.35+.65*I):0,h=G.mode=='pause'?0:min(dt,.04); // a sprung, slightly loose head: it leans in late and overshoots a touch
   VW.gv+=((tl-VW.tilt)*7-VW.gv*4.1)*h;VW.tilt=clamp(VW.tilt+VW.gv*h,-PI/4,PI/4)}
  U3.uPh.value.set(PATH.a,PATH.b,PATH.c,PATH.r);U3.uAmp.value.set(PATH.x,PATH.y,PATH.t,PATH.o);
@@ -180,7 +180,7 @@ function draw3(dt){
  sun.scale.setScalar(9+M.fast*3);sun.rotation.y=T*.12;const sb=bend(118);sun.position.set(sb[0]*.8,cam.position.y-1+sb[1]*.6,-118);
  // ship
  const on=G.mode=='play'||G.mode=='pause';ship.visible=on&&!(G.hit>0&&floor(G.hit*5)%2);
- if(on){at3(ship,G.u,22*unit/pxu+sin(T*3)*.05-(G.inv>0?.22*sin(PI*G.inv/DODGE.inv):0),0);IN.cock=max(0,(IN.cock||0)-dt*5);ship.position.z+=IN.cock*.45+(FXV.flash.length?.12:0);ship.rotation.set(.12+M.pulse*.04,-G.v*.12,G.u*SPAN*LEAN-(G.inv>0?0:G.v*.26)-(G.inv>0?G.dir*TAU*(1-(G.inv/DODGE.inv)**2):0));ship.scale.setScalar(.98*SHS*(1+M.pulse*.06*I));drawShip3(dt,I)}drawWeapons3();drawWing3();drawBooms3(dt);drawClouds3();
+ if(on){at3(ship,G.u,22*unit/pxu+sin(T*3)*.05-(G.inv>0?.22*sin(PI*G.inv/DODGE.inv):0),0);IN.cock=max(0,(IN.cock||0)-dt*5);ship.position.z+=IN.cock*.45+(FXV.flash.length?.12:0);ship.rotation.set(.12+M.pulse*.04,-G.v*.12,G.u*SPAN*LEAN-(G.inv>0?0:G.v*.26)-(G.inv>0?G.dir*TAU*(1-(G.inv/DODGE.inv)**2):0));ship.scale.setScalar(.98*SHS*(1+M.pulse*.06*I));drawShip3(dt,I)}drawSling(G.mode=='pause'?0:dt);drawWeapons3();drawWing3();drawBooms3(dt);drawClouds3();
  lights3(dt);if(G.mode!='pause')runHist(dt);drawBars();
  for(const s of SPL){s.y-=v*dt;s.w=max(0,s.w-dt*.16)}U3.uGo.value.forEach((q,i)=>q.copy(SPL[i]));
  // foes, rocks, pickups, boss

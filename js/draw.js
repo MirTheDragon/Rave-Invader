@@ -1,6 +1,6 @@
 
 /* ---------- 2D OVERLAY: beams, sparks and words over the 3D scene ---------- */
-const INK='#05010c',hs=(h,s=95,l=60)=>`hsl(${h%360} ${s}% ${l}%)`,c=ctx;
+const INK='#05010c',hs=(h,s=95,l=60)=>h<0?'#f4f8ff':`hsl(${h%360} ${s}% ${l}%)`,c=ctx;
 const O=(f,w=5)=>{c.fillStyle=f;c.fill();if(w){c.lineWidth=w;c.strokeStyle=INK;c.stroke()}};
 const P=()=>c.beginPath(),rr=(x,y,w,h,r)=>{P();c.roundRect(x,y,w,h,r)};
 function txt(s,x,y,size,fill){c.font=`900 ${size}px Orbitron,"Arial Black",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=size*.24;c.strokeStyle=INK;c.strokeText(s,x,y);c.fillStyle=fill;c.fillText(s,x,y)}
@@ -24,7 +24,7 @@ function watchFx(dt){
 function drawFx(){
  for(const k of FXV.cuts){const p=k.t/.24,r=k.r*(.5+p),w=14*unit*(1-p),C=cos(k.a),S=sin(k.a);P();c.moveTo(k.x-C*r,k.y-S*r);c.lineTo(k.x-S*w,k.y+C*w);c.lineTo(k.x+C*r,k.y+S*r);c.lineTo(k.x+S*w,k.y-C*w);c.closePath();c.globalAlpha=1-p*p;c.fillStyle='#f4ffe0';c.fill();c.lineWidth=2;c.strokeStyle='#7ff0ff';c.stroke()}c.globalAlpha=1;
  c.lineCap='round';
- for(const p of FXV.rings){const k=p.t/p.l,q=1-(1-k)*(1-k),r=max(.1,p.r*q),w=max(.6,p.w*(1-k));c.globalAlpha=1-k;P();c.arc(p.x,p.y,r,0,TAU);c.lineWidth=w+3;c.strokeStyle=INK;c.stroke();c.lineWidth=w;c.strokeStyle=hs(p.h+k*90,100,66);c.stroke()}
+ for(const p of FXV.rings){const k=p.t/p.l,q=1-(1-k)*(1-k),r=max(.1,p.r*q),w=max(.6,p.w*(1-k));c.globalAlpha=1-k;P();c.arc(p.x,p.y,r,0,TAU);c.lineWidth=w+3;c.strokeStyle=INK;c.stroke();c.lineWidth=w;c.strokeStyle=hs(p.h<0?-1:p.h+k*90,100,66);c.stroke()}
  for(const p of FXV.sparks){const k=1-p.t/p.l,l=.055;c.globalAlpha=min(1,k*1.6);P();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*l,p.y-p.vy*l);c.lineWidth=5*k*unit+1;c.strokeStyle=hs(p.h,100,64);c.stroke();P();c.arc(p.x,p.y,(2.6*k+.6)*unit,0,TAU);c.fillStyle='#fff';c.fill()}
  c.globalAlpha=1}
 // A blast is a rainbow comet: a white head, a long tail that runs through every colour, and strands coiling round it.

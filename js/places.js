@@ -61,7 +61,7 @@ function warnPlace(w){if(PLC.warned==w)return;PLC.warned=w;const p=PLACES[routeO
 function runWarn(dt){if(G.mode!='play'){if(G.mode!='pause'&&!$('warn').hidden)$('warn').hidden=true;return}
  if(G.voy){const w=$('warn'),V=G.voy,[a,b]=voyageClock(V);w.hidden=false;w.className='time';shieldBar(V.hp);if($('w1').textContent!=a)$('w1').textContent=a;if($('w2').textContent!=b)$('w2').textContent=b;WARN.t=.1;return}
  if(G.fall){const w=$('warn'),s=G.fall.s;w.hidden=false;w.className='time';shieldBar(100);$('w1').textContent=s<2.3?'Time shield deployed':'Past the horizon';$('w2').textContent=s<2.3?`1 second here is ${Math.round(7*10**(s*1.6))} years outside`:'Something is in here';WARN.t=1.2;return}
- if(G.boss?.def?.drive&&G.boss.t>1.5||G.sling){WARN.t=0;return driveBar(G.sling?1:G.boss.drive||0,G.sling?0:G.boss.sips||0)}
+ if(G.sling?G.sling.t<2.4:G.boss?.def?.drive&&G.boss.t>1.5){WARN.t=0;return driveBar(G.sling?1:G.boss.drive||0,G.sling?0:G.boss.sips||0)}
  if((WARN.t-=dt)<=0)$('warn').hidden=true}
 
 // The time shield has its own bar. Empty means the ship freezes in time, and that is the end of the run.

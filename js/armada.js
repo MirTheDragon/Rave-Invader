@@ -29,7 +29,7 @@ flagship({type:'mandate',name:'The Mandate',line:'Shoot the side without the lig
   const s=B.side||0;g.sx=lerp(g.sx??s,s,1-Math.exp(-dt*5));const p=g.pan;p.visible=!B.dying&&!!s;p.position.set(g.sx*9,1,9);p.rotation.y=g.sx*.35;p.scale.set(15,10.5,1);p.u.uk.value=min(1,abs(g.sx));p.u.uh.value=clamp(B.ping||0)},
  move:()=>0,armor:(B,u)=>B.side&&u*B.side>.04?.08:1.3,
  step(B,dt,ph){const s=ph<6?0:floor((ph-6)/14)%2?1:-1;if(s!=(B.side||0)){B.side=s;if(s)pop(0,0,s>0?'LIGHT WALL RIGHT, GO LEFT':'LIGHT WALL LEFT, GO RIGHT',200)}},
- atk:[{n:'JUDGEMENT',run(B,k){const n=2+Math.round(k);let g=rnd(-.6,.6);for(let i=0;i<n;i++){strikeWall(B,g,.24,{tall:2.4,delay:i*2.8,warn:3,hue:i%2?.08:.56,hold:.3});g=clamp(g+(random()<.5?-1:1)*rnd(.35,.6),-.75,.75)}return 5+n*2.8}},
+ atk:[{n:'JUDGEMENT',run(B,k){const n=2+Math.round(k);let g=rnd(-.6,.6);for(let i=0;i<n;i++){strikeWall(B,g,.30,{tall:2.4,delay:i*3.4,warn:3,hue:i%2?.08:.56,hold:.3});g=clamp(g+(random()<.5?-1:1)*rnd(.3,.5),-.7,.7)}return 5+n*3.4}},
   {n:'ARCHIVE BEAMS',run(B,k){for(const s of[-1,1])strike(B,{u:s*.2,u1:s*.92,w:.12,warn:3,fly:.6,hold:2.4,hue:.56,tall:2});strike(B,{u:0,w:.14,delay:3.6,warn:2.6,fly:.6,hold:.3,hue:.08});return 8}},
   {n:'KEEPERS',from:2,run(B,k){brood(B,3+B.stage);for(let i=0;i<3;i++)strike(B,{u:i%2?MNaway():lane(),w:.13,delay:i*1.6,warn:2.8,fly:.6,hold:.3,hue:.56});return 9}}]});
 

@@ -112,7 +112,10 @@ function buildVesper(){VSmake();const obj=new THREE.Group(),body=new THREE.Group
   const cry=ST.find(s=>s.cry&&s.p>=0),tail=ST.find(s=>s.tail&&s.p>=0&&s.p<1.2),wall=ST.some(s=>s.wid&&s.p>=0&&s.p<2);
   rec=lerp(rec,B.shift>0?1:B.flash>.3?.12:0,ez(5));fold=lerp(fold,1-open+rec*.35+(wall?-.12:0),ez(4));birth=max(0,birth-dt*.9);if(B.born){birth=1;B.born=0}
   // dying, or left behind: the ring draws it in, feet first
-  const go=dy*dy*(3-2*dy),K=(1-go*.93)*max(.02,born);body.scale.setScalar(K*(1+.02*M.bass));body.position.set(sin(ph*PI/12)*1.1+go*((KR.pos?.x??0)-obj.position.x)*.35,sin(ph*PI/4)*.5+go*4+(1-born)*7,-go*24+(cry?.p>=1?1.6:0));body.rotation.set(-go*1.1,sin(ph*PI/16)*.16+go*2.6,sin(ph*PI/12+1)*.07+go*3.4+sin((B.shift||0)*37)*.05);uL.value=1-go*.35;
+  const S=G.sling,go=S?0:dy*dy*(3-2*dy),K=(1-go*.93)*max(.02,born);body.scale.setScalar(K*(1+.02*M.bass));body.position.set(sin(ph*PI/12)*1.1+go*((KR.pos?.x??0)-obj.position.x)*.35,sin(ph*PI/4)*.5+go*4+(1-born)*7,-go*24+(cry?.p>=1?1.6:0));body.rotation.set(-go*1.1,sin(ph*PI/16)*.16+go*2.6,sin(ph*PI/12+1)*.07+go*3.4+sin((B.shift||0)*37)*.05);uL.value=1-go*.35;
+  // the way out leads right past her: her whole body goes by on the left, close enough to touch. Alive she reaches for the ship, dead she tumbles
+  if(S){const p=clamp((S.t-.15)/2.75),k=mgS(p*3),c=obj.scale.x,z=lerp(obj.position.z,8,p**1.35),g=surf(G.u*SPAN,0)[0],q=[(lerp(obj.position.x,g*.7-(port?7.5:10.5),mgS(p*1.6))-obj.position.x)/c,(lerp(obj.position.y,port?8.5:6.4,mgS(p*1.3))-obj.position.y)/c,(z-obj.position.z)/c];
+   body.position.set(lerp(body.position.x,q[0],k),lerp(body.position.y,q[1],k),q[2]);if(S.won)body.rotation.set(-p*1.7,p*1.1,-p*2.3);else body.rotation.set(.1-p*.2,p*.95,-.75*mgS(p*1.4));fold=lerp(fold,S.won?.34:-.10,ez(5));if(!S.won)rec=lerp(rec,0,ez(9))}
   const a=ph*PI/2,beatW=[sin(a),sin(a-.8),sin(a-1.6)];
   for(const w of wings){w.m.uniforms.uHurt.value=hurt*.6;w.m.uniforms.uW.value.z=.35+.22*st;for(let i=0;i<32;i++){const r=i>>2,c=i&3,q=mk[i];let[x,y,z]=q;const root=r==5||r==7&&c==0,o=clamp((x-1.8)/17),wv=lerp(beatW[0],beatW[o<.5?1:2],o);
     if(!root){y+=wv*o*3.8+.18*sin(ph*2.1+i);z+=cos(a-1)*o*2.6;x*=1-.10*abs(wv)*o;const k=clamp(fold);x=lerp(x,1.1+x*.26,k);y=lerp(y,y*.70-1.2,k);z=lerp(z,2.2+o*1.6,k)}
@@ -120,7 +123,7 @@ function buildVesper(){VSmake();const obj=new THREE.Group(),body=new THREE.Group
   // the young that still hang on its arms
   const out=G.ents.filter(e=>e.f?.young&&!e.dead).length;for(let i=0;i<6;i++){const w=wings[i%2],q=[w.P[29],w.P[30],w.P[17]][i>>1],on=i<6-out*1.5?1:0,z=C.d.aA.array;VDset(C,i,'aB',i*.37,1,0,0);VDset(C,i,'aA',q.x,q.y-.9+.12*sin(ph*3+i),q.z+.7,lerp(z[i*4+3]||0,on*(1.55-.1*i),ez(4)))}VDup(C);cm.uniforms.uHurt.value=hurt*.5;
   if(n!=was){was=n;if(n%2==0){h.tz=rnd(-.35,.35);h.ty=rnd(-.35,.35)}}
-  const op=cry?cry.p<1?lerp(.15,.55,cry.p):1.25:rec>.4?.9:.10+.32*(n%2?0:sin(f*PI));h.o=lerp(h.o,lerp(-.21,1.02,clamp(op,0,1.25)),ez(cry?14:9));h.rz=lerp(h.rz,h.tz*(cry?.2:1),ez(8));h.ry=lerp(h.ry,(cry?0:h.ty)+clamp(G.u-B.u||0,-1,1)*.35,ez(6));h.rx=lerp(h.rx,.12+rec*-.4+(cry?.10:0),ez(8));
+  const op=S?S.won?.35:1.25:cry?cry.p<1?lerp(.15,.55,cry.p):1.25:rec>.4?.9:.10+.32*(n%2?0:sin(f*PI));h.o=lerp(h.o,lerp(-.21,1.02,clamp(op,0,1.25)),ez(cry?14:9));h.rz=lerp(h.rz,h.tz*(cry?.2:1),ez(8));h.ry=lerp(h.ry,(cry?0:h.ty)+clamp(G.u-B.u||0,-1,1)*.35,ez(6));h.rx=lerp(h.rx,.12+rec*-.4+(cry?.10:0),ez(8));
   p1.set(sin(h.rz)*-.8,2.6-rec*.4,1.5+(cry?.6:0));uM.value.compose(p1,Q.setFromEuler(Eu.set(h.rx,h.ry,h.rz)),s1.setScalar(2.9));uJ.value.set(h.o,0,0,.25*sin(ph*PI)+rec);uQ.value.set(tail?(tail.u-B.u)*1.6:sin(ph*PI/8)*.6,tail?1.4*clamp(tail.p):0,birth,0);mum.material.uniforms.uHurt.value=hurt*.5}}}
 
 /* One of the young. It drops off its mother, hangs before the ship and drinks from the time drive, and then dives. */
@@ -140,14 +143,14 @@ function VSbarb(){VSmake();const m=mat({side:THREE.DoubleSide,uniforms:{...commo
 function VSdive(){VSmake();const C=VDinst(VS.g.kid,4,['aA','aB']),m=VSyoungMat(1);m.uniforms.uH.value=.25;m.uniforms.uD.value=1;[[0,1.0,0,1.9],[-.7,1.5,-2.4,1.3],[.7,.9,-3.6,1.3],[0,1.7,-5.4,1.2]].forEach((q,i)=>{VDset(C,i,'aA',...q);VDset(C,i,'aB',i*.31,0,0,0)});VDup(C);return{obj:VDmesh(C.g,m,2),update(){}}}
 
 /* THE TIME DRIVE. It charges by itself while the ship circles the ring, slower for each of the young that drinks from it. Full, it throws the ship out. */
-const DRIVE={beats:88,sip:.27,sling:6.2};
+const DRIVE={beats:88,sip:.27,sling:12.9};
 titan({type:'vesper',name:'The Red Vesper',line:'Her young drink from your time drive',drive:1,wave:13,build:buildVesper,h:8.2,vz:1,steady:.45,hw:.5,hp:1.75,stages:3,breed:9,grow:.3,
  move:(B,ph)=>sin(ph*PI/20)*.3,brood(B){sendYoung(B,1+(B.stage>1?1:0))},
  beat(B,b){if(b==2)sendYoung(B,2);if(b==1)say('Charge the time drive','Stay alive. Kill what drinks from it')},
  step(B,dt,ph){B.drive??=0;if(G.sling){B.drive=1;return}const d=G.ents.filter(e=>e.f===YOUNG&&e.st==1&&!e.dead).length;B.sips=d;
-  if(B.dying)B.drive=min(1,B.drive+dt*.45);else if(B.t>2)B.drive=min(1,B.drive+dt*M.bpm/60/DRIVE.beats*max(.15,1-DRIVE.sip*d));
+  if(B.dying)B.drive=min(1,B.drive+dt*2.5);else if(B.t>2)B.drive=min(1,B.drive+dt*M.bpm/60/DRIVE.beats*max(.15,1-DRIVE.sip*d));
   if(B.drive>.5&&!B.half){B.half=1;say('Halfway round','Time drive at 50%')}
-  if(B.drive>=1){if(!B.dying){B.dying=.001;B.st=[];B.fled=1}startSling(!B.fled)}},
+  if(B.drive>=1){if(!B.dying){B.dying=.001;B.st=[];B.fled=1}B.dying=min(B.dying,.1);startSling(!B.fled)}},
  atk:[
  {n:'HER TAIL',run(B,k){const n=2+Math.round(k*2),c=flip();for(let i=0;i<n;i++)strike(B,{tail:1,kind:'claw',head:VSbarb,u:i?clamp(c*(i%2?-1:1)*rnd(.2,.8),-.9,.9):lane(),w:.15,delay:i*(1.5-k*.35),warn:3,fly:1.3,hold:.45,hue:.02});return 5+n*1.3}},
  {n:'RED ECHO',run(B,k){const g=clamp(G.u+flip()*rnd(.3,.6),-.7,.7),w=.30-k*.06;strikeWall(B,g,w,{cry:1,kind:'wave',hue:.99,warn:4,fly:1.4,hold:.3,tall:1.3});if(B.stage>1||k>.5){strikeWall(B,clamp(g+(g>0?-1:1)*rnd(.45,.75),-.7,.7),w,{cry:1,kind:'wave',hue:.03,warn:4,fly:1.4,hold:.3,tall:1.3,delay:4.4});return 11}return 7}},
@@ -156,11 +159,56 @@ titan({type:'vesper',name:'The Red Vesper',line:'Her young drink from your time 
  {n:'ALL OF THEM',from:3,run(B,k){sendYoung(B,2);for(let i=0;i<3;i++)strike(B,{kind:'claw',head:i%2?VSbarb:VSdive,tail:i%2,u:[-.6,.6,0][i]+rnd(-.1,.1),w:.14,delay:i*1.7,warn:3,fly:1.2,hold:.4,hue:.02});return 9}},
  ]});
 
-function startSling(won){if(G.sling)return;G.sling={t:0,won};G.shake=1;G.boost=DRIVE.sling*.8;say('Time drive full','Slingshot');for(const e of G.ents)if(!isPick(e)){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,0)}G.q=[];
- const[x,y]=arch(G.u,22*unit);fxRing(x,y,160*unit,190,.8,9);fxRing(x,y,260*unit,20,1.2,6);flare(G.u,.02,200,6,.8);try{navigator.vibrate?.([30,40,60])}catch{}}
-function stepSling(dt){const S=G.sling,a=S.t;S.t+=dt;G.inv=max(G.inv,.15);const hit=t=>a<t&&S.t>=t;
- if(hit(2.6)){G.shake=1;G.stop=.05;G.vhit=1;const[x,y]=arch(G.u,40*unit);fxRing(x,y,320*unit,0,.7,12)}
- if(hit(3.6)){say('You are out',S.won?'She is dead. The hole keeps her':'She is still in there');G.score+=1500+(S.won?1000:0);flare(G.u,.05,210,6,.8)}
+/* THE SLINGSHOT. First past The Red Vesper with white trails tearing off the ship, then down to the ring, a rough stretch right along it, and out
+   through white bursts. SLT: when each part begins, in seconds. */
+const SLT={dive:2.3,run:4.1,out:9.0,burst:9.2,gap:.2,n:14,life:1.0};
+const slK=()=>{const t=G.sling?.t;if(t==null)return{pass:0,dive:0,run:0,out:0};const S=(a,b)=>mgS((t-a)/(b-a));return{pass:S(0,.6),dive:S(SLT.dive,SLT.run+.2),run:S(SLT.run-.3,SLT.run+.3)*(1-S(SLT.out,SLT.out+.5)),out:S(SLT.out,SLT.out+1)}};
+const DIVE=[3,17,.15,.1],RUNW=[13,7,.55,.5],SHOT=[2,9,.1,.2];
+const slPath=()=>{const t=G.sling.t;return t<SLT.dive-.5?ORBIT:t<SLT.run?DIVE:t<SLT.out-.3?RUNW:SHOT};
+function startSling(won){if(G.sling)return;G.sling={t:0,won};G.shake=1;G.boost=DRIVE.sling*.95;say('Time drive full','Slingshot');for(const e of G.ents)if(!isPick(e)){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,0)}G.q=[];
+ const[x,y]=arch(G.u,22*unit);fxRing(x,y,160*unit,-1,.8,9);fxRing(x,y,260*unit,-1,1.2,6);flare(G.u,.02,200,6,.8);buzz([30,40,60])}
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+function stepSling(dt){const S=G.sling,a=S.t;S.t+=dt;G.inv=max(G.inv,.15);const hit=t=>a<t&&S.t>=t,K=slK();
+ if(hit(2.35)){G.shake=1;G.stop=.05;G.vhit=1;buzz([50]);flare(-.8,.05,5,7,.6)}
+ if(hit(SLT.dive+.15))say('Down to the ring','Hold on');
+ if(hit(SLT.run)){G.shake=1;G.stop=.06;buzz([40,30,80]);const[x,y]=arch(.9,120*unit);fxRing(x,y,420*unit,-1,.7,12)}
+ // rough: it knocks the ship about, harder on every half beat, and the ring spits sparks at it
+ if(K.run>.2){G.shake=max(G.shake,.26*K.run);S.kick=(S.kick||0)*Math.exp(-dt*5);const n=floor(G.ph*2);if(n!=S.n){S.n=n;const h=rnd(.5,1);S.kick=flip()*h;G.shake=max(G.shake,.38+.42*h);VW.gv+=S.kick*.9;const[x,y]=arch(1.25,rnd(60,150)*unit);fxSparks(x,y,7,620*unit,rnd(20,50));if(n%4==0){buzz([25]);flare(.95,.06,rnd(0,40),5,.25)}}
+  G.u=clamp(G.u+S.kick*dt*.30,-1,1)}
+ if(hit(SLT.out)){G.shake=1;G.stop=.07;G.vhit=1;buzz([80,40,120]);S.kick=0;const[x,y]=arch(G.u,40*unit);fxRing(x,y,420*unit,-1,.7,14)}
+ for(let i=0;i<SLT.n;i++)if(hit(SLT.burst+i*SLT.gap+SLT.life)){G.shake=max(G.shake,.8-.05*i);G.vhit=max(G.vhit,.5);buzz([18]);const[x,y]=arch(0,70*unit);fxRing(x,y,H*.8,-1,.35,8);flare(G.u,.03,200,6,.22)}
+ if(hit(11.4)){say('You are out',S.won?'She is dead. The hole keeps her':'She is still in there');G.score+=1500+(S.won?1000:0)}
  if(S.t>=DRIVE.sling&&!G.boss){G.sling=null;G.inv=0;nextWave()}}
+/* What only the slingshot shows: the trails, the ring from right beside it, and the bursts at the way out. */
+const SL={h:[],a:0};
+function makeSling(){const u=SL.u={uK:{value:0},uL:{value:9},uP:{value:Array.from({length:14},()=>new THREE.Vector4())},uSc:{value:1},uRun:{value:0},uX0:{value:new THREE.Vector4()},uV:KR.u.uV,uRt:{value:-9},uFl:{value:1},uN:CO.u.uN},U={...common(),...u};
+ // air torn off the ship: two thick trails at the wing tips and many fine ones off the hull, left where the ship was
+ const g=new THREE.PlaneGeometry(1,2,30,1);g.translate(.5,0,0);
+ SL.tr=add3(instanced(g,30,i=>i<2?[i?1.28:-1.28,.05,1,random()]:[rnd(-1.25,1.25),rnd(-.10,.34),0,random()],4),mat({...MGglow,depthTest:true,uniforms:U,vertexShader:`attribute vec4 aI;uniform vec4 uP[14];uniform float uL,uSc,uK,uT;varying vec2 q;varying float vA;void main(){float s=position.x,k=mix(s*(.55+.45*aI.w),s,aI.z),f=k*12.99;int i=int(f);vec4 a=mix(uP[i],uP[i+1],fract(f));
+   vec2 o=aI.xy*uSc*(1.+k*.25);float C=cos(a.z),S=sin(a.z);vec3 p=vec3(a.xy+vec2(o.x*C-o.y*S,o.x*S+o.y*C),.15+k*uL);p.xy+=vec2(sin(k*21.-uT*38.+aI.w*40.),cos(k*17.-uT*33.+aI.w*70.))*.03*k*(1.+2.*(1.-aI.z));
+   vec3 e=cameraPosition-p;float w=mix(.012+.02*aI.w,.05+.13*k,aI.z);p+=normalize(cross(vec3(a.xy-uP[max(i-1,0)].xy,.6),e)+1e-5)*position.y*w;q=vec2(s,position.y);vA=uK*mix(.30+.5*aI.w,1.,aI.z)*smoothstep(.2,1.6,length(e));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`varying vec2 q;varying float vA;void main(){float e=1.-q.y*q.y,t=q.x;vec3 c=mix(vec3(1.),vec3(.72,.86,1.),t)*(pow(e,3.)*.9+e*.35)*smoothstep(0.,.03,t)*pow(1.-t,.8)*vA;${MGout}}`}));
+ // the ring from beside it: an arc of pure white that runs along the road and away round its curve
+ const r=new THREE.PlaneGeometry(1,2,150,8);r.translate(.5,0,0);
+ SL.ring=add3(r,mat({...MGglow,uniforms:U,vertexShader:`uniform vec4 uX0;uniform float uT,uBass;varying vec2 q;varying float vD;${BEND}vec3 P(float d){float e=max(d,0.);vec3 B=bendF(e);return vec3(B.xy+vec2(uX0.x+e*e*uX0.w,uX0.y+uX0.z*e+.9*sin(d*.14-uT*5.)*smoothstep(4.,30.,d)),-d);}
+  void main(){float a=mix(-13.,205.,pow(position.x,1.6));vec3 p=P(a),T=normalize(P(a+.6)-p),e=cameraPosition-p;float w=9.*(1.+.12*uBass);p+=normalize(cross(T,e))*position.y*w;q=vec2(a,position.y);vD=length(e);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position.z=gl_Position.w*.9999;}`,
+  fragmentShader:MGN+`varying vec2 q;varying float vD;uniform float uRun,uT,uBeat,uV;void main(){float y=abs(q.y),s=q.x;float n=texture2D(uN,vec2(s*.012+uT*1.7,q.y*.55)).b,m=texture2D(uN,vec2(s*.034+uT*3.1,q.y*1.4+.3)).g,h=texture2D(uN,vec2(s*.004+uT*.8,q.y*4.)).b;
+   float d=y+(n-.5)*.10*smoothstep(.02,.3,y),fw=fwidth(q.y)*1.2,core=1.-smoothstep(.085,.105+fw,y+(m-.5)*.035),str=pow(smoothstep(.45,.85,h*.6+m*.4),2.);
+   vec3 c=vec3(1.)*(core*1.5+exp(-max(0.,y-.09)*15.)*.85)+vec3(1.,.93,.86)*str*exp(-d*5.)*1.1+mix(vec3(1.,.34,.12),vec3(.7,.02,.02),smoothstep(.25,.75,y))*(exp(-d*3.6)*.30+str*.5*smoothstep(.95,.35,y))*smoothstep(1.,.55,y);
+   c*=uRun*(.85+.35*uBeat)*smoothstep(1.,.8,y);c=min(c,vec3(1.));${MGout}}`}));SL.ring.renderOrder=-3.3;
+ // the bursts: white rings that open round the road, one after another, and the ship goes through them
+ const b=new THREE.PlaneGeometry(2,2);
+ SL.br=add3(instanced(b,SLT.n,i=>[SLT.n-1-i],1),mat({...MGglow,uniforms:U,vertexShader:`attribute float aI;uniform float uRt,uFl;varying vec2 q;varying float vA,vW;${BEND}void main(){float t=uRt-aI*${SLT.gap.toFixed(2)},k=t/${SLT.life.toFixed(2)},d=150.*pow(max(0.,1.-k),1.35);vec3 B=bendF(d);float R=(5.+15.*pow(clamp(k,0.,1.),.7))*uFl;q=position.xy*1.5;vA=smoothstep(-.02,.12,k)*(1.-smoothstep(1.02,1.10,k));vW=mix(.13,.05,clamp(k,0.,1.));
+   vec4 m=viewMatrix*vec4(vec3(0.,4.4,-d)+vec3(B.xy,0.)+vec3(position.xy*1.5*R,0.),1.);gl_Position=projectionMatrix*m;if(vA<=0.||k>1.1)gl_Position=vec4(2.,2.,2.,1.);}`,
+  fragmentShader:MGN+`varying vec2 q;varying float vA,vW;uniform float uT;void main(){float r=length(q),a=atan(q.y,q.x)/6.2832,n=texture2D(uN,vec2(a*3.,uT*.6)).b,m=texture2D(uN,vec2(a*11.,r*.4-uT)).g,x=r-1.,fw=fwidth(r);float ln=1.-smoothstep(vW*.35,vW*.35+fw*1.5+.004,abs(x+(n-.5)*.03));
+   vec3 c=vec3(1.)*(ln*1.3+exp(-abs(x)*22.)*.55)+vec3(.80,.90,1.)*(x<0.?exp(x*5.)*.28*(.4+m):exp(-x*9.)*pow(m,3.)*1.6);c*=vA*smoothstep(1.5,1.25,r);${MGout}}`}));SL.br.renderOrder=-1.2;
+ SL.tr.visible=SL.ring.visible=SL.br.visible=false}
+function drawSling(dt){if(!SL.tr)return;const S=G.sling;if(!S){if(SL.on){SL.on=0;SL.h=[];SL.tr.visible=SL.ring.visible=SL.br.visible=false}return}SL.on=1;const K=slK(),u=SL.u,t=S.t,port=H>W;
+ // rough flying shows on the ship itself
+ if(K.run>0){const j=K.run*TR[trip].v;ship.position.y+=j*(.16*sin(T*31)+.10*sin(T*47+1));ship.position.x+=j*.10*sin(T*39);ship.rotation.z+=j*(.20*sin(T*13)+(S.kick||0)*.5);ship.rotation.x+=j*.08*sin(T*27)}
+ const p=ship.position,now=new THREE.Vector4(p.x,p.y,ship.rotation.z,0);if(!SL.h.length)SL.h=Array.from({length:14},()=>now.clone());SL.a+=dt;const step=.019;while(SL.a>step){SL.a-=step;SL.h.pop();SL.h.unshift(now.clone())}SL.h[0]=now;SL.h.forEach((v,i)=>u.uP.value[i].copy(v));
+ u.uSc.value=ship.scale.x*(.62+.075*G.tier);u.uL.value=max(3.2,VW.d*1.15);u.uK.value=K.pass*(1-mgS((t-12)/.8));u.uRun.value=K.run;SL.tr.visible=ship.visible;SL.ring.visible=K.run>.004;
+ u.uX0.value.set((port?7.6:9.6)+1.6*sin(t*2.3)+1.0*sin(t*5.1)-1.3*abs(S.kick||0)+(1-K.run)*9,6.4+1.1*sin(t*1.7)+(1-K.run)*4,.02*sin(t*1.1),.0016);
+ u.uRt.value=t-SLT.burst;u.uFl.value=port?.62:1;SL.br.visible=t>SLT.burst-.1&&t<SLT.burst+SLT.n*SLT.gap+1.2}
 // The drive's bar uses the strip of the time shield, without its words
 function driveBar(k,n){const w=$('warn'),b=$('ts'),t=k>=1?'Time drive full':`Time drive ${floor(k*100)}%${n?W<600?', drained':', being drained':''}`;w.hidden=false;w.className='time slim';if($('tsl').textContent!=t){$('tsl').textContent=t;b.style.setProperty('--k',k.toFixed(3))}b.className=n?'mid':''}

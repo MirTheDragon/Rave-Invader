@@ -16,7 +16,7 @@ function sendAce(){warn('Ace pilot','Lead your shots, or use the railgun',true,2
 const sendLayer=()=>{const s=flip();return dfSpawn(LAYER,-s*.95,1.1,dfHurt(18,11),{sd:s,r:.2,drop:2})};
 
 // Is there still room to stand if one more lane is marked?
-const dfFree=u=>{const L=(G.boss?.st||[]).filter(s=>!s.dead&&s.p>=0&&s.p<2.9).map(s=>({u:s.u,u1:s.u1,w:s.w})),A=G.ents.filter(e=>e.aim!=null&&!e.dead);return A.length<2&&clearing([...L,...A.map(e=>({u:e.aim,u1:e.aim,w:.08})),{u,u1:u,w:.08}])>=.42};
+const dfFree=u=>{if(G.boss?.st?.some(s=>!s.dead&&s.p>=0&&s.p<2.9))return false;const L=(G.boss?.st||[]).filter(s=>!s.dead&&s.p>=0&&s.p<2.9).map(s=>({u:s.u,u1:s.u1,w:s.w})),A=G.ents.filter(e=>e.aim!=null&&!e.dead);return A.length<2&&clearing([...L,...A.map(e=>({u:e.aim,u1:e.aim,w:.08})),{u,u1:u,w:.08}])>=.42};
 /* One fighter. st 0 flying in, 1 looking for a line, 2 aiming, 3 firing, 4 ramming. tk counts beats. */
 const AIM=2.6;
 function fighterAI(e,dt,sp){const bt=dt*M.bpm/60,ace=e.f.ace;e.tk+=bt;let goal=e.home;
@@ -37,15 +37,16 @@ function layerAI(e,dt,sp){const bt=dt*M.bpm/60;e.z=lerp(e.z,.48,1-Math.exp(-dt*1
  if(e.tk>e.drop&&e.z<.8&&G.ents.filter(x=>x.f===SEEKER&&!x.dead).length<4){e.tk=0;e.drop=2.6;sendSeeker(e.u0,e.z-.04)}
  if(abs(e.u0)>.94&&e.u0*e.sd>0){e.turn=(e.turn||0)+1;if(e.turn>1){e.f&&(e.dead=1);return}e.sd*=-1}e.u0=clamp(e.u0,-.96,.96)}
 
-/* Who comes when. In a fleet battle a new squad every ten beats, beside a flagship every fourteen, and never more than the road can take. */
+/* Who comes when. In a fleet battle a new squad every ten beats, beside a flagship only once the last one is
+   gone, and then the flagship holds its fire while they come in. Lanes, fighters and mines never all come at once. */
 const SQUADS={
- pair:()=>{for(const s of[-1,1])sendFighter(s*rnd(.35,.6),{wait:s>0?1:3})},
+ pair:()=>{for(const s of[-1,1])sendFighter(s*rnd(.35,.6),{wait:s>0?1:3,shots:G.boss?2:3})},
  wing:()=>{[-.6,0,.6].forEach((u,i)=>sendFighter(u,{zz:.32+.05*(i%2),wait:1+i*1.6}))},
- seekers:()=>{const n=G.wave<6?2:3;for(let i=0;i<n;i++)sendSeeker(lerp(-.8,.8,n>1?i/(n-1):.5),1.08+i*.09)},
+ seekers:()=>{const n=G.wave<6||G.boss?2:3;for(let i=0;i<n;i++)sendSeeker(lerp(-.8,.8,n>1?i/(n-1):.5),1.08+i*.09)},
  layer:sendLayer,ace:sendAce};
 function dogBeat(){if(G.mode!='play'||G.voy||G.fall)return;const B=G.boss,fl=B?.def&&ESCORT[B.type],bat=!B&&(PLC.now=='battle'||PLC.now=='warworlds')&&PLC.warp<=0&&G.left>6&&G.rest<=0;if(!fl&&!bat){DF.n=0;return}
- if(B&&(B.dying||B.shift>0))return;const n=++DF.n,every=B?14:10;if(n%every!=(B?9:4))return;const have=G.ents.filter(isDF).length,room=(B?4:5)-have;if(room<2)return;
- const L=['pair','seekers'];if(room>2&&G.wave>4&&!B)L.push('wing');if(G.wave>2&&(!B||B.stage>1))L.push('layer');if((G.wave>6||B?.stage>2)&&!G.ents.some(e=>e.f===ACE&&!e.dead))L.push('ace');
+ if(B&&(B.dying||B.shift>0))return;const n=++DF.n,every=B?26:10;if(n%every!=(B?11:4))return;const have=G.ents.filter(isDF).length,room=(B?4:5)-have;if(room<2||B&&have)return;if(B)B.busy=max(B.busy,5);
+ const L=['pair','seekers'];if(room>2&&G.wave>4&&!B)L.push('wing');if(G.wave>2&&!B)L.push('layer');if((B?B.stage>2&&G.wave>6:G.wave>6)&&!G.ents.some(e=>e.f===ACE&&!e.dead))L.push('ace');
  const first=n<every,k=first?(G.wave%2?'seekers':'pair'):pick(L.filter(x=>x!=DF.last));DF.last=k;
  if(!B||first){const w={pair:['Fighters inbound','Shoot them before they line up'],wing:['Fighter wing','Three of them'],seekers:['Heat seekers','They follow you. Shoot them down'],layer:['Minelayer','Kill it before it seeds the road']}[k];if(w&&WARN.t<=0)warn(w[0],w[1],true,2)}
  SQUADS[k]()}

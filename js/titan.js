@@ -16,7 +16,7 @@ const TITANS=[],TI={mesh:[],heads:[],pool:new Map()};
    survive   beats to hold out. Such a titan can't be killed: hits only push it back (B.near, 0..1). When it gets to 1 it takes a bite. */
 function titan(d){d={h:6,vz:1,steady:.6,hw:.5,hp:1,stages:3,breed:10,move:(B,ph)=>sin(ph*PI/16)*.35,...d};TITANS.push(d);BOSS3D[d.type]=d.build;return d}
 const titanOf=t=>TITANS.find(d=>d.type==t);
-const bossW=(B,w)=>B.def?B.def.hw:w,bossK=B=>clamp((G.wave-4)/24+(B.stage-1)*.18+G.heat*.3+(B.wild?.4:0),0,1.5);
+const bossW=(B,w)=>B.def?B.def.hw:w,bossK=B=>clamp((G.wave-4)/24+(B.stage-1)*.18+G.heat*.3+(B.wild?.2:0),0,1.2);
 /* strike(B,o): one blow down one lane. Times are in beats.
    u, u1     lane at the start, and at the end for a sweep (default the same). w: half width in lane units (default .16; the ship is .04).
    warn      how long the lane is marked, default 3. Never less than about a second. delay: beats before the marking starts.
@@ -25,13 +25,13 @@ const bossW=(B,w)=>B.def?B.def.hw:w,bossK=B=>clamp((G.wave-4)/24+(B.stage-1)*.18
    hue       0..1. head: ()=>{obj,update(k,st,beat)} a model that travels at the front of the blow, looking at +z, k 0..1 along the road then 1..2 while it holds and leaves.
              Give the same function every time, so bodies are reused. tall: height of a beam or wave in units, default 1.6. */
 function strike(B,o){const s={u:0,w:.16,warn:3,delay:0,fly:1,hold:.35,kind:'beam',hue:.02,tall:1.6,b:G.ph,...o};s.u=clamp(s.u,-1,1);s.u1=s.u1==null?s.u:clamp(s.u1,-1,1);
- s.warn=max(s.warn*(1-.12*min(1,bossK(B))),1.05*M.bpm/60);s.from=B.u;s.raw=1;if(B.wild)s.hue=random();(B.st??=[]).push(s);return s}
+ s.warn=max(s.warn*(1-.12*min(1,bossK(B))),1.2*M.bpm/60);s.from=B.u;s.raw=1;if(B.wild)s.hue=random();(B.st??=[]).push(s);return s}
 /* The referee. Every new blow passes here before it is shown. What is marked on the road at one time always leaves a clear stretch to stand in, and
-   there are never more than three blows to read, four late in the game (a wall with a gap counts as one). What comes too soon has to wait for a
+   there are never more than three blows to read (a wall with a gap counts as one), and only two, with more room, while fighters or mines are about. What comes too soon has to wait for a
    later beat, or is left out if that would take too long. extra: a blow that may simply be left out. */
-const CLEAR=.30,visEnd=s=>s.b+s.delay+s.warn+s.fly+s.hold;let WID=0;
+const CLEAR0=.36,CLEAR1=.50,craft=()=>G.ents.some(isDF),visEnd=s=>s.b+s.delay+s.warn+s.fly+s.hold;let WID=0;
 function clearing(L){const I=L.map(s=>[min(s.u,s.u1)-s.w-.045,max(s.u,s.u1)+s.w+.045]).sort((a,b)=>a[0]-b[0]);let x=-1.03,m=0;for(const[a,b]of I){m=max(m,min(a,1.03)-x);x=max(x,b)}return max(m,1.03-x)}
-function referee(B){const N=B.st.filter(s=>s.raw);if(!N.length)return;const old=B.st.filter(s=>!s.raw&&!s.dead),cap=bossK(B)>.8?4:3,at=s=>s.b+s.delay,count=L=>new Set(L.map(s=>s.wid||s)).size;
+function referee(B){const N=B.st.filter(s=>s.raw);if(!N.length)return;const old=B.st.filter(s=>!s.raw&&!s.dead),few=craft(),cap=few?2:3,CLEAR=few?CLEAR1:CLEAR0,at=s=>s.b+s.delay,count=L=>new Set(L.map(s=>s.wid||s)).size;
  N.sort((a,b)=>at(a)-at(b));const G2=[];for(const s of N){const g=G2[G2.length-1];if(g&&at(s)-at(g[0])<.15)g.push(s);else G2.push([s])}
  let push=0;for(let g of G2){
   // on its own it must leave room: the longest sweep is cut short, and then blows are taken out
@@ -58,12 +58,12 @@ function titanBeat(B){const d=B.def,b=B.beat++;if(B.dying||B.shift>0)return;
  if(b>3&&b%d.breed==d.breed-2)(d.brood||(B=>brood(B,1+B.stage)))(B);
  if(b%26==25)treat(rnd(-.6,.6),B.z);
  // Unchained: it throws one more blow at the ship between its attacks, as long as a way out stays open.
- if(B.wild&&b%5==2&&!B.st.some(s=>s.w>.3)&&B.st.length<5){const u=lead(.2),w=.12,L=[...B.st,{u,u1:u,w}],free=u=>!L.some(s=>u>min(s.u,s.u1)-s.w-.06&&u<max(s.u,s.u1)+s.w+.06);let n=0,m=0;for(let x=-.95;x<=.95;x+=.05){n=free(x)?n+1:0;m=max(m,n)}if(m>=5)strike(B,{u,w,warn:2.5,hold:.3,extra:1})}
+ if(B.wild&&b%8==2&&!craft()&&!B.st.some(s=>s.w>.3)&&B.st.length<5){const u=lead(.2),w=.12,L=[...B.st,{u,u1:u,w}],free=u=>!L.some(s=>u>min(s.u,s.u1)-s.w-.06&&u<max(s.u,s.u1)+s.w+.06);let n=0,m=0;for(let x=-.95;x<=.95;x+=.05){n=free(x)?n+1:0;m=max(m,n)}if(m>=5)strike(B,{u,w,warn:2.5,hold:.3,extra:1})}
  if(--B.busy<=0){const L=d.atk.filter(a=>(a.from||1)<=B.stage),i=L.length>1?(()=>{let i;do i=floor(random()*L.length);while(L[i]===B.last);return i})():0,a=L[i];B.last=a;const k=bossK(B);B.busy=max(2,(a.run(B,k)||5)+(k>.8?0:1));const[x,y]=arch(G.u,104*unit);pop(x,y,a.n,8,1)}
  if(!d.survive&&b>150){B.hp-=B.max/40;if(b==151)say('It is bleeding out','Finish it')}}
 function titanStep(B,dt){const d=B.def,ph=G.ph;B.t+=dt;B.flash=max(0,B.flash-dt*6);B.shift=max(0,B.shift-dt);B.ping=max(0,(B.ping||0)-dt*5);d.step?.(B,dt,B.t*M.bpm/60);
  B.u=lerp(B.u,clamp(d.move(B,B.t*M.bpm/60),-1,1),1-Math.exp(-dt*3));
- if(B.dying){const was=B.dying;B.dying+=dt/2.6;if(floor(was*9)!=floor(B.dying*9)){const u=B.u+rnd(-.6,.6);boom(clamp(u,-1,1),B.z-.05);const[x,y]=place(clamp(u,-1,1),B.z,rnd(0,d.h));burst(x,y,.8,14,rnd(0,360));flare(u,B.z,rnd(0,360),7,.5);G.shake=max(G.shake,.5)}
+ if(B.dying){const was=B.dying;B.dying+=dt/(G.sling?3.2:2.6);if(floor(was*9)!=floor(B.dying*9)){const u=B.u+rnd(-.6,.6);boom(clamp(u,-1,1),B.z-.05);const[x,y]=place(clamp(u,-1,1),B.z,rnd(0,d.h));burst(x,y,.8,14,rnd(0,360));flare(u,B.z,rnd(0,360),7,.5);G.shake=max(G.shake,.5)}
   if(B.dying>=1){const w=d.survive;bossDown(B);if(G.trial&&!G.sling)titanDone(w)}return}
  if(d.survive){B.near=clamp(B.near+dt*(.05+.025*B.stage)*(B.ev?1.2:1));if(B.near>=1){B.near=.3;B.bite=1;G.shake=1;hurt({});say('It touched you','Keep firing to hold it back')}B.bite=max(0,(B.bite||0)-dt)}
  else{const n=B.stages,cut=B.max*(1-B.stage/n);if(B.stage<n&&B.hp<=cut+.01){B.hp=cut;B.stage++;B.mad=true;B.shift=1.5;B.st=[];B.busy=3;G.shake=.8;for(const e of G.ents)if(!isPick(e)&&!e.f?.hard){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,e.hue)}flare(B.u,B.z,B.stage*90,7,.9);say(B.name,`Stage ${B.stage} of ${n}`);treat(B.u,B.z)}
