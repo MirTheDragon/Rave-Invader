@@ -68,5 +68,6 @@ function draw(){
   drawDefences(dt);
   // One quiet line under the score. The middle of the screen belongs to the game.
   if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=B?.def?.drive||G.sling?80:B?46:18;txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
+ lnFlash(dt);
  if(G.voy?.ice)drawIce();
  c.restore()}
