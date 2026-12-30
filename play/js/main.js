@@ -21,11 +21,22 @@ for(const w of['Rave','Invader']){const d=document.createElement('div');for(cons
 const st=$('steer');let sid=null;
 // Two quick taps on the same side of the steering pad roll the ship that way.
 const tapd={t:-1e4,s:0};
-const flick=e=>{const r=st.getBoundingClientRect(),s=e.clientX<r.left+r.width/2?-1:1;if(s==tapd.s&&e.timeStamp-tapd.t<330){tapd.t=-1e4;dodge(s)}else{tapd.t=e.timeStamp;tapd.s=s}};
+const flick=e=>{const r=st.getBoundingClientRect(),s=e.clientX<r.left+r.width/2?-1:1;if(s==tapd.s&&e.timeStamp-tapd.t<330){tapd.t=-1e4;if(e.pointerType=='mouse')dodge(s);else{TILT.side=s;TILT.wait=setTimeout(tiltHold,TILT.hold)}}else{tapd.t=e.timeStamp;tapd.s=s}};
+// Double tap and keep the second tap held: now the phone's tilt steers, until the finger lets go. How the phone is held at that moment counts as straight ahead.
+// A quick double tap is the dodge.
+const TILT={hold:190,full:15,side:0,wait:0,held:false,zero:null,now:0,at:-1e9,asked:false};
+addEventListener('deviceorientation',e=>{if(e.gamma==null||e.beta==null)return;const r=PI/180,o=(screen.orientation?.angle??window.orientation??0),x=cos(e.beta*r)*sin(e.gamma*r),y=sin(e.beta*r),g=Math.asin(clamp(o==90?y:o==270||o==-90?-y:o==180?-x:x,-1,1))/r;TILT.now=g;TILT.at=performance.now();
+ if(!TILT.held||G.mode!='play')return;TILT.zero??=g;const d=g-TILT.zero,t=abs(d)<1.2?0:clamp((d-Math.sign(d)*1.2)/TILT.full,-1,1);IN.x=t;$('knob').style.transform=`translateX(${t*st.getBoundingClientRect().width*.27}px)`});
+const tiltLive=()=>performance.now()-TILT.at<600;
+async function tiltHold(){TILT.wait=0;if(sid===null||G.mode!='play')return;TILT.held=true;TILT.zero=null;IN.x=0;st.classList.add('tilt');$('dg').textContent='Tilt steers';try{navigator.vibrate?.(15)}catch{}if(tiltLive())return;
+ if(!TILT.asked){TILT.asked=true;try{const p=await window.claude?.use?.('permissions');if(p)await p.request(['motion']);await window.DeviceOrientationEvent?.requestPermission?.()}catch{}}
+ setTimeout(()=>{if(TILT.held&&!tiltLive()){tiltOff();pop(0,0,'NO TILT SENSOR HERE',200)}},900)}
+function tiltOff(){if(!TILT.held)return;TILT.held=false;IN.x=0;$('knob').style.transform='';st.classList.remove('tilt');$('dg').textContent='Dodge x2 · hold: tilt'}
+const tiltEnd=()=>{if(TILT.wait){clearTimeout(TILT.wait);TILT.wait=0;dodge(TILT.side)}tiltOff()};
 const steer=e=>{const r=st.getBoundingClientRect(),x=clamp((e.clientX-r.left-r.width/2)/(r.width*.32),-1,1);IN.x=abs(x)<.08?0:x;$('knob').style.transform=`translateX(${x*r.width*.27}px)`};
 st.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;flick(e);try{st.setPointerCapture(sid)}catch{}steer(e)});
-st.addEventListener('pointermove',e=>{if(e.pointerId===sid)steer(e)});
-for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;IN.x=0;$('knob').style.transform=''}});
+st.addEventListener('pointermove',e=>{if(e.pointerId===sid&&!TILT.held)steer(e)});
+for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;tiltEnd();IN.x=0;$('knob').style.transform=''}});
 // The gun stick: hold it forward to fire. Pull it back twice from the middle, like working a bolt, to reload. A double tap anywhere on it reloads too.
 const gun=$('gun'),bolt={id:null,tap:-1e4,armed:true,n:0,at:0};
 const gunLabel=()=>{$('reload').querySelector('span').textContent=MAGE.need?BLUR?'R to reload':'Tap to reload':bolt.n?'Once more':auto?'Auto':'Tap x2'};

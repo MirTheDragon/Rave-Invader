@@ -33,7 +33,7 @@ function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
  U3={uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
- makeHist();makeRoad();makeTowers();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
+ makeHist();makeRoad();makeTowers();makeGaps();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
 function resize3(){if(!R3)return;
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);
  pxu=Ra/RR;U3.uPx.value=min(devicePixelRatio||1,res3)*pxu*.13;U3.uPxS.value=U3.uPx.value*lerp(1,.6,VW.spd);aim3()}
@@ -168,7 +168,7 @@ function lights3(dt){ // the four strongest lights win
 function draw3(dt){
  if(!R3)return;const I=TR[trip].v,B=G.boss;aim3();
  U3.uT.value=T*(.45+.55*I);U3.uBeat.value=M.pulse*(.4+.6*I);U3.uBass.value=M.bass;U3.uHigh.value=M.high;U3.uDrop.value=lerp(U3.uDrop.value,G.frenzy>0?1:0,.08);
- const v=(G.mode=='pause'?0:1)*(1-iceK())*(1+warpK()*2.2+(G.voy?1:0)+VW.spd*.5)*(8+M.bass*7*I+(G.frenzy>0?5:0))*(G.mode=='play'?.8+.35*G.flow:1);U3.uRoad.value=(U3.uRoad.value+dt*v)%(119*130*20);
+ const v=(G.mode=='pause'?0:1)*(1-iceK())*(1+warpK()*2.2+(G.voy?1:0)+VW.spd*.5)*(8+M.bass*7*I+(G.frenzy>0?5:0))*(G.mode=='play'?.8+.35*G.flow:1);if(dt>0)GP.v=lerp(GP.v,clamp(v/DEPTH,.14,.42),.1);U3.uRoad.value=(U3.uRoad.value+dt*v)%(119*130*20);
  PATH.a=stretch()===ORBIT?PATH.a+((.35-PATH.a+PI*5)%TAU-PI)*min(1,dt*.9):(PATH.a+dt*v*.042)%TAU;{const t=G.sling?.t,g=t==null?null:t>SLT.dive-.6&&t<SLT.run?PI:t>SLT.out-.3?0:null;PATH.b=g==null?(PATH.b+dt*v*.055)%TAU:PATH.b+((g-PATH.b+PI*5)%TAU-PI)*min(1,dt*3)}PATH.c=(PATH.c+dt*v*.03)%TAU;PATH.r=(PATH.r+dt*v*.04)%TAU;
  {const k=min(1,dt*(G.sling?1.8:.7))*(G.mode=='pause'?0:1),W4=stretch();PATH.x=lerp(PATH.x,(W4[0]+M.fast*5)*(.4+.6*I),k);PATH.y=lerp(PATH.y,(W4[1]*.7+M.mid*2)*(.4+.6*I),k);PATH.t=lerp(PATH.t,(W4[2]+M.tone*.3)*(.4+.6*I),k);PATH.o=lerp(PATH.o,W4[3]*min(1,.25+.75*I),k);
   const tl=G.mode=='play'?clamp(rollAt(26)*.25-(bend(26)[0]*.045+bend(48)[0]*.022),-PI/4,PI/4)*(.35+.65*I):0,h=G.mode=='pause'?0:min(dt,.04); // a sprung, slightly loose head: it leans in late and overshoots a touch
@@ -196,7 +196,7 @@ function draw3(dt){
    const sq=pz*(.1+.12*I),k=b.obj.scale;b.obj.position.y+=4*f*(1-f)*(boss?.3:.42)/hr**.5*(.5+.5*I);k.set(k.x*(1+sq*.7),k.y*(1-sq),k.z*(1+sq*.7));b.obj.rotation.z+=sd*(2*q-1)*(boss?.09:.2)*(.4+.6*I)}
   b.seen=true;b.vt=vt;if(b.uX&&e.hp>0){if(boss){const g=(1-e.hp/e.max)*8;b.uX.set(lerp(b.uX.x,g,min(1,dt*3)),14,2)}else if(!e.f?.tough&&!e.f?.hard&&e.f.hp>1&&e.hp<e.f.hp)b.uX.set(b.uX.x+dt,.2,.4);else b.uX.set(0,0,0)}
   b.update(vt,pz,(e.hue||0)*.35+(e.stage||0)*95+T*22*I*(e.stage||1)*(e.wild?9:1),boss&&e.shift>0?max(e.flash,.5+.5*sin(e.shift*26)):e.flash||0,e)}
- drawStrikes();stageFx(B?.def?null:B,dt);
+ drawStrikes();drawGaps();stageFx(B?.def?null:B,dt);
  for(const[e,b]of live){if(!b.seen){live.delete(e);if(b.uK&&e.cut){ // cut in half: a twin body in the same pose shows the other half
   const w=pool.get(b.key).pop()||e.f.build();inFront(w.obj);w.key=b.key;w.seed=b.seed;S3.add(w.obj);b.uX.set(0,0,0);const a=e.cut*.38;b.uK.set(-sin(a),cos(a),1,0);w.uK.set(-sin(a),cos(a),-1,0);corpses.push({b,w,e,t:0,vt:b.vt||0,rz:b.obj.rotation.z,s:b.obj.scale.x})}
  else if(b.uX&&e.hp<=0){b.uX.set(0,.12,2);corpses.push({b,e,t:0,vt:b.vt||0})}else drop3(b)}b.seen=false}

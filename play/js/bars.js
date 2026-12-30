@@ -35,9 +35,9 @@ const CELL={L:2.8,N:30,C:12,W:.104*WK};let CELLS;
 const inFront=o=>(o.traverse(q=>{for(const m of[q.material].flat())if(m&&!m.transparent){m.transparent=true;m.needsUpdate=true}}),o);
 function makeCells(){
  const box=new THREE.BoxGeometry(1,1,1);box.translate(0,.5,0);const {L,N,C,W}=CELL;
- CELLS=add3(instanced(box,N*C*2,i=>{const r=N-1-floor(i/(C*2)),k=i%(C*2),j=C-1-(k>>1);return[(k%2?1:-1)*(j+.5)*W,r,j/(C-1),0]},4),mat({transparent:true,depthWrite:false,uniforms:{...common(),...HIST.u,uRoad:U3.uRoad,uBp:U3.uBp},vertexShader:`#define WCELL ${W.toFixed(4)}
+ CELLS=add3(instanced(box,N*C*2,i=>{const r=N-1-floor(i/(C*2)),k=i%(C*2),j=C-1-(k>>1);return[(k%2?1:-1)*(j+.5)*W,r,j/(C-1),0]},4),mat({transparent:true,depthWrite:false,uniforms:{...common(),...HIST.u,uRoad:U3.uRoad,uBp:U3.uBp,uGap:GP.u.uGap},vertexShader:`#define WCELL ${W.toFixed(4)}
 #define IWK ${(1/WK).toFixed(4)}
-attribute vec4 aI;uniform float uRoad,uBp,uBeat,uBass;varying vec3 vO,vP,vN2;varying float vV,vA,vY,vE,vF,vR,vZ;${BEND}${HGLSL}
+attribute vec4 aI;uniform vec4 uGap[4];uniform float uRoad,uBp,uBeat,uBass;varying vec3 vO,vP,vN2;varying float vV,vA,vY,vE,vF,vR,vZ;${BEND}${HGLSL}
  float now(float d,float x){return max(max(spec(d,x),spec(d+1.,x)*.94),max(spec(d+2.5,x)*.72,spec(d+5.,x)*.42));}
  float hit(float x){return exp(-3.2*fract(x));}
  // the pulse that runs over the bars on the beat, the same on both sides. It changes every eight beats.
@@ -50,7 +50,7 @@ attribute vec4 aI;uniform float uRoad,uBp,uBeat,uBass;varying vec3 vO,vP,vN2;var
  void main(){float ex=max(0.,aI.z*11.-6.5),ax=aI.x+sign(aI.x)*ex*ex*.05*WCELL,rr=abs(aI.x)*IWK,rg=smoothstep(.72,1.12,rr);float d=(aI.y+1.-fract(uRoad/${L.toFixed(2)}))*${L.toFixed(2)}-5.,x=fold(aI.x),e=smoothstep(.25,1.05,abs(aI.x)*${(1/WK).toFixed(4)}),t=d*.34,v=max(now(t,x),now(t,x+.022)*.9);
   float g0=wave(max(0.,d)/3.6,min(1.,abs(aI.x)*${(1/WK).toFixed(4)}/1.2))*(.35+.65*uBass);v=clamp(v*(.80+.45*g0)+g0*.17,0.,1.);
   float up=.30+.70*smoothstep(0.,12.,d),ht=.05+pow(v,1.1)*mix(4.2,4.6,e)*up;ht=ht*(1.+.34*rg)+rg*(.10+.22*g0);vV=v;vE=e;vR=abs(aI.x)*${(1/WK).toFixed(4)};vZ=d;vF=mix(.45,1.,smoothstep(0.,14.,d))*mix(1.,.72,smoothstep(25.,60.,d));vA=smoothstep(-5.,-1.5,d)*smoothstep(${(L*N).toFixed(1)},${(L*N*.7).toFixed(1)},d);
-  float a=ax+position.x*${(W*.70).toFixed(4)}*(1.+.11*ex),z=d+position.z*-1.0;vec3 B=bendF(z);vec3 S=surf(a+B.z,position.y*ht);vec4 m=modelViewMatrix*vec4(roadP(S.xy,z),-z,1.);
+  float a=ax+position.x*${(W*.70).toFixed(4)}*(1.+.11*ex),z=d+position.z*-1.0;vec3 B=bendF(z);float fall=0.;for(int i=0;i<4;i++){vec4 g=uGap[i];if(g.y>.01)fall=max(fall,smoothstep(1.06,.80,max(abs(aI.x-g.x)/g.y,abs(d+.5-g.z)/g.w)));}vA*=1.-fall;vec3 S=surf(a+B.z,position.y*ht-fall*4.);vec4 m=modelViewMatrix*vec4(roadP(S.xy,z),-z,1.);
   vO=position+vec3(.5,0.,.5);vY=position.y*ht;vN2=normal;vP=m.xyz;gl_Position=projectionMatrix*m;if(vA<.01)gl_Position=vec4(2.,2.,2.,1.);}`,
  fragmentShader:`varying vec3 vO,vP,vN2;varying float vV,vA,vY,vE,vF,vR,vZ;${GLSL_LIT}vec3 heat(float v){vec3 s=mix(vec3(.10,.07,.34),vec3(.42,.08,.52),smoothstep(.04,.3,v));s=mix(s,vec3(.96,.30,.20),smoothstep(.34,.62,v));s=mix(s,vec3(1.,.74,.26),smoothstep(.58,.82,v));return mix(s,vec3(1.,.97,.82),smoothstep(.82,1.,v));}
  void main(){float top=step(.5,vN2.y);vec2 q=top>.5?vO.xz:abs(vN2.z)>.5?vO.xy:vO.zy;vec2 w=fwidth(q),e=min(q,1.-q)/max(w,1e-4);float g=top>.5?1.-smoothstep(.8,2.2,min(e.x,e.y)):1.-smoothstep(.8,2.2,min(e.x,(1.-q.y)/max(w.y,1e-4)));

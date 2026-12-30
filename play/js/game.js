@@ -9,7 +9,7 @@ let auto=store.get('ri-auto')=='1';
 // Everything a new run starts from. begin() applies it whole, so nothing leaks from the last run.
 // q: spawn rows waiting for their beat. rest: quiet beats left between waves. ph: a smooth copy of M.pos that the foes dance to.
 const fresh=()=>({mode:'menu',score:0,lives:4,wave:1,left:32,len:32,combo:0,ammo:CLIPS[1],armor:0,tier:1,rel:0,relT:1,relAuto:false,relTry:false,cool:0,u:0,v:0,hit:0,frenzy:0,slow:0,shield:0,dash:0,dir:1,inv:0,dodge:0,shake:0,stop:0,flow:0,mercy:0,mis:[],misT:0,rail:null,railT:0,railC:0,
- boss:null,bossDone:false,wait:0,rest:0,q:[],lastPat:'',bars:[],picks:0,trial:null,seen:{},pw:0,boost:0,ph:M.pos,near:0,voy:null,fall:null,sling:null,al:null,world:null,lab:null,universe:1,heat:0,vhit:0,def:{shd:0,pdc:0,warp:0},ents:[],clouds:[],shots:[],parts:[],texts:[]});
+ boss:null,bossDone:false,wait:0,rest:0,q:[],lastPat:'',bars:[],picks:0,trial:null,seen:{},pw:0,boost:0,ph:M.pos,near:0,voy:null,fall:null,sling:null,al:null,gaps:[],world:null,lab:null,universe:1,heat:0,vhit:0,def:{shd:0,pdc:0,warp:0},ents:[],clouds:[],shots:[],parts:[],texts:[]});
 const G={...fresh(),best:+(store.get('ri-best')||0)};
 const IN={l:0,r:0,x:0,fire:false};
 function begin(from){
@@ -271,7 +271,7 @@ function step(dt){
   G.heat=G.tier==MAXT&&!G.voy?min(1,G.heat+dt/18):max(0,G.heat-dt/4);if(G.boss?.type=='hole'&&G.boss.t>2)G.u+=clamp(G.boss.u-G.u,-1,1)*dt*(.15+.2*G.boss.stage);
   G.u+=G.v*dt;if(abs(G.u)>1){G.u=clamp(G.u,-1,1);G.v=0}if(auto&&G.ammo<=0&&G.rel<=0)startReload(false,true);if(IN.fire)shoot()}
  if(play){const w=flowTo();G.flow=lerp(G.flow,w,1-Math.exp(-dt*(w<G.flow?3.5:.55)))}
- const sp=pace();if(play){stepBars(dt,sp);microPull(dt);G.boost=max(0,G.boost-dt);stepWing(dt);stepAlly(dt);stepRail(dt);if(G.voy)stepVoyage(dt);if(G.fall)stepFall(dt);if(G.sling)stepSling(dt);defences(dt)}
+ const sp=pace();if(play){stepBars(dt,sp);microPull(dt);G.boost=max(0,G.boost-dt);stepWing(dt);stepAlly(dt);stepGaps(dt);stepRail(dt);if(G.voy)stepVoyage(dt);if(G.fall)stepFall(dt);if(G.sling)stepSling(dt);defences(dt)}
  for(const e of G.ents){
   e.t+=dt;e.t0+=dt;e.flash=max(0,e.flash-dt*6);const z0=e.z;if(e.f?.ai&&play)e.f.ai(e,dt,sp);else if(e.f?.mother){e.hold=1;e.z=lerp(e.z,e.gone?1.6:.56,1-Math.exp(-dt*(e.gone?.7:1.1)));if(e.gone&&e.z>1.3)e.dead=1}else e.z-=dt*sp*e.spd*(play?1:.8)*(e.f===WRECK?lockRate():1);if(e.hunt&&e.z>.12)e.u0=lerp(e.u0,G.u,min(1,dt*.7));
   const base=e.from==null?e.u0:lerp(e.from,e.u0,1-(1-min(1,e.t0*1.8))**2),u=base+(e.path?e.path(e):0)+(e.f?e.f.sway(e.t)*e.sway:0)*min(1,e.t0);e.u=play?clamp(u,-1,1):u;

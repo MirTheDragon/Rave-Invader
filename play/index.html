@@ -32,6 +32,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #steer i{position:absolute;top:50%;width:24px;height:40px;margin-top:-20px;background:var(--b)}
 #steer i:first-of-type{left:12px;clip-path:polygon(100% 0,100% 30%,42% 50%,100% 70%,100% 100%,0 50%)}
 #steer i:nth-of-type(2){right:12px;clip-path:polygon(0 0,0 30%,58% 50%,0 70%,0 100%,100% 50%)}
+#steer.tilt{--c:#c88bff;background:#1c0f33d9}#steer.tilt #knob{border-color:#e6ccff;box-shadow:0 0 22px 3px #c88bff}
 #knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:16px;background:#101427;border:2px solid #dfe9ff;box-shadow:0 0 16px var(--b),inset 0 0 14px -2px var(--b)}
 #gun{position:relative;width:min(34vw,132px);height:176px;border-radius:24px;overflow:hidden;background:var(--glass);border:2px solid var(--r);box-shadow:0 0 18px -2px var(--r),inset 0 0 26px -8px var(--r);pointer-events:auto;touch-action:none;font:700 15px/1 var(--head);text-align:center}
 #shoot,#reload{position:absolute;left:0;right:0;height:50%;pointer-events:none}
@@ -105,7 +106,7 @@ h1 span{display:inline-block;will-change:transform}
 <div id="mag" role="img" aria-label="Bullets"></div>
 <button id="rtap" hidden>Tap to reload</button>
 <div id="pads" hidden>
- <div id="steer" role="group" aria-label="Steer left and right. Double tap a side to dodge"><i></i><i></i><span id="dg">Dodge x2</span><div id="knob"></div></div>
+ <div id="steer" role="group" aria-label="Steer left and right. Double tap a side to dodge, double tap and hold to steer by tilting the phone"><i></i><i></i><span id="dg">Dodge x2 · hold: tilt</span><div id="knob"></div></div>
  <button id="rail" hidden aria-label="Railgun"><b></b><span id="rl">Rail</span></button>
  <div id="gun" role="group" aria-label="Gun stick. Forward fires, back twice reloads"><div id="shoot">Fire</div><div id="reload"><b></b><span>Tap x2</span></div><div id="bolt"></div></div>
 </div>
@@ -119,7 +120,7 @@ h1 span{display:inline-block;will-change:transform}
 </div>
 <div id="menu">
  <h1 id="title" aria-label="Rave Invader"></h1>
- <p id="ep">Version 4.3</p>
+ <p id="ep">Version 4.4</p>
  <div class="card">
   <p id="stat"></p>
   <p id="msg"></p>
@@ -132,7 +133,7 @@ h1 span{display:inline-block;will-change:transform}
    <button id="nomic">The game’s music<small>Made while you play.</small></button>
   </div>
   <button id="labopen">Previews<small>Play any place or boss right away</small></button>
-  <p id="how">Right stick: push forward to fire, double tap to reload. When it is empty, one tap does it.<br>The blue Rail button (W on a keyboard) fires the railgun from form 4.<br>Left pad: steer, double tap a side to roll.<br>Roll through monsters to slice them, and under asteroids.<br>Red embers mean something is coming at you.</p>
+  <p id="how">Right stick: push forward to fire, double tap to reload. When it is empty, one tap does it.<br>The blue Rail button (W on a keyboard) fires the railgun from form 4.<br>Left pad: steer, double tap a side to roll. Double tap and hold, and tilting the phone steers.<br>Roll through monsters to slice them, and under asteroids.<br>Red embers mean something is coming at you.</p>
   <input id="pickf" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav" multiple hidden>
   <label id="lagb" hidden>Speaker delay <output id="lagv">0 ms</output><input id="lag" type="range" min="0" max="500" step="10" value="0"></label>
   <button id="auto">Auto reload: Off</button>
@@ -157,6 +158,7 @@ h1 span{display:inline-block;will-change:transform}
 <script src="js/gore.js"></script>
 <script src="js/fluid.js"></script>
 <script src="js/bars.js"></script>
+<script src="js/gap.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/mother.js"></script>

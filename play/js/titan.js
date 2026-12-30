@@ -31,7 +31,7 @@ function strike(B,o){const s={u:0,w:.16,warn:3,delay:0,fly:1,hold:.35,kind:'beam
    later beat, or is left out if that would take too long. extra: a blow that may simply be left out. */
 const CLEAR0=.36,CLEAR1=.50,craft=()=>G.ents.some(isDF),visEnd=s=>s.b+s.delay+s.warn+s.fly+s.hold;let WID=0;
 function clearing(L){const I=L.map(s=>[min(s.u,s.u1)-s.w-.045,max(s.u,s.u1)+s.w+.045]).sort((a,b)=>a[0]-b[0]);let x=-1.03,m=0;for(const[a,b]of I){m=max(m,min(a,1.03)-x);x=max(x,b)}return max(m,1.03-x)}
-function referee(B){const N=B.st.filter(s=>s.raw);if(!N.length)return;const old=B.st.filter(s=>!s.raw&&!s.dead),few=craft(),cap=few?2:3,CLEAR=few?CLEAR1:CLEAR0,at=s=>s.b+s.delay,count=L=>new Set(L.map(s=>s.wid||s)).size;
+function referee(B){const N=B.st.filter(s=>s.raw);if(!N.length)return;const old=[...B.st.filter(s=>!s.raw&&!s.dead),...G.gaps.filter(g=>g.z>-g.l&&!g.heal).map(gapBlow)],few=craft(),cap=few?2:3,CLEAR=few?CLEAR1:CLEAR0,at=s=>s.b+s.delay,count=L=>new Set(L.map(s=>s.wid||s)).size;
  N.sort((a,b)=>at(a)-at(b));const G2=[];for(const s of N){const g=G2[G2.length-1];if(g&&at(s)-at(g[0])<.15)g.push(s);else G2.push([s])}
  let push=0;for(let g of G2){
   // on its own it must leave room: the longest sweep is cut short, and then blows are taken out
@@ -52,7 +52,7 @@ const lane=()=>clamp(G.u+rnd(-.05,.05),-1,1),lead=(k=.35)=>clamp(G.u+G.v*k,-1,1)
 
 function titanStart(d,trial){const wild=G.wave>16&&!trial?1:0;G.boss={wild,type:d.type,def:d,name:d.name+(wild?' Unchained':''),u:0,u0:0,z:min(.95,d.vz),t:0,flash:0,mad:false,stage:1,stages:d.survive?3:d.stages,shift:0,tell:null,beat:0,q:[],i:0,st:[],busy:4,near:0,dying:0,last:-1,left:d.survive||0};
  const B=G.boss,hp=(300+G.wave*8)*d.hp*(1+wild*.35)*(1+max(0,G.tier-3)*.2+G.heat*.7);B.hp=B.max=d.survive||hp;G.q=[];G.bossDone=true;G.trial=trial?d.type:null;for(const e of G.ents)if(isMother(e))e.gone=1;say(d.name,d.line);if(d.survive)voidStart(B)}
-function titanBeat(B){const d=B.def,b=B.beat++;if(B.dying||B.shift>0)return;
+function titanBeat(B){if(B.stun>0)return;const d=B.def,b=B.beat++;if(B.dying||B.shift>0)return;
  d.beat?.(B,b);
  if(d.survive){B.left--;const st=min(3,1+floor(3*(1-B.left/B.len)));if(st>B.stage){B.stage=st;B.mad=true;G.shake=.6;say(B.name,['','','It is closer','Almost there. Hold on.'][st])}if(B.left<=0){B.dying=.001;B.st=[];voidDone();return}}
  if(b>3&&b%d.breed==d.breed-2)(d.brood||(B=>brood(B,1+B.stage)))(B);
@@ -61,18 +61,18 @@ function titanBeat(B){const d=B.def,b=B.beat++;if(B.dying||B.shift>0)return;
  if(B.wild&&b%8==2&&!craft()&&!B.st.some(s=>s.w>.3)&&B.st.length<5){const u=lead(.2),w=.12,L=[...B.st,{u,u1:u,w}],free=u=>!L.some(s=>u>min(s.u,s.u1)-s.w-.06&&u<max(s.u,s.u1)+s.w+.06);let n=0,m=0;for(let x=-.95;x<=.95;x+=.05){n=free(x)?n+1:0;m=max(m,n)}if(m>=5)strike(B,{u,w,warn:2.5,hold:.3,extra:1})}
  if(--B.busy<=0){const L=d.atk.filter(a=>(a.from||1)<=B.stage),i=L.length>1?(()=>{let i;do i=floor(random()*L.length);while(L[i]===B.last);return i})():0,a=L[i];B.last=a;const k=bossK(B);B.busy=max(2,(a.run(B,k)||5)+(k>.8?0:1));const[x,y]=arch(G.u,104*unit);pop(x,y,a.n,8,1)}
  if(!d.survive&&b>150){B.hp-=B.max/40;if(b==151)say('It is bleeding out','Finish it')}}
-function titanStep(B,dt){const d=B.def,ph=G.ph;B.t+=dt;B.flash=max(0,B.flash-dt*6);B.shift=max(0,B.shift-dt);B.ping=max(0,(B.ping||0)-dt*5);d.step?.(B,dt,B.t*M.bpm/60);
+function titanStep(B,dt){if(B.stun>0&&!B.dying){B.stun-=dt;B.flash=max(0,B.flash-dt*6);if(B.hp>B.max*(1-B.stage/B.stages)+.02)return;B.stun=0}const d=B.def,ph=G.ph;B.t+=dt;B.flash=max(0,B.flash-dt*6);B.shift=max(0,B.shift-dt);B.ping=max(0,(B.ping||0)-dt*5);d.step?.(B,dt,B.t*M.bpm/60);
  B.u=lerp(B.u,clamp(d.move(B,B.t*M.bpm/60),-1,1),1-Math.exp(-dt*3));
  if(B.dying){const was=B.dying;B.dying+=dt/(G.sling?3.2:2.6);if(floor(was*9)!=floor(B.dying*9)){const u=B.u+rnd(-.6,.6);boom(clamp(u,-1,1),B.z-.05);const[x,y]=place(clamp(u,-1,1),B.z,rnd(0,d.h));burst(x,y,.8,14,rnd(0,360));flare(u,B.z,rnd(0,360),7,.5);G.shake=max(G.shake,.5)}
   if(B.dying>=1){const w=d.survive;bossDown(B);if(G.trial&&!G.sling)titanDone(w)}return}
  if(d.survive){B.near=clamp(B.near+dt*(.05+.025*B.stage)*(B.ev?1.2:1));if(B.near>=1){B.near=.3;B.bite=1;G.shake=1;hurt({});say('It touched you','Keep firing to hold it back')}B.bite=max(0,(B.bite||0)-dt)}
- else{const n=B.stages,cut=B.max*(1-B.stage/n);if(B.stage<n&&B.hp<=cut+.01){B.hp=cut;B.stage++;B.mad=true;B.shift=1.5;B.st=[];B.busy=3;G.shake=.8;for(const e of G.ents)if(!isPick(e)&&!e.f?.hard){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,e.hue)}flare(B.u,B.z,B.stage*90,7,.9);say(B.name,`Stage ${B.stage} of ${n}`);treat(B.u,B.z)}
+ else{const n=B.stages,cut=B.max*(1-B.stage/n);if(B.stage<n&&B.hp<=cut+.01){B.hp=cut;B.stage++;B.mad=true;B.shift=1.5;B.st=[];B.busy=3;G.shake=.8;for(const e of G.ents)if(!isPick(e)&&!e.f?.hard){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,e.hue)}flare(B.u,B.z,B.stage*90,7,.9);say(B.name,`Stage ${B.stage} of ${n}`);treat(B.u,B.z);gapEdges(B)}
   else if(B.hp<=0)return void(B.dying=.001,B.st=[],G.stop=.12)}
  if(G.mode!='play')return;
  referee(B);for(const s of B.st){const t=ph-s.b-s.delay;s.p=t<0?-1:t<s.warn?t/s.warn:1+(t-s.warn)/s.fly; // -1 waiting, 0..1 marked, 1..2 on its way, 2.. at the ship
   if(s.p<1)continue;const h=(t-s.warn-s.fly)/s.hold;s.k=clamp(h);const e=s.k*s.k*(3-2*s.k);s.x=lerp(s.u,s.u1,s.u1==s.u?0:e);
   if(!s.fired){s.fired=1;G.shake=max(G.shake,.25);flare(s.u,.8,s.hue*360,5,.4)}
-  if(h>=0&&!s.landed){s.landed=1;G.shake=max(G.shake,.45);flare(s.x,.03,s.hue*360,6,.4);const[x,y]=arch(s.x,8);fxSparks(x,y,16,420*unit,s.hue*360);s.onland?.(B,s)}
+  if(h>=0&&!s.landed){s.landed=1;G.shake=max(G.shake,.45);flare(s.x,.03,s.hue*360,6,.4);const[x,y]=arch(s.x,8);fxSparks(x,y,16,420*unit,s.hue*360);s.onland?.(B,s);gapFrom(B,s)}
   if(h>=0&&h<=1&&G.hit<=0&&G.inv<=0&&abs(G.u-s.x)<s.w+HITW*.6){hurt({});if(G.mode!='play')return}
   if(h>1.8)s.dead=1}
  B.st=B.st.filter(s=>!s.dead)}
@@ -81,7 +81,7 @@ function titanDone(){const t=G.trial,n=t&&titanOf(t)?.name;setTimeout(()=>{if(G.
 function tryTitan(i,wave=TITANS[i]?.wave||[4,4,12,16,20,8][i]||12){const d=TITANS[i];if(!d)return;PLC.warp=0;PLC.next=null;PLC.wave=0;PLC.quick=1;BHsky=0;begin({wave,tier:d.mini?4:6,lives:5,left:0});G.ents=[];PLC.warned=wave;WARN.t=0;if(d.type=='void'){PLC.wave=wave;PLC.now='hole';for(const k in PLC.w)PLC.w[k]=0;return startFall(1)}if(d.drive){PLC.wave=wave;PLC.now='kerr';for(const k in PLC.w)PLC.w[k]=k=='kerr'?1:0;PLC.q=1;PLC.land=0;PLC.bg=PLACES.kerr.bg;BHclear=PLACES.kerr.clear}titanStart(d,1)}
 
 /* Where a titan stands. */
-function poseTitan(o,B){const d=B.def;const h=d.h*titanS(d);const vz=B.vz??d.vz;at3(o,B.u,h,vz);const D=DEPTH*vz;o.position.x=lerp(o.position.x,surf(B.u*SPAN,0)[0]*1.6,d.steady);o.position.y=lerp(o.position.y,h,d.steady);o.position.y-=(1-min(1,B.t*.55))**2*h*2.2;o.rotation.set(0,0,rollAt(D)*(1-d.steady))}
+function poseTitan(o,B){const d=B.def;const h=d.h*titanS(d);const vz=B.vz??d.vz;at3(o,B.u,h,vz);const D=DEPTH*vz;o.position.x=lerp(o.position.x,surf(B.u*SPAN,0)[0]*1.6,d.steady);o.position.y=lerp(o.position.y,h,d.steady);o.position.y-=(1-min(1,B.t*.55))**2*h*2.2;o.rotation.set(0,0,rollAt(D)*(1-d.steady));if(B.stun>0){const k=min(1,B.stun*2);o.position.x+=sin(T*61)*.10*k;o.position.y+=(sin(T*53)*.08-.5)*k;o.rotation.z+=.14*k+.03*sin(T*47)*k}}
 const titanS=d=>1+(d?.grow??.45)*VW.ti; // d.grow: how much bigger it gets as the horizon sinks. Lane-reaching parts must divide by obj.scale
 
 /* The marks and the blows. One tube of light and one flat mark for each strike. */
