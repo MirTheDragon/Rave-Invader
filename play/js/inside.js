@@ -4,7 +4,7 @@
    When it lets go, the voyage goes on from here to the end of time. */
 const FALLT=5.2; // seconds of falling before the fight
 const BHin={x:0,y:9,z:-60,r:11,k:1,on:0,X:0,Y:.05,R:.17}; // where the light is and how big, set by the bat; k 1..0: how much of it is left
-const INSIDE=`uniform float uK,uIn;void main(){vec2 q=vQ;float r=length(q)+.002,a=atan(q.y,q.x)/TAU,l=log(r),R0=uR*(1.+.035*uBeat);vec3 c=vec3(0.);
+const INSIDE=`uniform float uK,uIn;void main(){vec2 q=vQ;float r=length(q)+.002,a=atan(q.y,q.x)/TAU,l=log(r),R0=uR*(1.+.075*uSing);vec3 c=vec3(0.);
   vec3 cold=vec3(.66,.74,1.),old=vec3(.80,.13,.10),k=mix(cold,mix(vec3(.46,.24,.62),old,SS(.5,1.15,r)),SS(.18,.62,r));float x=r-R0,go=uT*.55;
   // the walls: light drawn out into threads and wound up tighter towards the middle
   float b=a+.21*uTr*l+.012*sin(l*7.-uT*.7),w=bhP(vec2(b*22.,l*2.3-go*.55),22.)*.55+bhP(vec2(b*70.,l*4.-go*1.1+5.),70.)*.45;
@@ -18,7 +18,7 @@ const INSIDE=`uniform float uK,uIn;void main(){vec2 q=vQ;float r=length(q)+.002,
   // the point itself: torn open, white, with dark hairs of matter running into it
   float n=bhP(vec2(a*17.+uT*.12,l*3.+uT*.8),17.)*.5+bhP(vec2(a*53.-uT*.2,l*6.+uT*1.7),53.)*.5,s=r*(1.+.62*(n-.5)),dk=1.-SS(R0*.80,R0*1.04,s);
   float hair=pow(bhP(vec2(b*96.,l*2.+uT*1.3),96.),3.);vec3 co=mix(vec3(.93,.95,1.),vec3(.70,.76,.95),SS(.25,1.,r/R0))*(1.-.55*hair*SS(.15,.8,r/R0));
-  c+=cold*(exp(-max(x,0.)*13.)*.42+exp(-max(x,0.)*4.)*.09)*(.7+.6*n)+cold*pow(bhP(vec2(a*44.+uT*.10,3.),44.),5.)*exp(-max(x,0.)*4.4)*1.1;
+  c+=cold*(exp(-max(x,0.)*13.)*.42+exp(-max(x,0.)*4.)*.09)*(.7+.6*n)*(.55+1.1*uSing)+cold*pow(bhP(vec2(a*44.+uT*.10,3.),44.),5.)*exp(-max(x,0.)*4.4)*1.1;
   c=mix(c,co,dk);c*=uK*uIn*(1.-.45*SS(.7,1.6,r));gl_FragColor=vec4(min(c,vec3(.95)),uA);}`;
 
 function drawInside(dt,w){const u=BH.u,D=cam.position.z-BHin.z,e=1-Math.exp(-dt*5);

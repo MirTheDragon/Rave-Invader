@@ -7,8 +7,14 @@ const glc=$('gl3');let R3=null,S3,cam,U3,res3=1.5,pxu=1;
 const scroll3={road:0,gate:0};
 const BEND=`vec3 surf(float a,float h){float p=a*.375;return vec3(sin(p)*(16.-h),16.-cos(p)*(16.-h),p);}uniform vec4 uPh,uAmp;vec3 bendF(float d){d=max(0.,d);float w=d*d/(d*d+900.);return vec3(w*uAmp.x*(sin(uPh.x+d*.042)-sin(uPh.x)*.5),w*(uAmp.y*(sin(uPh.y+d*.055)-sin(uPh.y)*.5)),w*uAmp.z*sin(uPh.z+d*.03));}
 vec2 roadP(vec2 s,float d){d=max(0.,d);float r=d*d/(d*d+900.)*uAmp.w*(sin(uPh.w+d*.04)-sin(uPh.w)*.5),C=cos(r),S=sin(r);s.y-=3.5;return vec2(s.x*C-s.y*S,s.x*S+s.y*C+3.5)+bendF(d).xy;}`;
+/* WINDOWS. Rows upon rows of tiny lights, so small that the hull behind them looks huge and far away. Every window listens to one octave of the music
+   and every deck to another beat, so the lights of a ship play the tune. Smaller than a pixel they melt into a glow that still pulses. p: place on the hull. */
+const GLWIN=`uniform float uOct[9],uHit[9];float wh(vec2 p){return fract(sin(dot(p,vec2(269.5,183.3)))*43758.5453);}
+vec3 windows(vec2 p,float sd,vec3 la,float bt){vec3 s=vec3(0.);for(int j=0;j<2;j++){float fj=float(j);vec2 g=p*(j==0?vec2(4.6,7.4):vec2(11.,17.)),i=floor(g),f=abs(fract(g)-.5);float px=max(fwidth(g.x),fwidth(g.y)),dk=wh(vec2(i.y,floor(i.x/11.)+sd+fj*7.)),h=wh(i+sd*31.+fj*5.),h2=fract(h*57.3);int o=int(clamp(h2*9.,0.,8.));
+ float lv=.16+.85*uOct[o]*uOct[o]+.9*uHit[o]+.45*bt*step(.5,dk),on=step(.40,dk)*step(j==0?.60:.68,h),sh=smoothstep(.40,.24,f.x)*smoothstep(.32,.16,f.y),av=.30*(.16+.85*uOct[3]*uOct[3]+.6*uHit[2]+.45*bt)*step(.40,dk);
+ vec3 c=mix(vec3(1.,.72,.38),mix(la,vec3(.75,.9,1.),.4),step(.55,fract(h*91.)));s+=c*mix(on*sh*lv,av*.34,smoothstep(.45,1.2,px))*(j==0?1.:.8);}return s;}`;
 const GLSL_LIT=SHOTL+GOO+`
-uniform float uT,uBeat,uHue,uHurt,uBass;
+uniform float uSing,uT,uBeat,uHue,uHurt,uBass;
 vec3 hue2(float h){return clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);}
 // a rainbow that leans on its warm end: red, orange, gold, only a thread of green and blue, then violet and magenta
 vec3 warm(float k){k=clamp(k,0.,1.);float h=.14*smoothstep(0.,.50,k)+.30*smoothstep(.50,.60,k)+.30*smoothstep(.60,.70,k)+.23*smoothstep(.70,1.,k);return hue2(h)*(1.-.5*smoothstep(.48,.56,k)*(1.-smoothstep(.68,.78,k)));}
@@ -23,7 +29,7 @@ function mat(o){const m=new THREE.ShaderMaterial(o);
  // light adds to the picture without making this canvas opaque, so the world on the canvas behind stays visible
  if(o.blending==THREE.AdditiveBlending&&!o.premultipliedAlpha)Object.assign(m,{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});
  mats.push(m);return m}
-const common=()=>({uT:U3.uT,uBeat:U3.uBeat,uBass:U3.uBass,uBands:U3.uBands,uPh:U3.uPh,uAmp:U3.uAmp,uSP:LIT.sp,uSC:LIT.sc,uGo:U3.uGo,...HU,uHue:{value:0},uHurt:{value:0}});
+const common=()=>({uSing:U3.uSing,uT:U3.uT,uBeat:U3.uBeat,uBass:U3.uBass,uBands:U3.uBands,uPh:U3.uPh,uAmp:U3.uAmp,uSP:LIT.sp,uSC:LIT.sc,uGo:U3.uGo,...HU,uHue:{value:0},uHurt:{value:0}});
 function litMat(body,extra={},opt={}){return mat({uniforms:{...common(),...extra},vertexShader:VS_LIT,fragmentShader:`varying vec3 vP;varying vec3 vO;${GLSL_LIT}
 ${Object.entries(extra).map(([k,u])=>`uniform ${typeof u.value=='number'?'float':'vec3'} ${k};`).join('')}
 void main(){${FACE}vec3 c;${body}c+=uHurt*.7;gl_FragColor=vec4(c,1.);}`,...opt})}
@@ -32,7 +38,7 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
- U3={uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
+ U3={uSing:{value:0},uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
  makeHist();makeRoad();makeTowers();makeGaps();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
 function resize3(){if(!R3)return;
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);
@@ -87,7 +93,7 @@ function runWave(dt){const W=WAVE,n=W.n,live=(M.mic||TUNE.live())&&M.an&&!M.sile
  else{const p=((M.pos%1)+1)%1,e=Math.exp(-p*3.2);for(let i=0;i<n;i++){const x=i/n;W.y[i]=lerp(W.y[i],(.45+.85*e)*(.75*sin(x*(24+10*e)-M.pos*PI)+.5*sin(x*61+M.pos*PI*2)*M.mid+.25*sin(x*113-M.pos*9)*M.high),k)}}
  for(let i=0;i<n;i++)W.data[i]=clamp(128+W.y[i]*118,0,255);W.tex.needsUpdate=true;W.amp.value=lerp(W.amp.value,.45+.75*M.bass+.5*M.pulse,1-Math.exp(-dt*16))}
 function makeEdges(){const wt=WAVE.tex=new THREE.DataTexture(WAVE.data,WAVE.n,1,THREE.RedFormat);wt.magFilter=wt.minFilter=THREE.LinearFilter;wt.unpackAlignment=1;const g=new THREE.PlaneGeometry(1,1,6,200),o=add3(instanced(g,2,i=>[i?1:-1],1),mat({...MGglow,uniforms:{...common(),uRoad:U3.uRoad,uBp:U3.uBp,uW:{value:wt},uWa:WAVE.amp,...HIST.u},
- vertexShader:`attribute float aI;uniform float uRoad,uBass,uBeat,uWa;uniform sampler2D uW;varying vec3 q;varying float vW;${BEND}void main(){float x=position.x+.5,z=6.-pow(position.y+.5,1.6)*112.,wd=.20+.05*uBass+.05*uBeat,d=max(0.,-z),wv=(texture2D(uW,vec2(clamp(d/64.,.004,.996),.5)).r*2.-1.)*uWa*(.35+.65*smoothstep(2.,22.,d))*smoothstep(-3.,2.,d);vW=wv;float a=aI*(1.262+x*wd+wv*.10)*${WK.toFixed(4)};vec3 B=bendF(-z),S=surf(a+B.z,.10+.55*x*x+max(0.,.9*uWa*smoothstep(0.,12.,d)+wv*2.4));q=vec3(x,z,aI);gl_Position=projectionMatrix*modelViewMatrix*vec4(roadP(S.xy,-z),z,1.);}`,
+ vertexShader:`attribute float aI;uniform float uRoad,uBass,uBeat,uWa;uniform sampler2D uW;varying vec3 q;varying float vW;${BEND}void main(){float x=position.x+.5,z=6.-pow(position.y+.5,1.6)*112.,wd=.20+.05*uBass+.05*uBeat,d=max(0.,-z),wv=(texture2D(uW,vec2(clamp(d/64.,.004,.996),.5)).r*2.-1.)*uWa*(.35+.65*smoothstep(2.,22.,d))*smoothstep(-3.,2.,d);vW=wv;float a=aI*(1.262+x*wd+wv*.10)*${WK.toFixed(4)};vec3 B=bendF(-z),S=surf(a+B.z,.10+.55*x*x+max(0.,.9*uWa*smoothstep(0.,12.,d)+wv*1.7));q=vec3(x,z,aI);gl_Position=projectionMatrix*modelViewMatrix*vec4(roadP(S.xy,-z),z,1.);}`,
  fragmentShader:`varying vec3 q;varying float vW;uniform float uRoad,uBp,uHit[9],uOct[9],uChg;${GLSL_LIT}${HGLSL}void main(){float x=q.x,z=q.y-uRoad,d=9.-q.y,id=floor(x*9.),n=spec(d*.8,.06+id*.10),w=fract(uBp*.5-d*.012),run=exp(-w*5.);
   float k=clamp(x*1.12+.07*sin(z*.16+uT)+.04*sin(z*.41),0.,1.);float oc=uOct[int(clamp(id,0.,8.))],hh=uHit[int(clamp(id,0.,8.))];vec3 r=pow(warm(k),vec3(.8)),c=r*(.16+.10*uBeat+.70*n+.45*run+.30*oc+.75*hh*(.5+.5*sin(q.y*.35+id*1.7))+.35*uChg);
   float lf=abs(fract(x*9.)-.5)*2.,ln=mix(.30+.95*exp(-lf*lf*3.5),.8,clamp(fwidth(x)*9.,0.,1.)),ds=.8+.2*smoothstep(.2,.6,.5+.5*sin(z*1.3+id*2.));c*=ln*ds;c+=vec3(1.)*exp(-pow((x-.07)*22.,2.))*(.25+.5*run+.8*abs(vW));c*=.80+.55*uBeat+.35*abs(vW);
@@ -174,7 +180,7 @@ function lights3(dt){ // the four strongest lights win
  for(let i=0;i<NL;i++){const p=LIT.sp.value[i],l=L[i];if(!l){p.w=0;continue}at3(o,l[0],.75,l[1]);p.set(o.position.x-cam.position.x,o.position.y-cam.position.y,o.position.z-cam.position.z,l[3]);_c.setHSL((l[2]%360)/360,1,.58);LIT.sc.value[i].set(_c.r,_c.g,_c.b)}}
 function draw3(dt){
  if(!R3)return;const I=TR[trip].v,B=G.boss;aim3();
- U3.uT.value=T*(.45+.55*I);U3.uBeat.value=M.pulse*(.4+.6*I);U3.uBass.value=M.bass;U3.uHigh.value=M.high;U3.uDrop.value=lerp(U3.uDrop.value,G.frenzy>0?1:0,.08);
+ U3.uT.value=T*(.45+.55*I);U3.uBeat.value=M.pulse*(.4+.6*I);{const s=.45*M.pulse+.30*HA.oct[1]+.35*HA.hit[3]+.30*HA.hit[5]+.25*min(1,HA.leadV);U3.uSing.value=lerp(U3.uSing.value,s,1-Math.exp(-dt*(s>U3.uSing.value?30:7)))}U3.uBass.value=M.bass;U3.uHigh.value=M.high;U3.uDrop.value=lerp(U3.uDrop.value,G.frenzy>0?1:0,.08);
  const v=(G.mode=='pause'?0:1)*(1-iceK())*(1+warpK()*2.2+(G.voy?1:0)+VW.spd*.5)*(8+M.bass*7*I+(G.frenzy>0?5:0))*(G.mode=='play'?.8+.35*G.flow:1);if(dt>0)GP.v=lerp(GP.v,clamp(v/DEPTH,.14,.42),.1);U3.uRoad.value=(U3.uRoad.value+dt*v)%(119*130*20);
  PATH.a=stretch()===ORBIT?PATH.a+((.35-PATH.a+PI*5)%TAU-PI)*min(1,dt*.9):(PATH.a+dt*v*.042)%TAU;{const t=G.sling?.t,g=t==null?null:t>SLT.dive-.6&&t<SLT.run?PI:t>SLT.out-.3?0:null;PATH.b=g==null?(PATH.b+dt*v*.055)%TAU:PATH.b+((g-PATH.b+PI*5)%TAU-PI)*min(1,dt*3)}PATH.c=(PATH.c+dt*v*.03)%TAU;PATH.r=(PATH.r+dt*v*.04)%TAU;
  {const k=min(1,dt*(G.sling?1.8:.7))*(G.mode=='pause'?0:1),W4=stretch();PATH.x=lerp(PATH.x,(W4[0]+M.fast*5)*(.4+.6*I),k);PATH.y=lerp(PATH.y,(W4[1]*.7+M.mid*2)*(.4+.6*I),k);PATH.t=lerp(PATH.t,(W4[2]+M.tone*.3)*(.4+.6*I),k);PATH.o=lerp(PATH.o,W4[3]*min(1,.25+.75*I),k);
@@ -226,17 +232,17 @@ function stageFx(B,dt){
  SFX.arm.forEach((o,i)=>{o.visible=SFX.off<1.3;const a=i/11*TAU+M.pos*.35,r=3.1+M.pulse*.25+SFX.off*13;o.position.set(cos(a)*r,sin(a)*r*.8+SFX.off*3-SFX.off**2*8,sin(a*2+T)*.5+SFX.off*5);o.rotation.set(SFX.off*9*(i%3),SFX.off*7,a-PI/2);o.scale.setScalar(1)});
  SFX.cr.forEach((o,i)=>{o.visible=SFX.crown>.02;const a=i/14*TAU-M.pos*.5;o.position.set(cos(a)*2.5*k,sin(a)*2.5*k,-.7);o.rotation.set(0,0,a-PI/2);const s=SFX.crown*(st>3?1.35:1);o.scale.set(s,s*(.65+M.pulse*.6+(i%2)*.35),s)})}
 
-/* Speed you can see: at high speed the picture smears outwards from the vanishing point, more the further out. The road ahead and the ship stay sharp.
-   Below that speed the scene goes straight to the screen, so it costs nothing. */
+/* Speed you can see: the rim of the picture always trails a little, and at high speed the picture smears outwards from the vanishing point, more the further out. The road ahead and the ship stay sharp.
+   In the menu and when motion is turned down the scene goes straight to the screen, so it costs nothing. */
 const MB={k:0};
-function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I<.5?0:.55+.45*I)*(1-iceK()):0;MB.k=k;if(k<.03){R3.render(S3,cam);return}
+function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I<.5?0:.55+.45*I)*(1-iceK()):0,ke=G.mode=='play'&&I>=.5?(.5+.5*I)*(1-iceK()):0;MB.k=k;if(k<.03&&ke<.03){R3.render(S3,cam);return}
  const s=R3.getDrawingBufferSize(MB.v||(MB.v=new THREE.Vector2()));
- if(!MB.t){MB.t=new THREE.WebGLRenderTarget(s.x,s.y,{samples:4});MB.u={uTx:{value:MB.t.texture},uK:{value:0},uC:{value:new THREE.Vector2()},uP:{value:new THREE.Vector2()},uA:{value:1},uSz:{value:.1}};MB.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);MB.s=new THREE.Scene();
+ if(!MB.t){MB.t=new THREE.WebGLRenderTarget(s.x,s.y,{samples:4});MB.u={uTx:{value:MB.t.texture},uK:{value:0},uE:{value:0},uC:{value:new THREE.Vector2()},uP:{value:new THREE.Vector2()},uA:{value:1},uSz:{value:.1}};MB.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);MB.s=new THREE.Scene();
   const m=new THREE.ShaderMaterial({uniforms:MB.u,depthTest:false,depthWrite:false,blending:THREE.NoBlending,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`varying vec2 v;uniform sampler2D uTx;uniform vec2 uC,uP;uniform float uK,uA,uSz;void main(){vec2 d=v-uC,e=d*vec2(uA,1.),s=(v-uP)*vec2(uA,1.)/uSz;float r=length(e);
-    float k=uK*smoothstep(.13,.85,r)*smoothstep(.85,1.7,length(s*vec2(1.,1.25)));if(k<.004){gl_FragColor=texture2D(uTx,v);return;}
+   fragmentShader:`varying vec2 v;uniform sampler2D uTx;uniform vec2 uC,uP;uniform float uK,uE,uA,uSz;void main(){vec2 d=v-uC,e=d*vec2(uA,1.),s=(v-uP)*vec2(uA,1.)/uSz;float r=length(e);
+    float k=max(uK*smoothstep(.13,.85,r),uE*smoothstep(.30,1.,r))*smoothstep(.85,1.7,length(s*vec2(1.,1.25)));if(k<.004){gl_FragColor=texture2D(uTx,v);return;}
     float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=0.;vec4 c=vec4(0.);for(int i=0;i<${BLUR?14:9};i++){float t=(float(i)+j)/${BLUR?'14.':'9.'},g=1.-.55*t;c+=texture2D(uTx,v-d*k*t)*g;w+=g;}gl_FragColor=c/w;}`});
   const o=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);o.frustumCulled=false;MB.s.add(o)}
  if(MB.t.width!=s.x||MB.t.height!=s.y)MB.t.setSize(s.x,s.y);
- const h=VW.ay-VW.vy,x=vx+VW.ox+h*sin(VW.tilt),y=VW.ay-h*cos(VW.tilt),[sx,sy]=arch(G.u,22*unit);MB.u.uC.value.set(x/W,1-y/H);MB.u.uP.value.set(sx/W,1-sy/H);MB.u.uA.value=W/H;MB.u.uSz.value=VW.p*1.15/H;MB.u.uK.value=k*(.30+.06*M.pulse);
+ const h=VW.ay-VW.vy,x=vx+VW.ox+h*sin(VW.tilt),y=VW.ay-h*cos(VW.tilt),[sx,sy]=arch(G.u,22*unit);MB.u.uC.value.set(x/W,1-y/H);MB.u.uP.value.set(sx/W,1-sy/H);MB.u.uA.value=W/H;MB.u.uSz.value=VW.p*1.15/H;MB.u.uK.value=k*(.30+.06*M.pulse);MB.u.uE.value=ke*(.26+.07*M.pulse);
  R3.setRenderTarget(MB.t);R3.clear();R3.render(S3,cam);R3.setRenderTarget(null);R3.render(MB.s,MB.cam)}

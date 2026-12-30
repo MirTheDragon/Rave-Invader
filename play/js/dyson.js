@@ -50,9 +50,9 @@ function stations(U){
  void main(){float L=190.,z=mod(aI.z*L+uRoad*.9,L)-L+16.,r=aI.y,a=aI.x+uT*.02;vec3 p=position,n=normal;float s=(1.1+1.5*fract(aI.w*7.))*uW*min(1.2,r/17.);
   float t=uT*(.12+.2*aI.w)*(aI.w>.5?1.:-1.);p.xy*=r2(aI.w*.0+t);n.xy*=r2(t);p.yz*=r2(aI.w*20.);n.yz*=r2(aI.w*20.);p.xz*=r2(aI.w*33.+t*.3);n.xz*=r2(aI.w*33.+t*.3);
   vW=p*s+vec3(cos(a)*r,sin(a)*r+3.5,z)+vec3(bendF(max(0.,-z)).xy,0.);vN=n;vO=position;vG=aG;vS=aI.w;vR=smoothstep(-172.,-130.,z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);if(uW<.01)gl_Position=vec4(2.,2.,2.,1.);}`,
- fragmentShader:`varying vec3 vW,vN,vO;varying float vG,vS,vR;uniform vec3 uSun;uniform float uT,uBeat,uW;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW),l=normalize(uSun-vW);if(dot(n,v)<0.)n=-n;float d=max(dot(n,l),0.),rim=pow(1.-max(dot(n,v),0.),3.);
+ fragmentShader:GLWIN+`varying vec3 vW,vN,vO;varying float vG,vS,vR;uniform vec3 uSun;uniform float uT,uBeat,uW;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW),l=normalize(uSun-vW);if(dot(n,v)<0.)n=-n;float d=max(dot(n,l),0.),rim=pow(1.-max(dot(n,v),0.),3.);
   vec3 q=floor(vO*6.);float pan=.75+.25*fract(sin(dot(q,vec3(12.9,78.2,37.7)))*4375.5),win=step(.93,fract(sin(dot(floor(vO*9.),vec3(7.1,3.3,5.7)))*937.5));
-  vec3 c=vec3(.20,.21,.26)*(.45+.6*max(n.y,0.))*pan+vec3(1.,.66,.30)*d*.62*pan+vec3(1.,.55,.2)*rim*.6+vec3(.55,.85,1.)*win*.7;
+  vec3 c=vec3(.20,.21,.26)*(.45+.6*max(n.y,0.))*pan+vec3(1.,.66,.30)*d*.62*pan+vec3(1.,.55,.2)*rim*.6+vec3(.55,.85,1.)*win*(.3+.8*uBeat);vec3 on=abs(normalize(cross(dFdx(vO),dFdy(vO))));if(vG<.5)c+=windows((on.y>.6?vO.xz:on.x>on.z?vO.zy:vO.xy)*2.2,vS*9.,vec3(.55,.85,1.),uBeat)*.9;
   if(vG>.5&&vG<1.5){vec3 h=reflect(-v,n);c=mix(vec3(.05,.07,.12),vec3(1.,.74,.36),pow(max(dot(h,l),0.),2.))*(.5+.9*d)+vec3(1.,.95,.8)*pow(max(dot(h,l),0.),24.);c*=.8+.2*step(.08,abs(fract(vO.x*3.)-.5))*step(.08,abs(fract(vO.y*3.+vO.z*3.)-.5));}
   if(vG>1.5&&vG<2.5)c=mix(vec3(1.,.15,.1),vec3(.2,.9,1.),step(.5,vS))*(.5+1.*uBeat);if(vG>2.5)c=vec3(.25,.75,1.)*(.6+.4*sin(vO.y*3.-uT*20.));
   float D=length(cameraPosition-vW);c=mix(c,vec3(.20,.10,.04),smoothstep(60.,180.,D)*.45);gl_FragColor=vec4(c*vR,1.);}`,side:THREE.DoubleSide});

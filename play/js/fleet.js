@@ -2,7 +2,7 @@
    Five warships that come as bosses. The hulls are put together from simple solids (dyKit in dyson.js); one shader plates, lights, scars and
    burns them all. The hive ship is alive and comes from the monster kit instead.
    Kinds of surface (aG): 0 hull, 1 second hull colour, 2 light, 3 engine, 4 trim. */
-const FLF=`varying vec3 vO,vN,vW;varying float vG;uniform vec3 uA,uB,uL1,uE,uTr;uniform float uPl,uSc,uWin,uSeam,uSt,uDy,uT,uBeat,uBass,uFl;
+const FLF=GLWIN+`varying vec3 vO,vN,vW;varying float vG;uniform vec3 uA,uB,uL1,uE,uTr;uniform float uPl,uSc,uWin,uSeam,uSt,uDy,uT,uBeat,uBass,uFl,uLw;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 q=vec4(i.xy,i.z,0.);float a=h2(q.xy+q.z*17.3),b=h2(q.xy+vec2(1.,0.)+q.z*17.3),c=h2(q.xy+vec2(0.,1.)+q.z*17.3),d=h2(q.xy+1.+q.z*17.3);float z=q.z+1.;float e=h2(q.xy+z*17.3),g=h2(q.xy+vec2(1.,0.)+z*17.3),h=h2(q.xy+vec2(0.,1.)+z*17.3),k=h2(q.xy+1.+z*17.3);return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(h,k,f.x),f.y),f.z);}
 void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;vec3 on=abs(normalize(cross(dFdx(vO),dFdy(vO))));vec2 p=on.y>on.x&&on.y>on.z?vO.xz:on.x>on.z?vO.zy:vO.xy;p*=uSc;
@@ -14,6 +14,7 @@ void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n
  vec3 key=normalize(vec3(-.45,.8,.55)),back=normalize(vec3(.6,.25,-.7));float d=max(dot(n,key),0.),sp=pow(max(dot(reflect(-key,n),v),0.),vG>3.5?26.:12.),rim=pow(1.-max(dot(n,v),0.),3.);
  vec3 c=base*(.13+1.05*d+.35*max(-n.y,0.)*uBeat)*(1.-.55*seam)+vec3(.7)*sp*(vG>3.5?.6:.16)+uL1*rim*(.35+.3*uBeat)+uL1*max(dot(n,back),0.)*.16;
  if(vG<1.5){float w=step(1.-uWin,h2(id2+31.))*step(max(f2.x,f2.y),.22)*fine;c=mix(c,mix(uL1,vec3(1.),.45)*(.55+.45*step(.4,fract(h2(id2)*9.+uT*.15))),w);c+=uL1*uSeam*seam*(.35+.65*smoothstep(.55,1.,sin(p.x*.35+p.y*.5-uT*2.6+sh*3.)))*(.6+.7*uBeat);}
+ if(vG<1.5&&uLw>0.)c=c*(1.-.42*smoothstep(.25,.5,dot(base,vec3(.33))))+(1.+.6*smoothstep(.25,.5,dot(base,vec3(.33))))*windows(p*uLw+dot(floor(n*1.5+.5),vec3(3.1,7.7,5.3)),floor(vG+.5)*3.+2.,uL1,uBeat)*(1.-.7*seam)*.95;
  if(vG>1.5&&vG<2.5)c=mix(uL1,vec3(1.),.25+.3*uBeat)*(.75+.35*uBeat+.12*sin(uT*9.+vO.x+vO.z));
  if(vG>2.5&&vG<3.5)c=mix(uE,vec3(1.),.35)*(.85+.3*uBass);
  // flesh: no plates, but folds, veins and a wet shine
@@ -24,7 +25,7 @@ void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n
  c+=vec3(.5)*uFl;gl_FragColor=vec4(c,1.);}`;
 // The hull material. C: a, b hull colours, l light, e engines, t trim, sc plate size, win windows, seam light in the seams. vs: another vertex shader.
 const FLV=`attribute float aG;varying vec3 vO,vN,vW;varying float vG;`;
-function flMat(C,vs,more={}){const V=a=>({value:V3(...a)}),u={uA:V(C.a),uB:V(C.b),uL1:V(C.l),uE:V(C.e||C.l),uTr:V(C.t||[.5,.4,.25]),uSc:{value:C.sc||1},uWin:{value:C.win??.2},uSeam:{value:C.seam||0},uSt:{value:0},uDy:{value:0},uFl:{value:0},uSway:{value:C.sway||0},uPl:{value:C.pl??1},...more};
+function flMat(C,vs,more={}){const V=a=>({value:V3(...a)}),u={uA:V(C.a),uB:V(C.b),uL1:V(C.l),uE:V(C.e||C.l),uTr:V(C.t||[.5,.4,.25]),uSc:{value:C.sc||1},uWin:{value:C.win??.2},uSeam:{value:C.seam||0},uSt:{value:0},uDy:{value:0},uFl:{value:0},uSway:{value:C.sway||0},uPl:{value:C.pl??1},uLw:{value:C.lw??1},...more};
  return[mat({side:THREE.DoubleSide,uniforms:{...common(),...u},vertexShader:FLV+(vs||`uniform float uSway,uT;void main(){vO=position;vG=aG;vec3 p=position;float q=max(0.,length(p)-4.)*uSway;p+=vec3(sin(uT*1.1+p.z*.4+p.x*.3),cos(uT*.9+p.z*.35+p.x*.4),sin(uT*.8+p.y*.5)*.6)*q;if(aG>4.5)p+=normal*.09*sin(uT*2.3+position.x*1.7+position.y*2.3+position.z);vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}`),fragmentShader:FLF}),u]}
 /* flagship(d): a titan made of hull parts. col: colours of the shader. parts: [callback for dyKit, ...]; pose(g,meshes,t,b,B,dt) moves them. glow: [radius, place] soft light. */
 function flagship(d){titan({beat:escortBeat,h:9,vz:.95,steady:.75,hw:.62,grow:.15,...d,build:()=>{

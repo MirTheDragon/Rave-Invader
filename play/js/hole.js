@@ -29,15 +29,15 @@ vec4 bhDisk(vec2 P,float dopp){float R=length(P),out1=4.1+.14*uSt;if(R<1.55||R>o
  float hot=clamp((1.15-x*.95)*(.55+.5*k)*(.72+.28*dopp)+.05*uSt+uHot*.3,0.,1.);
  vec3 c=mix(bhHeat(hot),vec3(.62,.75,1.)*hot,SS(.75,1.,hot)*clamp((uSt-1.)*.3,0.,.6));
  c=mix(c,(.25+hue2(uHue))*dot(c,vec3(.4)),.05);
- c*=e*(1.4+.12*uSt+uBeat*.3+uHot*1.6);return vec4(c/(1.+.38*dot(c,vec3(.33))),clamp(d*(.25+.9*k),0.,.96));}
+ c*=e*(1.4+.12*uSt+uSing*.75+uHot*1.6);return vec4(c/(1.+.38*dot(c,vec3(.33))),clamp(d*(.25+.9*k),0.,.96));}
 vec4 bhole(vec2 p){float r=length(p),y=p.y,aa=clamp(fwidth(r),.004,.2);
  float ta=.8/r+.13/max(r*r-1.,.035);vec4 o=vec4(0.);
  // light bent round from behind
  float s=y/(.3+y*ta/r);if(s>0.&&r>1.){vec2 P=vec2(p.x*(1.-s*ta/r),s*1.044);o=bhDisk(P,pow(1.-.42*p.x/r/sqrt(max(1.,r*.6)),1.8));if(y<0.)o*=.55;}
  float sh=1.-SS(1.,1.+aa*1.5,r);o=mix(o,vec4(0.,0.,0.,1.),sh);
  // the thin ring of light that has gone all the way round, and its glow
- float w=max(.016,aa*.8),g=exp(-pow((r-1.035)/w,2.)),q=1.-.55*p.x/r;o.rgb+=vec3(1.,.8,.55)*g*q*(.7+.25*uBeat+uHot)*min(1.,.03/w+.25);
- o.rgb+=bhHeat(.55)*exp(-max(r-1.,0.)*3.2)*step(1.,r)*.22*q;o.a=max(o.a,g*.8);
+ float w=max(.016,aa*.8),g=exp(-pow((r-1.035)/w,2.)),q=1.-.55*p.x/r;o.rgb+=vec3(1.,.8,.55)*g*q*(.55+.95*uSing+uHot)*min(1.,.03/w+.25);
+ o.rgb+=bhHeat(.55)*exp(-max(r-1.,0.)*3.2)*step(1.,r)*(.13+.34*uSing)*q;o.a=max(o.a,g*.8);
  // the near half of the disk passes in front
  if(y<0.){vec2 P=vec2(p.x,y/.287);vec4 f=bhDisk(P,pow(1.-.42*p.x/max(length(P),1.),1.8));o=f+o*(1.-f.a);}
  return o;}`;

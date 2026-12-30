@@ -33,9 +33,9 @@ function makeUnmaker(){
  void main(){float a=loopA(aI.x),b=loopB(aI.x,aI.y),h=uRg.y+uRg.w;vec3 o=outw(a,b),y=o,z=-normalize(on(a,b+.01,h)-on(a,b-.01,h)),x=cross(y,z);float s=1.9*uW;vec3 p=position;
   if(aG>3.5)p.xz*=1.+.35*uBeat; // jaws snap on the beat
   vW=on(a,b,h)+(x*p.x+y*p.y+z*p.z)*s;vN=x*normal.x+y*normal.y+z*normal.z;vL=-o;vO=position;vG=aG;vS=aI.x;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
- fragmentShader:UMV+UMC+`varying vec3 vN,vW,vO,vL;varying float vG,vS;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;float d=max(dot(n,vL),0.),rim=pow(1.-max(dot(n,v),0.),3.);vec3 S=hot(.6);
+ fragmentShader:UMV+UMC+GLWIN+`varying vec3 vN,vW,vO,vL;varying float vG,vS;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;float d=max(dot(n,vL),0.),rim=pow(1.-max(dot(n,v),0.),3.);vec3 S=hot(.6);
   vec3 q=floor(vO*3.);float pan=.7+.3*fract(sin(dot(q,vec3(12.9,78.2,37.7)))*4375.5),win=step(.94,fract(sin(dot(floor(vO*5.),vec3(7.1,3.3,5.7)))*937.5));
-  vec3 c=vec3(.07,.075,.10)*(.5+.6*max(n.y,0.))*pan+S*d*.75*pan+S*rim*.45+vec3(.5,.85,1.)*win*.6;
+  vec3 c=vec3(.07,.075,.10)*(.5+.6*max(n.y,0.))*pan+S*d*.75*pan+S*rim*.45+vec3(.5,.85,1.)*win*(.3+.7*uBeat);vec3 on=abs(normalize(cross(dFdx(vO),dFdy(vO))));if(vG<.5)c+=windows((on.y>.6?vO.xz:on.x>on.z?vO.zy:vO.xy)*1.6,vS*9.,vec3(.5,.85,1.),uBeat)*.9;
   if(vG>.5&&vG<1.5){float lv=smoothstep(.1,.0,abs(vO.z*.12)-.25-.35*uRg.z);c=c*.4+hot(.9)*(.35+.65*lv)*(.55+.45*uBeat);} // tanks full of star
   if(vG>1.5&&vG<2.5)c=mix(vec3(1.,.16,.10),vec3(.25,.9,1.),step(.5,fract(vS*3.5)))*(.45+uBeat);
   if(vG>2.5&&vG<3.5)c=vec3(.45,.75,1.)*(.8+.2*sin(uT*40.));gl_FragColor=vec4(c*uW,1.);}`});

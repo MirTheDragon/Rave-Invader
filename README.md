@@ -42,6 +42,7 @@ Pickups give you more guns, and your ship grows through eight forms. A hit takes
 
 ## Latest versions
 
+- **4.6** Glowing windows on ships and megastructures play the music, black holes pulse with it, trails at the edge of the screen
 - **4.5** Black hole boss falls in three meetings and brings a final boss with three bars, road edges dance to the waveform, rails land on the bass
 - **4.4** Double and triple rail bursts that stun, bosses that break the road, tilt steering on a double tap and hold
 - **4.3** A wingman flies in when you are losing a boss fight, one tap reloads an empty gun, and the launch climbs through every layer of the air

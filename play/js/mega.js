@@ -18,7 +18,7 @@ function makeRing(){const u=MG.r.u={uS:{value:0},uW:{value:0},uNar:{value:1},uN:
  add(g,mat({side:THREE.DoubleSide,uniforms:U,vertexShader:RWV+`varying vec3 q,w;varying float vT;void main(){float k=position.y+.5,t=-.36+3.3*pow(k,1.25),v=position.x*2.,a=abs(v),x,h;
    if(a<.86){x=v/.86*92.;h=0.;}else{float e=(a-.86)/.14;x=sign(v)*(92.+3.*smoothstep(.0,.25,e)-0.*e);h=19.*min(1.,e*1.6)-60.*max(0.,e-.75);x=sign(v)*(92.+(e>.62?5.:2.*e));}
    x*=uNar;q=vec3(x,t*RR.y,h);vT=t;w=rw(t,x,h);gl_Position=far(w);}`,
- fragmentShader:MGN+`varying vec3 q,w;varying float vT;uniform float uS,uW,uT,uBeat,uBass,uNar;uniform float uBands[32];
+ fragmentShader:MGN+GLWIN+`varying vec3 q,w;varying float vT;uniform float uS,uW,uT,uBeat,uBass,uNar;uniform float uBands[32];
  void main(){float s=q.y+uS,D=length(cameraPosition-w),px=fwidth(q.x)+fwidth(s)*.3;vec2 p=vec2(q.x,s);
   vec4 A=texture2D(uN,p*.00125),B=texture2D(uN,p*.005),C=texture2D(uN,p*.02);float ht=A.g*.62+B.g*.28+C.g*.10,edge=smoothstep(92.,70.,abs(q.x)/uNar);ht=mix(.62,ht,edge);
   // shadow panels pass before the sun: day and night run along the band
@@ -29,12 +29,12 @@ function makeRing(){const u=MG.r.u={uS:{value:0},uW:{value:0},uNar:{value:1},uN:
   // cities: a glow from afar, streets and blocks from near, traffic on the beat
   float ct=smoothstep(.50,.64,texture2D(uN,p*.0025+.37).g+.18*exp(-pow((abs(q.x)-34.)/16.,2.)))*land,fw=clamp(px*.9,0.,1.);vec2 b=p/4.,id=floor(b),f=abs(fract(b)-.5);float h=mh(mod(id,1000.));
   float bl=smoothstep(.46,.40,max(f.x,f.y)),lit=step(.45,h)*bl;vec3 lamp=mix(vec3(1.,.62,.28),vec3(.55,.78,1.),step(.72,h));
-  c=mix(c,vec3(.035,.04,.055)*(.5+h)*(.4+day),ct*.8*(1.-fw*.6));c+=lamp*mix(lit*step(max(f.x,f.y),.30)*(.35+.65*step(.4,fract(h*17.+floor(uT*.4+h*9.)*.31))),.24,fw)*ct*(1.15-.65*day)*(.62+.38*uBeat);
+  c=mix(c,vec3(.035,.04,.055)*(.5+h)*(.4+day),ct*.8*(1.-fw*.6));c+=lamp*mix(lit*step(max(f.x,f.y),.30)*(.35+.65*step(.4,fract(h*17.+floor(uT*.4+h*9.)*.31))),.24,fw)*ct*(1.3-.6*day)*(.40+.35*uBeat+.8*uOct[int(clamp(fract(h*31.)*9.,0.,8.))]);
   vec2 rd=abs(fract(p/40.)-.5)*40.;float dash=step(.5,fract(p.y/14.-uT*2.2*sign(sin(floor(p.x/40.)*2.3)))),line=smoothstep(.55+px,.2,rd.x),lx=smoothstep(.55+px,.2,rd.y);c+=(vec3(1.,.8,.5)*line*(.18+.8*dash*(1.-fw))+vec3(.5,.75,1.)*lx*.16)*max(ct,.25*land)*(.5+.5*uBeat)*(1.-.5*fw);
   // clouds
   float cl=smoothstep(.56,.80,texture2D(uN,p*.0035+vec2(uT*.0008,.13)).g*.7+texture2D(uN,p*.0125-vec2(uT*.0015,0.)).g*.3);c=mix(c,vec3(.34,.40,.46)*(.12+.95*day),cl*.5*step(q.z,.1));
   // the rim: a wall of machine with lights along its top
-  if(q.z>.05||abs(q.x)>92.2*uNar){float pan=mh(floor(vec2(s/9.,q.z/3.2))),se=max(smoothstep(.45,.49,abs(fract(s/9.)-.5)),smoothstep(.42,.48,abs(fract(q.z/3.2)-.5)));c=vec3(.10,.115,.14)*(.5+.7*pan)*(1.-.6*se*(1.-fw))*(.35+.8*day)+vec3(.35,.8,1.)*smoothstep(.9,.0,abs(q.z-15.5))*(.35+.9*uBands[int(mod(floor(s/18.),32.))])+lamp*step(.86,pan)*.5;}
+  if(q.z>.05||abs(q.x)>92.2*uNar){float pan=mh(floor(vec2(s/9.,q.z/3.2))),se=max(smoothstep(.45,.49,abs(fract(s/9.)-.5)),smoothstep(.42,.48,abs(fract(q.z/3.2)-.5)));c=vec3(.10,.115,.14)*(.5+.7*pan)*(1.-.6*se*(1.-fw))*(.35+.8*day)+vec3(.35,.8,1.)*smoothstep(.9,.0,abs(q.z-15.5))*(.35+.9*uBands[int(mod(floor(s/18.),32.))])+lamp*step(.86,pan)*.18+windows(vec2(s*.35,q.z*.42),3.,vec3(.55,.78,1.),uBeat)*1.5;}
   c*=1.35;vec3 air=vec3(.16,.34,.52);float hz=1.-exp(-D*.0018);c=mix(c,air*(.26+.40*day),hz*.5);c+=air*.12*pow(1.-abs(q.x)/(100.*uNar),2.)*hz;
   gl_FragColor=vec4(c*uW,1.);}`}),-3.9);
  // towers: three steps and a mast. They stand in clusters beside the road, never as high as it
@@ -44,7 +44,7 @@ function makeRing(){const u=MG.r.u={uS:{value:0},uW:{value:0},uNar:{value:1},uN:
    vec3 n=normalize(vec3(0.,cos(t)*RR.y,sin(t)*RR.x)),f=vec3(0.,n.z,-n.y);vec3 p=position;vO=p*vec3(w,H,w);vN=vec3(1.,0.,0.)*normal.x+n*normal.y-f*normal.z;vG=aG;vA=aI.z;vS=vec3(x,s+uS,0.);vW=rw(t,x,p.y*H)+vec3(1.,0.,0.)*p.x*w-f*p.z*w;gl_Position=far(vW);}`,
   fragmentShader:MGN+`varying vec3 vO,vN,vW,vS;varying float vG,vA;uniform float uW,uT,uBeat;uniform float uBands[32];void main(){vec3 n=normalize(vN);float day=smoothstep(-.25,.35,sin(vS.y*.0109956+uT*.05)),d=max(dot(n,normalize(vec3(.35,.75,-.5))),0.);
    vec3 c=vec3(.10,.115,.15)*(.45+1.1*d*(.25+day))*(.7+.6*vA);vec2 g=abs(n.x)>.6?vO.zy:vO.xy;g*=vec2(2.,1.5);vec2 id=floor(g),f=abs(fract(g)-.5);float fw=clamp(length(fwidth(g))*1.1,0.,1.),h=mh(id+floor(vA*90.)),on=step(.52,h)*step(abs(n.y),.5);vec3 lamp=mix(vec3(1.,.66,.32),vec3(.5,.78,1.),step(.5,vA));
-   if(vG<1.)c+=lamp*mix(on*step(max(f.x,f.y),.30),.2*step(abs(n.y),.5),fw)*(1.25-.45*day);if(vG>1.5&&vG<2.5)c=mix(lamp,vec3(1.),.3)*(.4+1.1*uBands[int(vA*31.)]);if(vG>3.5)c=vec3(1.,.16,.12)*(.3+.7*uBeat);
+   if(vG<1.)c+=lamp*mix(on*step(max(f.x,f.y),.30),.2*step(abs(n.y),.5),fw)*(1.25-.45*day)*(.45+1.3*uBands[int(fract(vA*7.)*31.)]+.3*uBeat);if(vG>1.5&&vG<2.5)c=mix(lamp,vec3(1.),.3)*(.4+1.1*uBands[int(vA*31.)]);if(vG>3.5)c=vec3(1.,.16,.12)*(.3+.7*uBeat);
    vec3 air=vec3(.16,.34,.52);float hz=1.-exp(-length(cameraPosition-vW)*.0024);c=mix(c,air*(.30+.42*day),hz*.62);gl_FragColor=vec4(c*uW,1.);}`}),-3.8);
  // the sun in the middle, with its row of shadow panels
  add(new THREE.PlaneGeometry(2,2),mat({...MGglow,uniforms:U,vertexShader:`varying vec2 q;void main(){q=position.xy*4.;vec4 p=projectionMatrix*viewMatrix*vec4(vec3(26.,96.,-205.)+vec3(position.xy*58.,0.),1.);gl_Position=p;}`,
@@ -67,14 +67,14 @@ function makeQuarry(){const Q=MG.q,u=Q.u={uH:{value:[new THREE.Vector4(0,0,-150,
    float d=SS(1.55,1.95,r)*(1.-SS(6.6,9.4,r+k*1.6)),gap=.62+.38*sin(r*7.+k*6.),x=(r-1.6)/6.4,near=1.-SS(60.,8.,vD)*.35,fine=mix(.55,fi,SS(150.,30.,vD));
    float e=d*(.26+2.1*k*k)*gap*(.35+1.5*fine*fine)*(1.+.55*vS)*mix(1.,.45,step(.5,vL));
    float hot=clamp((1.08-x*.95)*(.5+.6*k)*(.85+.25*vS),0.,1.);vec3 c=mix(bhHeat(hot),vec3(.72,.82,1.)*hot,SS(.72,1.,hot)*.6)+vec3(.30,.05,.02)*SS(.35,1.,x)*k;
-   c*=e*(1.25+.45*uBeat)*near;c+=bhHeat(.75)*exp(-pow(fract(r*.5-uV*.22)-.5,2.)*90.)*d*.16*uBeat;
+   c*=e*(1.0+.85*uSing)*near;c+=bhHeat(.75)*exp(-pow(fract(r*.5-uV*.22)-.5,2.)*90.)*d*.16*uBeat;
    c=c/(1.+.42*dot(c,vec3(.33)));gl_FragColor=vec4(c,clamp(d*(.15+.8*k),0.,.9)*mix(1.,.3,step(.5,vL)))*uW;}`}),ha?-2.62:-2.70);
  // the hole: its shadow, the ring of light round it, and the far side of the disk bent up over the top
  Q.hole=add(new THREE.PlaneGeometry(7,7),mat({...BHglass,uniforms:U,vertexShader:BHQV.replace(/}$/,'gl_Position.z=gl_Position.w*.9998;}'),fragmentShader:`varying vec2 vU;varying vec3 vP;uniform float uW,uV;${GLSL_LIT}${BHN}
   void main(){vec2 p=vU;float r=length(p)+.001,ed=1.-SS(2.7,3.4,r);if(ed<=0.)discard;float a=atan(p.y,p.x)/TAU,up=SS(-.35,.55,p.y/r),aa=clamp(fwidth(r),.003,.2),side=.5-.5*p.x/r;
    float n=bhP(vec2(a*13.-uV*.5,r*4.),13.)*.5+bhP(vec2(a*60.-uV*1.1,r*14.),60.)*.5,d=SS(1.16,1.32,r)*(1.-SS(1.55,2.25+.3*n,r));
-   vec3 c=mix(bhHeat(.62),bhHeat(.95),side)*d*(.25+1.3*n*n)*mix(.10,1.25,up)*(.7+.7*side)*(1.+.4*uBeat);
-   float w=max(.018,aa),g=exp(-pow((r-1.045)/w,2.));c+=vec3(1.,.86,.66)*g*(.6+.7*side)*(.8+.3*uBeat)+bhHeat(.6)*exp(-max(r-1.,0.)*3.)*step(1.,r)*.22;
+   vec3 c=mix(bhHeat(.62),bhHeat(.95),side)*d*(.25+1.3*n*n)*mix(.10,1.25,up)*(.7+.7*side)*(.85+.8*uSing);
+   float w=max(.018,aa),g=exp(-pow((r-1.045)/w,2.));c+=vec3(1.,.86,.66)*g*(.6+.7*side)*(.6+.85*uSing)+bhHeat(.6)*exp(-max(r-1.,0.)*3.)*step(1.,r)*(.12+.34*uSing);
    float A=max(1.-SS(1.,1.+aa*1.5,r),d*.75*mix(.2,1.,up));A=max(A,g*.8);gl_FragColor=vec4(c/(1.+.35*dot(c,vec3(.33))),A)*ed*uW;}`}),-2.66);
  // the jets
  const jg=new THREE.PlaneGeometry(1,2,40,1);jg.translate(.5,0,0);

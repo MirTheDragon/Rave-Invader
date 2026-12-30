@@ -35,7 +35,7 @@ function makeKerr(){const u=KR.u={uS:{value:new THREE.Vector4()},uH:{value:new T
    float g=r/length(vec2(q.x,q.y/uC)),n=bhP(vec2(a*26.-uV*1.1,uV*.35),26.)*.55+bhP(vec2(a*90.-uV*2.3,uV*.8+3.),90.)*.45,d=(r-1.)*g+.016*(n-.5),aa=clamp(fwidth(d),.002,.1),x=abs(d);
    float k=1.-SS(.020+aa*.5,.034+aa*1.5,x),h=exp(-x*15.)*.62+exp(-x*4.6)*.20+exp(-x*1.5)*.055;
    float hair=pow(bhP(vec2(a*150.-uV*2.,1.+uV*.2),150.),7.)*exp(-x*3.2)*1.5;
-   vec3 c=vec3(1.)*(k*1.6+(h+hair)*(.80+.40*uBeat));
+   vec3 c=vec3(1.)*(k*1.6+(h+hair)*(.60+1.0*uSing));
    // light that tried to get away from it: thin hoops, red already
    for(int i=1;i<5;i++){float f=float(i),R=1.+.10*f*f+.16*f,e=(r-R)*g+.02*sin(a*TAU*(2.+f)+uV*(.4+.1*f));c+=mix(vec3(1.,.30,.10),vec3(.8,.03,.015),f/4.)*exp(-pow(e/(.004+.002*f+aa),2.))*.8*SS(.35,.75,bhP(vec2(a*(14.+f*7.)+uV*(.5-.1*f),f*3.),14.+f*7.));}
    c*=ed*uW*uDeep;gl_FragColor=vec4(min(c,vec3(1.)),min(1.,max(c.r,max(c.g,c.b))));}`}),-4.0);

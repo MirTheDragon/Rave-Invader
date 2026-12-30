@@ -51,12 +51,12 @@ function BTglass(){ // a dagger of black shards split around a cold core
 /* The hulls: instanced, one material per design. aS = [warp 0..1, fire damage, which half (0 whole, 1 stern, -1 bow), seed], uCr how far the break has gone. */
 function BTmat(glass){return mat({side:THREE.DoubleSide,transparent:true,defines:glass?{GLASS:1}:{},uniforms:{...common(),uB:BT.uB,uCr:BT.uCr},
  vertexShader:`attribute vec3 aU;attribute vec4 aS;varying vec3 vP,vO,vN,vU;varying vec4 vS;void main(){vO=position;vU=aU;vS=aS;mat4 M=modelViewMatrix*instanceMatrix;vN=mat3(M)*normal;vec4 p=M*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*p;}`,
- fragmentShader:`uniform float uT,uBeat,uHue,uB,uCr;varying vec3 vP,vO,vN,vU;varying vec4 vS;${BTNOISE}
+ fragmentShader:`uniform float uT,uBeat,uHue,uB,uCr;varying vec3 vP,vO,vN,vU;varying vec4 vS;${GLWIN}${BTNOISE}
  vec3 hue2(float h){return clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);}
  float ln(float x,float w){float f=abs(fract(x)-.5),d=fwidth(x);return (1.-smoothstep(w,w+d*1.4,.5-f))*(1.-smoothstep(.3,.8,d));}
  // lit windows: a grid of cells, some of them on; when they get smaller than a pixel they melt into a faint glow
- float win(vec2 q,float on){vec2 i=floor(q),f=abs(fract(q)-.5);float s=bh(vec3(i,vS.w*9.)),d=max(fwidth(q.x),fwidth(q.y));float k=step(on,s)*(.55+.45*sin(uB*(.4+s)+s*40.));
-  return mix(k*smoothstep(.34,.2,f.x)*smoothstep(.3,.16,f.y),(1.-on)*.2,smoothstep(.35,.95,d));}
+ float win(vec2 q,float on){vec2 i=floor(q),f=abs(fract(q)-.5);float s=bh(vec3(i,vS.w*9.)),d=max(fwidth(q.x),fwidth(q.y));int o=int(clamp(fract(s*71.)*9.,0.,8.));float k=step(on,s)*(.22+1.05*uOct[o]*uOct[o]+.9*uHit[o]+.35*uBeat);
+  return mix(k*smoothstep(.34,.2,f.x)*smoothstep(.3,.16,f.y),(1.-on)*(.10+.30*uOct[3]+.25*uBeat),smoothstep(.35,.95,d));}
  void main(){float part=vU.z,D=-vP.z,edge=0.;vec3 v=normalize(-vP),O=vO;
   if(vS.z!=0.){float j=O.z+.03*(bn(O*38.)-.5)+.05*(bn(O*13.)-.5);if(j*vS.z<0.)discard;edge=exp(-abs(j)*mix(150.,75.,uCr))*uCr;}
   vec3 f=normalize(cross(dFdx(vP),dFdy(vP)));
@@ -70,7 +70,7 @@ function BTmat(glass){return mat({side:THREE.DoubleSide,transparent:true,defines
   // black glass: facets, etched circuits, cold windows along the etched lines
   float g1=ln(O.z*22.+O.x*31.,.02),g2=ln(O.y*46.-O.z*9.+floor(O.z*22.+O.x*31.)*.31,.022);float chip=bh(vec3(floor(O.z*22.+O.x*31.),floor(O.y*46.-O.z*9.),3.));
   c=vec3(.030,.034,.050)*(.6+.9*chip);gloss=1.5;c*=1.-.6*max(g1,g2);
-  vec3 cold=vec3(.50,.66,.82);glow+=cold*win(vec2(O.z*130.,O.y*95.+O.x*60.),.86)*.75;
+  vec3 cold=vec3(.50,.66,.82);glow+=cold*win(vec2(O.z*130.,O.y*95.+O.x*60.),.80)*1.1;
   glow+=cold*max(ln(O.z*11.-O.x*15.5,.012),0.)*step(.62,chip)*.22*beat;
   if(part>1.5){float k=.5+.5*sin(O.z*70.-uB*3.);glow+=mix(vec3(.10,.17,.27),cold,.25+.4*k*nz)*(.55+.35*beat);}
   if(part>.5&&part<1.5)glow+=cold*.16*beat;
@@ -81,7 +81,7 @@ function BTmat(glass){return mat({side:THREE.DoubleSide,transparent:true,defines
   c=mix(vec3(.115,.092,.100),vec3(.185,.160,.150),chip)*(.7+.5*nz);c*=1.-.62*seam;c*=.45+.55*rf;gloss=.55;
   float gap=(1.-smoothstep(.08,.3,rib))*step(part,.5);c=mix(c,vec3(.12,.018,.022)*(.6+nz),gap*.85);
   glow+=vec3(.62,.17,.09)*gap*smoothstep(.55,.8,bn(O*vec3(60.,60.,20.)+vec3(0.,0.,uB*.4)))*.5*beat;
-  glow+=vec3(.80,.42,.22)*win(vec2(vU.x*120.,vU.y*60.),.86)*step(part,.5)*step(.25,rib)*.75;
+  glow+=vec3(.80,.42,.22)*win(vec2(vU.x*120.,vU.y*60.),.80)*step(part,.5)*step(.25,rib)*1.1;
   if(part>.5&&part<1.5){c=vec3(.27,.235,.205)*(.45+.55*nz)*(1.-.45*ln(vU.x*9.,.08))*(1.-.4*vU.x);gloss=.8;}
   if(part>2.5){c=vec3(.13,.035,.045)*(.6+.6*sin(vU.x*70.)*.5+.3);glow+=vec3(.5,.1,.06)*smoothstep(.75,1.,vU.x)*beat*.6;gloss=1.2;}
   if(part>1.5&&part<2.5){c=vec3(.10,.075,.075);glow+=mix(vec3(.45,.08,.04),vec3(.85,.42,.24),smoothstep(.55,1.,vU.x))*smoothstep(.5,.95,vU.x)*(.7+.5*nz)*beat;}
