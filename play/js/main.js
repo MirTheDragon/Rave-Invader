@@ -8,9 +8,10 @@ function titleFx(){
 function frame(now){
  requestAnimationFrame(frame);const real=(now-lastT)/1000,dt=clamp(real,.001,.05);lastT=now;T+=dt;
  const beat=music(dt,now/1000);hear(dt,beat);
- if(LN.on)return launchFrame(dt);
+ if(LN.on)launchFrame(dt);else{
  view(G.mode=='pause'?0:dt);if(beat)onNewBeat(M.last);if(G.mode!='pause')step(dt);draw();drawBg(dt);
  if(G.mode=='play')hudLive();else if(!$('menu').hidden)titleFx();
+ }
  // Slow phone: give the background fewer pixels.
  slow=real<.2?lerp(slow,real,.03):slow;if(slow>.026&&bgScale>.2){bgScale*=.75;res3=max(.8,res3*.82);slow=.016;resize()}
 }
