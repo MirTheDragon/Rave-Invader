@@ -55,9 +55,14 @@ function makeLaunch(){
   // shooting stars burn up in the mesosphere
   if(uDt>0.){for(int j=0;j<6;j++){float f=float(j),tm=uDt*7.4-f*.95-.25,k=tm/.75;if(k<0.||k>1.)continue;vec2 o=vec2(hh(vec2(f,3.))*2.-1.,.25+.75*hh(vec2(f,8.))),v=normalize(vec2(.8-1.6*step(.5,hh(vec2(f,1.))),-.55)),r=q-(o+v*k*.75);float al=dot(r,-v),ac=abs(r.x*v.y-r.y*v.x),L=.34*sin(3.1416*k);if(al>0.&&al<L)col+=mix(vec3(1.),vec3(.35,1.,.6),al/L)*(1.-al/L)*smoothstep(.006,.0,ac)*1.3;}}
   // the orbital ring: it stands in the sky from the pad, and in orbit it runs over the whole planet
-  {vec3 N=normalize(vec3(.62,.20,.74));float dn=dot(N,d),t=-N.y*(R+a)/dn;if(t>0.&&(b>=0.||D<=0.||t<c/(-b+sqrt(D)))){vec3 p=d*t+vec3(0.,R+a,0.);float r=length(p),k=(r-(R+190.))/46.;if(k>-.02&&k<1.02){vec3 e=normalize(cross(N,vec3(0.,1.,0.)));float an=atan(dot(p,e),dot(p,cross(N,e)))*R/40.,pz=fwidth(an)*1.5;
-    float ed=smoothstep(.10,.02,min(k,1.-k)),sg=smoothstep(.40,.48,abs(fract(an)-.5)),ln=step(.6,hh(floor(vec2(an*30.,k*19.))))*(.35+.65*smoothstep(.9,.15,pz*14.));vec3 rc=vec3(.10,.115,.14)*(1.+1.5*su)*(1.-.6*sg)+vec3(.45,.78,1.)*(ed*.55+.5*sg*step(abs(k-.5),.12)*uBeat)+vec3(1.,.75,.45)*ln*.45;
-    float hz=exp(-a*.12)*.62*exp(-max(d.y,0.)*1.6);col=mix(col,rc,(1.-hz)*smoothstep(-.02,.0,k)*smoothstep(1.02,1.,k)*(1.-uWp));}}}
+  {vec3 N=normalize(vec3(.62,.20,.74));float dn=dot(N,d),t=-N.y*(R+a)/dn;if(t>0.&&(b>=0.||D<=0.||t<c/(-b+sqrt(D)))){vec3 p=d*t+vec3(0.,R+a,0.);float r=length(p),k=(r-(R+200.))/17.;if(k>-.12&&k<1.12){vec3 e=normalize(cross(N,vec3(0.,1.,0.)));float an=atan(dot(p,e),dot(p,cross(N,e)))*R/15.,pz=fwidth(an)*1.2,pk=fwidth(k)*1.2;
+    // an open lattice: two rims, a thin rail between them, ribs and one brace in every bay
+    float fa=fract(an),bay=step(.5,fract(an*.5)),far=smoothstep(.30,.05,pz);
+    #define RL(x,w,px) smoothstep((w)+(px),(w),abs(x))*min(1.,(w)*2.2/max(px,.0001)+.25)
+    float rim=max(RL(k-.03,.030,pk),RL(k-.97,.030,pk)),mid=RL(k-.5,.012,pk)*.7,rib=RL(fa-.5,.035,pz)*step(0.,k)*step(k,1.),br=RL(abs(fa-.5)-.5+(bay>.5?k:1.-k)*.5,.018,pz+pk*.5)*step(0.,k)*step(k,1.)*.8;
+    float hub=smoothstep(.10,.05,length(vec2((fract(an/9.)-.5)*9.,(k-.5)*1.15))*.22)*far,A=max(max(rim,mid),max(max(rib,br)*far,hub));
+    vec3 rc=vec3(.17,.19,.23)*(1.+1.6*su)+vec3(.45,.78,1.)*rim*(.22+.25*uBeat)+vec3(1.,.75,.45)*(hub*.5+smoothstep(.10,.02,length(vec2((fa-.5),(min(k,1.-k)-.03)*1.15)))*far*1.1);
+    float hz=exp(-a*.12)*.62*exp(-max(d.y,0.)*1.6);col=mix(col,rc,A*(1.-hz)*(1.-uWp));}}}
   col*=1.-.55*uWp;gl_FragColor=vec4(min(col,vec3(1.4)),1.);}`}),-10);
  const HU1={a:[.62,.645,.70],b:[.055,.06,.08],l:[.25,.72,1],e:[1,.5,.2],t:[.26,.28,.33],sc:1.9,win:.035,seam:.42},[hull,hu]=flMat(HU1),[gt]=flMat({a:[.20,.205,.225],b:[.085,.09,.105],l:[1,.55,.2],t:[.34,.16,.07],sc:1.0,win:.05,seam:.10}),kit=f=>dyKit(f);
  LN.hu=hu;
@@ -132,8 +137,8 @@ function launchFrame(dt){
  L.fire.position.y=L.glow.position.y=base[stage]-.3;L.fire.visible=L.glow.visible=u.uTh.value>.01;L.fire.position.z=L.glow.position.z=0;
  {const a=[LNT.sep1,LNT.sep2,LNT.sep3,LNT.maxq].map(x=>t-x).find(x=>x>=0&&x<.8),i=a==null?0:t<LNT.sep1?3:t<LNT.sep2?0:t<LNT.sep3?1:2;L.ring.visible=a!=null;if(a!=null){L.ring.position.y=[18,29.2,36.4,34][i];L.ring.scale.setScalar(1.5+a*(i==2?3.5:17));L.ring.material.uniforms.uA.value=(1-a/.8)**1.5}}
  L.p.position.y=-H;L.p.visible=t<LNT.cloud+1.6;u.uH.value=H;u.uS.value=t-LNT.fire;u.uAlt.value=lnAlt(t);u.uGo2.value=t<LNT.turn?0:(t-LNT.turn)**2*.62;const wp=u.uWp.value=sm(LNT.warp-.1,LNT.warp+1.1);L.str.visible=wp>.01;
- // the yard goes by
- const yz=-335+76*(t-LNT.sep3);YD.s.visible=t>LNT.sep3-1.2&&wp<.6;YD.s.position.set(44,LNP+1.5,yz);YD.wh.forEach((g,i)=>g.rotation.z=T*(i%2?-.16:.2));for(const o of L.gun){const[x,y,z,r]=o.userData.p;o.visible=t>LNT.sep3-2.6&&wp<.6;o.position.set(x,LNP+y,z+76*(t-LNT.sep3)*1.25);o.rotation.set(.12*sin(T*.5+x),r+.35*sin(T*.4+z),0)}
+ // the yard, huge and far off, slides along the horizon
+ const yz=-300+52*(t-LNT.sep3);YD.s.visible=t>LNT.sep3-1.2&&wp<.6;YD.s.scale.setScalar(1.25);YD.s.position.set(330,LNP+34,yz);YD.wh.forEach((g,i)=>g.rotation.z=T*(i%2?-.16:.2));for(const o of L.gun){const[x,y,z,r]=o.userData.p;o.visible=t>LNT.sep3-2.6&&wp<.6;o.position.set(x*1.7,LNP+y*1.4,z+76*(t-LNT.sep3)*1.25);o.rotation.set(.12*sin(T*.5+x),r+.35*sin(T*.4+z),0)}
  // the ship on top of it, nose up. Its engine wakes when it is free
  G.v=0;drawShip3(dt,I);const free=sm(LNT.sep3+.1,LNT.sep3+.8);for(const j of ship.jets||[]){j.f.scale.multiplyScalar(max(.001,free*(1+wp*.5)));}
  ship.position.set(0,LNP,-free*.5-wp*wp*.6);ship.rotation.set(PI/2-pitch+.10*free,0,free*sin(t*1.7)*.22);ship.scale.setScalar(1.15);

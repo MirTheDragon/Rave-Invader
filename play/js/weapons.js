@@ -7,7 +7,7 @@ const LANEW=6.5*SPAN; // world units per unit of u at the ship
 const muzzles=t=>GUNS[t].map(x=>({du:x*SHS/LANEW,z:max(.004,tipZ(t,x)*SHS/DEPTH)}));
 const ARMS={mis:[0,0,0,2,3,3,4,5,6],misT:[0,0,0,2.8,2.6,2.4,2.3,2.2,2],charge:.4};
 function hitFoe(e,dmg,hot,x,y,q){if(warded(e,dmg))return bounce(e,x,y,q);if(e.f?.hard){e.flash=.6;return burst(x,y,q*.35,2,200)}e.hp-=dmg;e.flash=1;if(e.hp<=0){e.dead=1;kill(e,x,y,q,hot)}else burst(x,y,q*.5,5,e.hue)}
-function hitBoss(B,dmg,u,h){if(B.shift>0||B.dying)return;if(B.pack)return packHit(B,dmg,u,h);if(B.def?.armor){let k=B.def.armor(B,u);if(B.stun>0)k=max(k,1.25);if(!k){const[x,y,q]=place(u,B.vz??B.z,1.5);B.ping=1;burst(x,y,q*.5,2,210);return}dmg*=k}if(B.def?.survive){B.near=max(0,B.near-dmg*.0018);voidHit(B,dmg);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,3,h);return}B.hp-=dmg;const st=B.stage||1,n=B.stages||3;if(st<n)B.hp=max(B.hp,B.max*(1-st/n)-.001);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,5,h);if(B.hp<=0&&!B.def)bossDown(B);else hud()}
+function hitBoss(B,dmg,u,h){if(B.shift>0||B.dying)return;if(B.pack)return packHit(B,dmg,u,h);if(B.def?.armor){let k=B.def.armor(B,u);if(B.stun>0)k=max(k,1.25);if(!k){const[x,y,q]=place(u,B.vz??B.z,1.5);B.ping=1;burst(x,y,q*.5,2,210);return}dmg*=k}if(B.def?.survive){dmg*=VOIDEQ[G.tier]||1;B.near=max(0,B.near-dmg*.0018);voidHit(B,dmg);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,3,h);return}B.hp-=dmg;const st=B.stage||1,n=B.stages||3;if(st<n)B.hp=max(B.hp,B.max*(1-st/n)-.001);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,5,h);if(B.hp<=0&&!B.def)bossDown(B);else hud()}
 function arms(dt){
  const t=G.tier,on=IN.fire&&G.mode=='play';
  G.misT=max(0,G.misT-dt);
@@ -67,7 +67,7 @@ function drawWeapons2(){
  c.lineCap='round';
  for(const m of G.mis){const h=.35+.5*sin(min(1,m.t*1.4)*PI);for(let i=m.tr.length-1;i>0;i--){const a=place(...m.tr[i],h-.53),b=place(...m.tr[i-1],h-.53),f=1-i/m.tr.length;P();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.globalAlpha=f*.75;c.lineWidth=max(1,11*b[2]*unit*f);c.strokeStyle=hs(m.h+i*24,100,64);c.stroke()}}c.globalAlpha=1;
  const nose=place(G.u,tipZ(max(4,G.tier),.0)*SHS/DEPTH,GUNY);
- if(G.railC>0){const k=G.railC/ARMS.charge;for(let i=0;i<10;i++){const a=i/10*TAU+T*5,r=(1-k)*130*unit+8*unit;P();c.moveTo(nose[0]+cos(a)*r*1.5,nose[1]+sin(a)*r*1.5);c.lineTo(nose[0]+cos(a)*r,nose[1]+sin(a)*r);c.lineWidth=2.5*unit;c.strokeStyle=hs(i*36+T*300,100,68);c.stroke()}
+ if(G.railC>0){const k=min(1,G.railC/ARMS.charge*1.3);for(let i=0;i<10;i++){const a=i/10*TAU+T*5,r=(1-k)*130*unit+8*unit;P();c.moveTo(nose[0]+cos(a)*r*1.5,nose[1]+sin(a)*r*1.5);c.lineTo(nose[0]+cos(a)*r,nose[1]+sin(a)*r);c.lineWidth=2.5*unit;c.strokeStyle=hs(i*36+T*300,100,68);c.stroke()}
   P();c.arc(nose[0],nose[1],(4+26*k)*unit,0,TAU);c.fillStyle=hs(T*500,100,70);c.fill();P();c.arc(nose[0],nose[1],(3+15*k)*unit,0,TAU);c.fillStyle='#fff';c.fill()}
  for(const R of G.rail||[]){const f=1-R.t/.9,pt=[],hu=R.i?R.i==1?120:-150:0,ws=1-.12*(R.i||0);if(f<=0)continue;for(let i=0;i<=26;i++)pt.push(place(R.u,lerp(tipZ(max(4,G.tier),0)*SHS/DEPTH,1.05,(i/26)**1.7),GUNY*(1-i/26)));
   const path=(w,s,al,o=0,h)=>{c.globalAlpha=al;for(let i=1;i<pt.length;i++){const a=pt[i-1],b=pt[i],q=j=>o?sin(j*1.15-R.t*26+h)*o*unit*pt[j][2]*(1+R.t*3):0;P();c.moveTo(a[0]+q(i-1),a[1]);c.lineTo(b[0]+q(i),b[1]);c.lineWidth=max(1,w*ws*b[2]*unit*f);c.strokeStyle=typeof s=='string'?s:hs(s+hu+i*30-T*400+7200,100,62);c.stroke()}};

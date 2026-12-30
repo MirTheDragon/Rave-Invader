@@ -29,10 +29,12 @@ function drawWing2(){c.lineCap='round';for(const s of WG.shots){const a=place(s.
 
 /* The railgun has its own trigger. It is slow to recharge, and nothing in its way survives. */
 const RAIL={from:4,rest:[0,0,0,0,18,17,16,15,14],dmg:[0,0,0,0,40,46,52,60,75],w:.13};
-function railPull(){if(G.mode!='play'||G.tier<RAIL.from||G.railC>0)return;if(G.railT>0){const[x,y]=arch(G.u,80*unit);if(G.texts.length<2)pop(x,y,`RAILGUN ${Math.ceil(G.railT)}s`,200,.8);return}G.railC=.001}
+function railPull(){if(G.mode!='play'||G.tier<RAIL.from||G.railC>0)return;if(G.railT>0){const[x,y]=arch(G.u,80*unit);if(G.texts.length<2)pop(x,y,`RAILGUN ${Math.ceil(G.railT)}s`,200,.8);return}G.railC=.001;G.railG=0}
 // Form 7 fires two rails on one charge and form 8 three, so fast that they stand in the air together. Each one after the first hits a little less hard.
-const RBURST=[1,1,1,1,1,1,1,2,3],RGAP=.15,RLESS=.85;
-function railShot(){const t=G.tier;G.railC=0;G.railT=RAIL.rest[t];G.railN=RBURST[t]-1;G.railG=RGAP;railOne(0)}
+const RBURST=[1,1,1,1,1,1,1,2,3],RLESS=.85;
+// Rails land on the bass: on the next half beat, or right on a bass hit that is really heard. The first one never waits longer than it takes to charge.
+function railDue(dt,lo,hi){const n=floor(M.pos*2),beat=n>(G.rail8??n),hit=M.mic&&!M.silent&&M.onset>(G.railH??M.onset);G.rail8=n;G.railH=M.onset;if(!(G.railC>0||G.railN>0))return false;G.railG+=dt;return G.railG>=lo&&(beat||hit)||G.railG>=hi}
+function railShot(){const t=G.tier;G.railC=0;G.railT=RAIL.rest[t];G.railN=RBURST[t]-1;G.railG=0;railOne(0)}
 function railOne(i){const t=G.tier,dmg=RAIL.dmg[t]*RLESS**i,u=clamp(G.u+[0,-.045,.045][i],-1,1),hue=[190,310,45][i];(G.rail??=[]).push({u,t:0,i});G.shake=max(G.shake,1-.15*i);IN.cock=1;G.stop=i?.03:.07;G.boost=max(G.boost||0,.8+.2*i);try{navigator.vibrate?.(i?[45]:[30,30,90])}catch{}
  for(let k=0;k<5;k++)flare(u,.05+k*.17,hue+k*30,8,.6);if(RBURST[t]>1){const[x,y]=place(u,.05,GUNY);fxRing(x,y,(150+45*i)*unit,hue,.4,11);fxSparks(x,y,12,560*unit,hue)}
  for(const e of G.ents)if(!e.dead&&!isPick(e)&&e.z>.01&&abs(e.u-u)<e.r+RAIL.w){const[x,y,q]=place(e.u,e.z);
@@ -51,8 +53,8 @@ function railStun(B,i){if(B.dying||B.shift>0||!B.def)return;if(SHIPS.has(B.type)
 // Lightning crawls over a stunned boss.
 function drawStun(){const B=G.boss;if(!B||!(B.stun>0))return;const[x,y,q]=place(B.u,B.vz??B.z,2.2),R=(150+240*q)*unit*.55,k=min(1,B.stun*3);c.lineCap=c.lineJoin='round';for(let i=0;i<6;i++){const s=floor(T*16)+i*7.3,h=n=>{const v=sin((s+n)*127.1)*43758.5;return v-floor(v)};let a=h(1)*TAU,r=R*(.5+.5*h(2));P();for(let j=0;j<6;j++){const X=x+cos(a)*r,Y=y+sin(a)*r*.8;j?c.lineTo(X,Y):c.moveTo(X,Y);a+=.32+.2*h(j+3);r=clamp(r+R*(h(j+9)-.5)*.7,R*.3,R*1.15)}c.globalAlpha=k*.5;c.lineWidth=6*unit;c.strokeStyle='#38b6ff';c.stroke();c.globalAlpha=k;c.lineWidth=1.8*unit;c.strokeStyle='#f0fbff';c.stroke()}c.globalAlpha=1}
 function stepRail(dt){if(G.tier<RAIL.from){G.railC=G.railN=0;return}
- if(G.railN>0&&(G.railG-=dt)<=0){G.railG+=RGAP;railOne(RBURST[G.tier]-G.railN>0?RBURST[G.tier]-G.railN:1);G.railN--}
- if(G.railC>0){G.railC+=dt;if(G.railC>=ARMS.charge)railShot()}else if(G.railT>0&&(G.railT-=dt)<=0){G.railT=0;const[x,y]=arch(G.u,84*unit);pop(x,y,'RAILGUN READY',190,1);fxRing(...arch(G.u,22*unit),90*unit,190,.5,7)}}
+ const due=railDue(dt,.12,G.railC>0?ARMS.charge:.36);if(G.railN>0&&due){G.railG=0;railOne(RBURST[G.tier]-G.railN>0?RBURST[G.tier]-G.railN:1);G.railN--}
+ if(G.railC>0){G.railC+=dt;if(due)railShot()}else if(G.railT>0&&(G.railT-=dt)<=0){G.railT=0;const[x,y]=arch(G.u,84*unit);pop(x,y,'RAILGUN READY',190,1);fxRing(...arch(G.u,22*unit),90*unit,190,.5,7)}}
 function railHud(){const b=$('rail'),on=G.tier>=RAIL.from;if(b.hidden==on)b.hidden=!on;if(!on)return;const k=1-clamp(G.railT/RAIL.rest[G.tier]),s=G.railT>0?`${Math.ceil(G.railT)}`:RBURST[G.tier]>1?`Rail x${RBURST[G.tier]}`:'Rail';b.style.setProperty('--k',k.toFixed(2));b.classList.toggle('ready',G.railT<=0);if($('rl').textContent!=s)$('rl').textContent=s}
 $('rail').addEventListener('pointerdown',e=>{e.preventDefault();railPull()});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k=='w'||k=='arrowup'||k=='e'||k=='f')&&!e.repeat&&G.mode=='play'){railPull();e.preventDefault()}});

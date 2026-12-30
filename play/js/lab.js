@@ -4,6 +4,7 @@
 const LAB={tier:clamp(+(store.get('ri-lab-tier')||6),1,MAXT),safe:store.get('ri-lab-safe')=='1',wild:false,tab:0,last:null};
 const LABS=(()=>{const P=JUMP.map(([n,,,w],i)=>({n:i?n:WORLDNAMES[0],i,place:1,w:w||i==0})),B=TITANS.map((d,i)=>({n:d.name,i,d})),o=B.filter(b=>!b.d.mini);
  B.unshift({...B.find(b=>b.d.mini&&!alHole(b.d.wave||4)),n:'Wingman to the rescue',ally:1});
+ {const i=o.findIndex(b=>b.d.survive);o.splice(i+1,0,{...o[i],n:o[i].n+', 10% left: final boss',vp:.10})}
  return[['Places',P.filter(p=>!p.w)],['Planets',P.filter(p=>p.w)],['Mini bosses',B.filter(b=>b.d.mini)],['Giant bosses',o.filter(b=>!SHIPS.has(b.d.type))],['Warships',o.filter(b=>SHIPS.has(b.d.type))],['Harder enemies',Object.keys(HK).map(k=>({n:HK[k].name,foe:k}))]]})();
 // A preview needs the music question answered too. Without an answer it waits on the start screen, and starts as soon as there is one.
 async function labPlay(p){if(!srcOk()){if(!SRC){LAB.next=p;$('lab').hidden=true;menu('',`Pick what you are listening to, then ${p.n} starts.`,'Play');$('ask').scrollIntoView({block:'center'});return}if(!await listenTo(SRC)){$('labstat').textContent=$('msg').textContent;return}}labStart(p)}

@@ -78,12 +78,19 @@ function makeRoad(){
   float a=smoothstep(-112.,-34.,q.y)*(1.-smoothstep(.98,1.36,abs(q.x)*${(1/WK).toFixed(4)}));gl_FragColor=vec4(c,a*.76);}`});
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-2;S3.add(o);makeEdges()}
 /* The edges of the road: a ribbon of rainbow light on each side, outside the bars. The colours lie side by side, sway, and flow along with the road.
-   The bass makes the ribbon wider, every beat sends a bright stretch down it. */
-function makeEdges(){const g=new THREE.PlaneGeometry(1,1,6,110),o=add3(instanced(g,2,i=>[i?1:-1],1),mat({...MGglow,uniforms:{...common(),uRoad:U3.uRoad,uBp:U3.uBp,...HIST.u},
- vertexShader:`attribute float aI;uniform float uRoad,uBass;varying vec3 q;${BEND}void main(){float x=position.x+.5,z=6.-pow(position.y+.5,1.6)*112.,wd=.20+.05*uBass;float a=aI*(1.245+x*wd)*${WK.toFixed(4)};vec3 B=bendF(-z),S=surf(a+B.z,.10+.55*x*x);q=vec3(x,z,aI);gl_Position=projectionMatrix*modelViewMatrix*vec4(roadP(S.xy,-z),z,1.);}`,
- fragmentShader:`varying vec3 q;uniform float uRoad,uBp,uHit[9],uOct[9],uChg;${GLSL_LIT}${HGLSL}void main(){float x=q.x,z=q.y-uRoad,d=9.-q.y,id=floor(x*9.),n=spec(d*.8,.06+id*.10),w=fract(uBp*.5-d*.012),run=exp(-w*5.);
+   Both ribbons are the live waveform of the music: they swing sideways and rise along it like the line of an oscilloscope, small at the ship and
+   wider further out. The bass makes the ribbon wider, every beat makes it swell and sends a bright stretch down it. */
+const WAVE={n:128,data:new Uint8Array(128).fill(128),y:new Float32Array(128),buf:new Float32Array(8192),pk:.05,tex:null,amp:{value:0}};
+function runWave(dt){const W=WAVE,n=W.n,live=(M.mic||TUNE.live())&&M.an&&!M.silent,k=1-Math.exp(-dt*26);let top=0;
+ if(live){const b=W.buf;const an=(M.mic?M.an8:TUNE.an8)||M.an,L=min(8192,an.fftSize),st=L>4000?34:8,lo=L-n*st-st-60;an.getFloatTimeDomainData(b);/* starts where the wave crosses zero on its way up, so that the line stands and dances instead of flickering */let s=0,q=0;for(let i=60;i<lo;i+=3){let a=0,z=0;for(let j=0;j<60;j+=6){a+=b[i-j];z+=b[i+j]}if(a<0&&z>0&&z-a>q){q=z-a;s=i}}
+  let dc=0;for(let i=0;i<n;i++)dc+=b[s+i*st]/n;for(let i=0;i<n;i++){let v=0;for(let j=0;j<st+8;j+=2)v+=b[min(L-1,s+i*st+j)];v=v/(st/2+4)-dc;top=max(top,abs(v));W.y[i]=lerp(W.y[i],v/W.pk,k)}W.pk=max(.004,top>W.pk?lerp(W.pk,top,.5):W.pk*Math.exp(-dt*.5))}
+ else{const p=((M.pos%1)+1)%1,e=Math.exp(-p*3.2);for(let i=0;i<n;i++){const x=i/n;W.y[i]=lerp(W.y[i],(.45+.85*e)*(.75*sin(x*(24+10*e)-M.pos*PI)+.5*sin(x*61+M.pos*PI*2)*M.mid+.25*sin(x*113-M.pos*9)*M.high),k)}}
+ for(let i=0;i<n;i++)W.data[i]=clamp(128+W.y[i]*118,0,255);W.tex.needsUpdate=true;W.amp.value=lerp(W.amp.value,.45+.75*M.bass+.5*M.pulse,1-Math.exp(-dt*16))}
+function makeEdges(){const wt=WAVE.tex=new THREE.DataTexture(WAVE.data,WAVE.n,1,THREE.RedFormat);wt.magFilter=wt.minFilter=THREE.LinearFilter;wt.unpackAlignment=1;const g=new THREE.PlaneGeometry(1,1,6,200),o=add3(instanced(g,2,i=>[i?1:-1],1),mat({...MGglow,uniforms:{...common(),uRoad:U3.uRoad,uBp:U3.uBp,uW:{value:wt},uWa:WAVE.amp,...HIST.u},
+ vertexShader:`attribute float aI;uniform float uRoad,uBass,uBeat,uWa;uniform sampler2D uW;varying vec3 q;varying float vW;${BEND}void main(){float x=position.x+.5,z=6.-pow(position.y+.5,1.6)*112.,wd=.20+.05*uBass+.05*uBeat,d=max(0.,-z),wv=(texture2D(uW,vec2(clamp(d/64.,.004,.996),.5)).r*2.-1.)*uWa*(.35+.65*smoothstep(2.,22.,d))*smoothstep(-3.,2.,d);vW=wv;float a=aI*(1.262+x*wd+wv*.10)*${WK.toFixed(4)};vec3 B=bendF(-z),S=surf(a+B.z,.10+.55*x*x+max(0.,.9*uWa*smoothstep(0.,12.,d)+wv*2.4));q=vec3(x,z,aI);gl_Position=projectionMatrix*modelViewMatrix*vec4(roadP(S.xy,-z),z,1.);}`,
+ fragmentShader:`varying vec3 q;varying float vW;uniform float uRoad,uBp,uHit[9],uOct[9],uChg;${GLSL_LIT}${HGLSL}void main(){float x=q.x,z=q.y-uRoad,d=9.-q.y,id=floor(x*9.),n=spec(d*.8,.06+id*.10),w=fract(uBp*.5-d*.012),run=exp(-w*5.);
   float k=clamp(x*1.12+.07*sin(z*.16+uT)+.04*sin(z*.41),0.,1.);float oc=uOct[int(clamp(id,0.,8.))],hh=uHit[int(clamp(id,0.,8.))];vec3 r=pow(warm(k),vec3(.8)),c=r*(.16+.10*uBeat+.70*n+.45*run+.30*oc+.75*hh*(.5+.5*sin(q.y*.35+id*1.7))+.35*uChg);
-  float lf=abs(fract(x*9.)-.5)*2.,ln=mix(.30+.95*exp(-lf*lf*3.5),.8,clamp(fwidth(x)*9.,0.,1.)),ds=.8+.2*smoothstep(.2,.6,.5+.5*sin(z*1.3+id*2.));c*=ln*ds;c+=vec3(1.)*exp(-pow((x-.07)*22.,2.))*(.25+.5*run);
+  float lf=abs(fract(x*9.)-.5)*2.,ln=mix(.30+.95*exp(-lf*lf*3.5),.8,clamp(fwidth(x)*9.,0.,1.)),ds=.8+.2*smoothstep(.2,.6,.5+.5*sin(z*1.3+id*2.));c*=ln*ds;c+=vec3(1.)*exp(-pow((x-.07)*22.,2.))*(.25+.5*run+.8*abs(vW));c*=.80+.55*uBeat+.35*abs(vW);
   c*=smoothstep(0.,.05,x)*pow(1.-smoothstep(.55,1.,x),1.4)*smoothstep(-106.,-50.,q.y)*smoothstep(8.,1.,q.y);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.renderOrder=-1.7;U3.edge=o}
 const instanced=(geo,n,fill,size)=>{const g=new THREE.InstancedBufferGeometry();g.index=geo.index;g.setAttribute('position',geo.attributes.position);if(geo.attributes.normal)g.setAttribute('normal',geo.attributes.normal);if(geo.attributes.uv)g.setAttribute('uv',geo.attributes.uv);
  const a=new Float32Array(n*size);for(let i=0;i<n;i++)fill(i).forEach((v,k)=>a[i*size+k]=v);g.setAttribute('aI',new THREE.InstancedBufferAttribute(a,size));g.instanceCount=n;return g};
@@ -181,7 +188,7 @@ function draw3(dt){
  // ship
  const on=G.mode=='play'||G.mode=='pause';ship.visible=on&&!(G.hit>0&&floor(G.hit*5)%2);
  if(on){at3(ship,G.u,22*unit/pxu+sin(T*3)*.05-(G.inv>0?.22*sin(PI*G.inv/DODGE.inv):0),0);IN.cock=max(0,(IN.cock||0)-dt*5);ship.position.z+=IN.cock*.45+(FXV.flash.length?.12:0);ship.rotation.set(.12+M.pulse*.04,-G.v*.12,G.u*SPAN*LEAN-(G.inv>0?0:G.v*.26)-(G.inv>0?G.dir*TAU*(1-(G.inv/DODGE.inv)**2):0));ship.scale.setScalar(.98*SHS*(1+M.pulse*.06*I));drawShip3(dt,I)}drawSling(G.mode=='pause'?0:dt);drawWeapons3();drawWing3();drawAlly3(dt);drawBooms3(dt);drawClouds3();
- lights3(dt);if(G.mode!='pause')runHist(dt);drawBars();
+ lights3(dt);if(G.mode!='pause'){runHist(dt);runWave(dt)}drawBars();
  for(const s of SPL){s.y-=v*dt;s.w=max(0,s.w-dt*.16)}U3.uGo.value.forEach((q,i)=>q.copy(SPL[i]));
  // foes, rocks, pickups, boss
  const all=B?[...G.ents,B]:G.ents;if(B?.def)sun.scale.setScalar(.001);

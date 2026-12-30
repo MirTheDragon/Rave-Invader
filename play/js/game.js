@@ -124,7 +124,7 @@ function bossDown(B){
  if(G.boss!==B)return;const d=BOSSES.find(d=>d.type==B.type)||BOSSES[0],[x,y]=place(B.u,B.z);G.boss=null;
  burst(x,y,1.4,60,0);burst(x,y,.8,30,180);G.score+=500+G.wave*50;G.shake=.8;G.stop=.05;G.ammo=clip();G.rel=0;
  for(const e of G.ents)if(!isPick(e)){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.6,5,e.hue)}
- if(B.type=='hole'||B.def?.survive&&!G.trial){G.ents=G.ents.filter(isPick);hud();return startVoyage(B.def?5.5:0)}
+ if(B.type=='hole'||B.def?.survive&&!G.trial){if(B.won)G.lives=min(MAXL,G.lives+2);G.ents=G.ents.filter(isPick);hud();return startVoyage(B.def?5.5:0)}
  if(B.def?.drive){startSling(true);return hud()}say(`${B.name} is dead`,'More are coming');spawn(G.lives<4?'heart':'power',0,.6);hud()}
 
 function onNewBeat(n){

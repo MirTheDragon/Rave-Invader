@@ -1,5 +1,5 @@
 /* ---------- THAT WHICH WAITS: the bat in the black hole ----------
-   It lives inside the singularity (js/inside.js) and is fought only there. It can't be killed. It hangs in the light, wakes, and
+   It lives inside the singularity (js/inside.js) and is fought only there. Its wounds stay from one meeting to the next, and its last form can be killed. It hangs in the light, wakes, and
    unfolds; fire only makes it flinch and close its wings (B.near). It is black, all of it, and it has no eyes: you see it where it
    covers the light, by a thin cold edge, and by its needle teeth. Six insect legs carry it. It hunts by sound: rings go out from its
    mouth on the beat.
@@ -295,7 +295,7 @@ function buildVoid(){VDmake();
  }}}
 
 const VDhue=.60,VDdark=(o,k)=>strikeWall(o.B,o.g,o.w,{kind:'none',head:VDcurtain,hue:VDhue,warn:4,fly:1.3,hold:.3,delay:o.d||0,wall:[clamp(o.g,-.8,.8),o.w]});
-titan({type:'void',name:'That Which Waits',line:'Keep firing to hold it back. It does not die',build:buildVoid,h:6.6,vz:1,steady:.8,hw:.6,survive:72,breed:12,
+titan({type:'void',name:'That Which Waits',line:'Keep firing to hold it back. Its wounds stay',build:buildVoid,h:6.6,vz:1,steady:.8,hw:.6,survive:72,breed:12,
  move:(B,ph)=>{for(const s of B.st)if(s.ghost&&(s.p??-1)<0)s.u=s.u1=lead(s.ghost-1);return sin(ph*PI/24)*.12},
  brood(B){brood(B,1+B.stage)},
  atk:[
