@@ -8,6 +8,7 @@ function titleFx(){
 function frame(now){
  requestAnimationFrame(frame);const real=(now-lastT)/1000,dt=clamp(real,.001,.05);lastT=now;T+=dt;
  const beat=music(dt,now/1000);hear(dt,beat);
+ if(LN.on)return launchFrame(dt);
  view(G.mode=='pause'?0:dt);if(beat)onNewBeat(M.last);if(G.mode!='pause')step(dt);draw();drawBg(dt);
  if(G.mode=='play')hudLive();else if(!$('menu').hidden)titleFx();
  // Slow phone: give the background fewer pixels.
@@ -47,7 +48,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();re
 addEventListener('resize',resize);
 const setAuto=()=>{$('auto').textContent='Auto reload: '+(auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
 const setTrip=()=>$('trip').textContent='Trip: '+TR[trip].n;setTrip();$('trip').onclick=()=>{trip=(trip+1)%3;store.set('ri-trip',trip);setTrip()};
-const resume=()=>{if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else begin()};
+const resume=()=>{if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else{begin();startLaunch()}};
 if(Date.now()-(+store.get('ri-mic')||0)<20000){$('msg').textContent='Mic allowed? Tap once more to enter.'}
 makeSources();
 const hot=window.claude?.hot,boot=d=>{init3();resize();if(d&&d.score>0){Object.assign(G,d);G.tier=clamp(floor(d.tier)||1,1,MAXT);G.ammo=clip();G.armor=ARMOR[G.tier];G.mode='pause';menu(`${G.score} points`,'The game was updated. Your run is still here.','Continue')}requestAnimationFrame(frame)};
