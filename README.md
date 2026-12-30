@@ -13,7 +13,7 @@ Fly a road made of live sound, over alien worlds and into black holes. Bars rise
 
 Play it to your own music through the mic, to songs from your files, to your computer's sound, or to the music the game makes.
 
-<p align="center"><img src="media/launch.gif" width="32%" alt="The rocket lifting off between skyscrapers"> <img src="media/black-hole.gif" width="32%" alt="Flying at a black hole"> <img src="media/gravemother.gif" width="32%" alt="Gravemother rearing a leg"></p>
+<p align="center"><img src="media/launch.gif" width="32%" alt="The rocket lifting off from the coast"> <img src="media/black-hole.gif" width="32%" alt="Flying at a black hole"> <img src="media/gravemother.gif" width="32%" alt="Gravemother rearing a leg"></p>
 
 <a name="new"></a>
 <p><img src="media/headers/new.jpg" width="100%" alt="New"></p>
@@ -41,7 +41,7 @@ Play it to your own music through the mic, to songs from your files, to your com
 <td width="33%" valign="top"><img src="media/worlds/star.webp" alt=""><br><b>Giant star</b><br>Under the flares, over the surface</td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="media/worlds/launch.webp" alt=""><br><b>Launch</b><br>Every run starts in a city that covers a planet</td>
+<td width="33%" valign="top"><img src="media/worlds/launch.webp" alt=""><br><b>Launch</b><br>Every run starts on a sunny coast</td>
 <td width="33%" valign="top"><img src="media/worlds/ringworld.webp" alt=""><br><b>Ringworld</b><br>City lights curve up over the sky</td>
 <td width="33%" valign="top"><img src="media/worlds/stellar-deconstructor.webp" alt=""><br><b>Stellar deconstructor</b><br>A star eaten into a ring</td>
 </tr>
@@ -96,7 +96,7 @@ Move when you see red embers in your lane. **Previews** on the start screen lets
 
 ## Latest versions
 
-- **4.8** Stacked boss health bars, a sunny coast launch, rails on the slowest bass pulse
+- **4.8** Stacked boss health bars, a sunny coast launch, rails on the slowest bass pulse.
 - **4.7** QR code on the pause screen, and a much smaller one-file package.
 - **4.6** Glowing windows on ships and megastructures play the music, black holes pulse with it, trails at the edge of the screen.
 - **4.5** Black hole boss falls in three meetings and brings a final boss with three bars, road edges dance to the waveform, rails land on the bass.
