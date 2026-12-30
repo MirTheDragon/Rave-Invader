@@ -7,7 +7,7 @@ const LANEW=6.5*SPAN; // world units per unit of u at the ship
 const muzzles=t=>GUNS[t].map(x=>({du:x*SHS/LANEW,z:max(.004,tipZ(t,x)*SHS/DEPTH)}));
 const ARMS={mis:[0,0,0,2,3,3,4,5,6],misT:[0,0,0,2.8,2.6,2.4,2.3,2.2,2],charge:.4};
 function hitFoe(e,dmg,hot,x,y,q){if(warded(e,dmg))return bounce(e,x,y,q);if(e.f?.hard){e.flash=.6;return burst(x,y,q*.35,2,200)}e.hp-=dmg;e.flash=1;if(e.hp<=0){e.dead=1;kill(e,x,y,q,hot)}else burst(x,y,q*.5,5,e.hue)}
-function hitBoss(B,dmg,u,h){if(B.shift>0||B.dying)return;if(B.def?.armor){const k=B.def.armor(B,u);if(!k){const[x,y,q]=place(u,B.vz??B.z,1.5);B.ping=1;burst(x,y,q*.5,2,210);return}dmg*=k}if(B.def?.survive){B.near=max(0,B.near-dmg*.0018);voidHit(B,dmg);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,3,h);return}B.hp-=dmg;const st=B.stage||1,n=B.stages||3;if(st<n)B.hp=max(B.hp,B.max*(1-st/n)-.001);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,5,h);if(B.hp<=0&&!B.def)bossDown(B);else hud()}
+function hitBoss(B,dmg,u,h){if(B.shift>0||B.dying)return;if(B.pack)return packHit(B,dmg,u,h);if(B.def?.armor){const k=B.def.armor(B,u);if(!k){const[x,y,q]=place(u,B.vz??B.z,1.5);B.ping=1;burst(x,y,q*.5,2,210);return}dmg*=k}if(B.def?.survive){B.near=max(0,B.near-dmg*.0018);voidHit(B,dmg);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,3,h);return}B.hp-=dmg;const st=B.stage||1,n=B.stages||3;if(st<n)B.hp=max(B.hp,B.max*(1-st/n)-.001);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,5,h);if(B.hp<=0&&!B.def)bossDown(B);else hud()}
 function arms(dt){
  const t=G.tier,on=IN.fire&&G.mode=='play';
  G.misT=max(0,G.misT-dt);
@@ -19,7 +19,7 @@ function arms(dt){
   m.tr.unshift([m.u,m.z]);if(m.tr.length>12)m.tr.pop();
   let hit=null;for(const e of G.ents)if(!e.dead&&!isPick(e)&&z0<=e.z+.02&&m.z>=e.z-.02&&abs(m.u-e.u)<e.r+.065){hit=e;break}
   if(hit){m.dead=1;boom(hit.u,hit.z,hit)}
-  else if(B&&z0<=B.z&&m.z>=B.z-.03&&abs(m.u-B.u)<bossW(B,.36)){m.dead=1;boom(m.u,B.z-.02);hitBoss(B,1.6,m.u,m.h)}
+  else if(B&&z0<=B.z&&m.z>=B.z-.03&&bossD(B,m.u)<bossW(B,.36)){m.dead=1;boom(m.u,B.z-.02);hitBoss(B,1.6,m.u,m.h)}
   if(m.z>1.05||m.t>2.6)m.dead=1}
  G.mis=G.mis.filter(m=>!m.dead);
  if(G.rail&&(G.rail.t+=dt)>.9)G.rail=null}

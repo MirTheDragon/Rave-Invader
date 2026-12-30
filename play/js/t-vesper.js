@@ -2,7 +2,7 @@
    It lives round the ring singularity (js/kerr.js). The ship circles the ring while its time drive charges, and this one wants to stop it.
    Another kind of bat than That Which Waits: tall wings like a cloak, red skin with the light of the ring shining through it, a face that
    opens in four petals, horns, ember eyes, a long barbed tail, and a glowing womb behind its ribs. Its young cling to its arms, drop off
-   and hunt. While one of them hangs before the ship it drinks from the time drive. */
+   and hunt. While one of them hangs before the ship it drinks from the time drive. Two sisters fight beside it, see SIS. */
 const VS={g:null,u:null};
 function VSkit(){const p=[],K=[],I=[];
  const o={grid(nu,nv,f,k){const b=p.length/3;for(let j=0;j<=nu;j++)for(let i=0;i<=nv;i++){const q=f(j/nu,i/nv);p.push(q[0],q[1],q[2]);K.push(k,j/nu,q[3]||0,q[4]||0)}for(let j=0;j<nu;j++)for(let i=0;i<nv;i++){const a=b+j*(nv+1)+i,c=a+nv+1;I.push(a,c,a+1,a+1,c,c+1)}},
@@ -39,7 +39,7 @@ function VSyoungGeo(){const k=VSkit();k.ball(0,-.20,-.05,.15,.24,.14,0,0,0,10);k
 function VSbarbGeo(){const k=VSkit();k.tube(t=>[0,.9+.9*sin(t*2.2),1.6-t*26],t=>.06+.50*Math.pow(min(1,t*7),.8)*(t<.15?1:.72)*(1+.30*abs(sin(t*42)))*(1-t*.55),90,8,0);
  for(let i=0;i<4;i++){const a=i*PI/2+.6;k.tube(t=>[cos(a)*(.28+1.05*sin(t*1.9)),1.0+sin(a)*(.28+1.05*sin(t*1.9)),-.7-2.6*t],t=>.17*(1-t)+.004,10,5,1)}return k.end()}
 
-const VSC=`const vec3 EMB=vec3(1.,.20,.05),WINE=vec3(.035,.004,.007);uniform vec3 uC;uniform float uL;varying vec3 vP,vN,vO;varying vec4 vK;
+const VSC=`uniform vec4 uTi;vec3 tn(vec3 c){return mix(c,uTi.rgb*dot(c,vec3(.55,.35,.25)),uTi.a);}const vec3 EMB=vec3(1.,.20,.05),WINE=vec3(.035,.004,.007);uniform vec3 uC;uniform float uL;varying vec3 vP,vN,vO;varying vec4 vK;
 vec3 back(vec3 n,vec3 v,float w){float r=pow(1.-max(dot(n,v),0.),w),b=smoothstep(-.4,.8,dot(n,normalize(uC-vP)));return(vec3(1.,.93,.88)*b*.95+vec3(1.,.10,.05)*.42)*r*(.85+.3*uBeat);}`;
 const VSMV=`attribute vec4 aK;uniform mat4 uM;uniform vec4 uJ,uQ;uniform float uT,uBeat,uBass;varying vec3 vP,vN,vO;varying vec4 vK;
 vec3 tl(float t){float s=sin(uT*1.1-t*4.),c=cos(uT*.8-t*3.);return vec3(s*3.2*t*t+uQ.x*t*2.,-5.2-8.2*t+7.5*t*t*t+c*.8*t,-1.+4.*t*t*(1.+uQ.y)+t*1.2);}
@@ -53,11 +53,11 @@ void main(){vec3 p=position,n=normal;vO=p;vK=aK;float k=aK.x;
  vec4 e=modelViewMatrix*vec4(p,1.);vP=e.xyz;vN=normalMatrix*n;gl_Position=projectionMatrix*e;}`;
 const VSMF=`uniform vec4 uJ,uQ;${GLSL_LIT}${VDN}${VSC}
 void main(){vec3 n=normalize(vN),v=normalize(-vP);bool bk=!gl_FrontFacing;if(dot(n,v)<0.)n=-n;float k=vK.x;vec3 c;
- if(k>6.5&&k<7.5){float m=max(dot(n,v),0.);c=EMB*(1.3+1.2*uBeat)*(.35+m)+vec3(1.,.8,.5)*pow(m,4.)*1.3;gl_FragColor=vec4(c*uL,1.);return;}
+ if(k>6.5&&k<7.5){float m=max(dot(n,v),0.);c=EMB*(1.3+1.2*uBeat)*(.35+m)+vec3(1.,.8,.5)*pow(m,4.)*1.3;gl_FragColor=vec4(tn(c)*uL,1.);return;}
  if(k>1.5&&k<2.5){ // the womb: lit from inside, with the shapes of the next ones in it
   vec2 q=vO.xy-vec2(0.,-1.75);float m=max(dot(n,v),0.),ve=1.-smoothstep(0.,.09,abs(vdn(q*2.6+vO.z)-.5)),v2=1.-smoothstep(0.,.10,abs(vdn(q*6.+7.)-.5));float d=9.;
   for(int i=0;i<4;i++){float f=float(i),t=uT*(.25+.06*f)+f*1.7;vec2 a=q-vec2(.52*sin(t),.95-.62*f+.12*sin(t*1.7));float C=cos(t*.7+f),S=sin(t*.7+f);a=mat2(C,-S,S,C)*a;d=min(d,min(length(a*vec2(1.,1.15))-.21,length((a-vec2(.13,-.25))*vec2(1.2,.8))-.17));d=min(d,length(a-vec2(-.20,.18))-.07);}
-  float em=smoothstep(-.03,.07,d);c=mix(vec3(.10,.006,.004),vec3(1.,.17,.04)*(.42+.75*m*m)+vec3(1.,.55,.18)*pow(m,5.)*.55,em)*(.62+.45*uBeat+.8*uQ.z);c*=1.-.65*ve;c*=1.-.35*v2;c+=back(n,v,3.)*.4;gl_FragColor=vec4(c*uL,1.);return;}
+  float em=smoothstep(-.03,.07,d);c=mix(vec3(.10,.006,.004),vec3(1.,.17,.04)*(.42+.75*m*m)+vec3(1.,.55,.18)*pow(m,5.)*.55,em)*(.62+.45*uBeat+.8*uQ.z);c*=1.-.65*ve;c*=1.-.35*v2;c+=back(n,v,3.)*.4;gl_FragColor=vec4(tn(c)*uL,1.);return;}
  float hg=0.,sh=1.;
  if(k<.5)hg=vdn(vO.xy*vec2(5.,2.2))*.5+sin(vO.y*9.+abs(vO.x)*3.)*.16;else if(k<1.5)hg=vdn(vO.xy*9.)*.3;else if(k<3.5)hg=sin(vK.y*132.)*.25;else if(k<4.5)hg=vdn(vO.xz*vec2(12.,5.))*.35+sin(vO.z*34.)*.10;else if(k<5.5)hg=(vdn(vec2(vO.x*22.,vO.z*7.))-.5)*.5;else hg=sin(vO.y*50.)*.12;
  float far=1.-smoothstep(.03,.10,fwidth(vO.y)+fwidth(vO.z));n=normalize(n+vec3(dFdx(hg),dFdy(hg),0.)*1.4*far);
@@ -68,9 +68,9 @@ void main(){vec3 n=normalize(vN),v=normalize(-vP);bool bk=!gl_FrontFacing;if(dot
  if(k>7.5&&k<8.5)c=vec3(.95,.80,.66)*(.35+.65*vK.y)*(.45+.6*key+gl);
  if(k>5.5&&k<6.5)c=vec3(.05,.022,.02)+vec3(.35,.24,.20)*key+vec3(1.,.25,.10)*pow(vK.y,6.)*.5;
  if(k>8.5){float t=vK.y;c+=vec3(.75,.05,.04)*(.25+.45*t)*(bk?1.1:.45)*(.7+.4*sin(vO.y*40.));}
- c+=back(n,v,2.6)*(k<4.?.62:.8)+shotL(vP,n)*.012+vec3(1.,.35,.2)*uHurt*.5*pow(1.-max(dot(n,v),0.),1.5);gl_FragColor=vec4(c*uL,1.);}`;
+ c+=back(n,v,2.6)*(k<4.?.62:.8)+shotL(vP,n)*.012+vec3(1.,.35,.2)*uHurt*.5*pow(1.-max(dot(n,v),0.),1.5);gl_FragColor=vec4(tn(c)*uL,1.);}`;
 // The skin of the wings: red where the light behind comes through, with a net of veins and a torn hem
-const VSWF=`varying vec3 vP,vN;varying vec4 vK;varying float vS;uniform vec4 uW;uniform float uSd,uL;uniform vec3 uC;${GLSL_LIT}${VDN}
+const VSWF=`varying vec3 vP,vN;varying vec4 vK;varying float vS;uniform vec4 uW;uniform float uSd,uL;uniform vec3 uC;uniform vec4 uTi;vec3 tn(vec3 c){return mix(c,uTi.rgb*dot(c,vec3(.55,.35,.25)),uTi.a);}${GLSL_LIT}${VDN}
 void main(){vec3 v=normalize(-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float rim=1.-max(dot(n,v),0.);
  if(vK.w>.5){float b=smoothstep(-.4,.8,dot(n,normalize(uC-vP)));gl_FragColor=vec4((vec3(.030,.005,.008)+vec3(1.,.9,.84)*pow(rim,2.4)*b*.8+vec3(1.,.12,.06)*pow(rim,2.)*.35+vec3(.25,.05,.05)*max(n.y,0.)*.4+vec3(1.,.4,.2)*uHurt*.3*rim)*uL,1.);return;}
  float s=vK.z,t=vK.y,x=vK.x+s+uSd*7.,r1=vdn(vec2(x*8.,t*1.5+uSd)),e=1.-uW.z*vS*(.08+.42*pow(r1,2.4))-t;if(e<0.)discard;
@@ -79,7 +79,7 @@ void main(){vec3 v=normalize(-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float rim=
  float f1=abs(vdn(vec2(x*9.+t*2.5,t*5.))-.5),f2=abs(vdn(vec2(x*24.+t*5.,t*13.+3.))-.5),ve=smoothstep(.07,.0,f1)*vS,v2=smoothstep(.09,.0,f2)*vS,fold=vdn(vec2(x*30.,t*2.)),thin=smoothstep(.05,.8,vS)*(.55+.45*fold);
  float pu=pow(.5+.5*sin(t*9.-uT*5.+x*2.),6.);
  vec3 c=vec3(.16,.010,.012)*(.5+thin)+vec3(1.,.13,.045)*tr*thin*(.62+.30*uBeat)+vec3(1.,.72,.55)*sp*thin*.45;c*=1.-.75*ve-.35*v2;c+=vec3(1.,.22,.07)*ve*pu*.75*(.5+.6*uBeat);
- float w=fwidth(e)+.004;c+=vec3(1.,.42,.22)*smoothstep(w*3.,w*.6,e)*.55+vec3(1.,.2,.1)*rim*rim*.10+shotL(vP,n)*.012+vec3(1.,.3,.15)*uHurt*.14*thin;gl_FragColor=vec4(c*uL,1.-.30*thin);}`;
+ float w=fwidth(e)+.004;c+=vec3(1.,.42,.22)*smoothstep(w*3.,w*.6,e)*.55+vec3(1.,.2,.1)*rim*rim*.10+shotL(vP,n)*.012+vec3(1.,.3,.15)*uHurt*.14*thin;gl_FragColor=vec4(tn(c)*uL,1.-.30*thin);}`;
 const VSYV=`attribute vec4 aK;INST uniform float uT,uBeat,uF,uH;varying vec3 vP,vN,vO;varying vec4 vK;
 void main(){vec3 p=position,n=normal;vO=p;vK=aK;float s=INSS,ph=INSP;if(s<.001){gl_Position=vec4(0.,0.,-9.,1.);return;}
  float x=abs(p.x),fl=sin(uT*(11.+ph*2.)+ph*20.);if(aK.x>.5&&aK.x<2.5&&x>.1){float w=x-.1;p.y+=w*fl*(1.-uH)*.95+w*w*cos(uT*(11.+ph*2.)+ph*20.)*.35*(1.-uH);p.x*=mix(1.-.22*max(fl,0.),.34,uH);p.y-=uH*w*.45;p.z+=uH*w*.35;}
@@ -91,16 +91,16 @@ const VSYF=`${GLSL_LIT}${VDN}${VSC}uniform float uD;void main(){vec3 n=normalize
  else if(k>2.5&&k<3.5){float m=max(dot(n,v),0.);c=mix(EMB*1.5,vec3(1.,.93,.8),pow(m,3.))*(.8+.5*uBeat+uD);}
  else if(k>3.5&&k<4.5)c+=vec3(.6,.05,.04)*(.3+.5*vK.y);
  else if(k>4.5&&k<5.5)c=vec3(.95,.82,.68)*(.5+.5*key);else if(k>5.5)c=vec3(.30,.015,.01)+vec3(1.,.3,.1)*uD*.8;
- if(k<3.)c+=back(n,v,2.2)*.75;c+=shotL(vP,n)*.03+vec3(1.,.45,.3)*uHurt*.6;gl_FragColor=vec4(c*uL,1.);}`;
+ if(k<3.)c+=back(n,v,2.2)*.75;c+=shotL(vP,n)*.03+vec3(1.,.45,.3)*uHurt*.6;gl_FragColor=vec4(tn(c)*uL,1.);}`;
 function VSmake(){if(VS.g)return;VDmake();VS.g={mum:VSmotherGeo(),kid:VSyoungGeo(),barb:VSbarbGeo()};VS.u={uC:{value:V3(0,0,-60)}}}
 // many: instances with aA (place and size) and aB (phase)
 function VSyoungMat(many){const u={...common(),...VS.u,uL:{value:1},uF:{value:0},uH:{value:0},uD:{value:0},uS:{value:1},uX:{value:0}},R={INST:many?'attribute vec4 aA,aB;':'uniform float uS,uX;',INSS:many?'aA.w':'uS',INSP:many?'aB.x':'uX',INSO:many?'aA.xyz':'vec3(0.)',HANG:many?'if(aB.y>.5){p.xy=-p.xy;n.xy=-n.xy;}':''};
  return mat({side:THREE.DoubleSide,uniforms:u,vertexShader:VSYV.replace(/INST|INSS|INSP|INSO|HANG/g,k=>R[k]),fragmentShader:VSYF})}
 
-function buildVesper(){VSmake();const obj=new THREE.Group(),body=new THREE.Group();obj.add(body);
- const uL={value:1},uM={value:new THREE.Matrix4()},uJ={value:new THREE.Vector4()},uQ={value:new THREE.Vector4()},mum=VDmesh(VS.g.mum,mat({side:THREE.DoubleSide,uniforms:{...common(),...VS.u,uL,uM,uJ,uQ},vertexShader:VSMV,fragmentShader:VSMF}),.6);
- const wings=[1,-1].map(e=>{const P=Array.from({length:32},()=>V3(0,0,0)),m=mat({transparent:true,side:THREE.DoubleSide,uniforms:{...common(),...VS.u,uL,uP:{value:P},uW:{value:new THREE.Vector4(.95,.12,.5,1)},uSd:{value:e*.31}},vertexShader:VDWV,fragmentShader:VSWF});m.depthWrite=true;const o=VDmesh(VDg.wing,m,.5);body.add(o);return{e,P,m}});
- const C=VDinst(VS.g.kid,6,['aA','aB']),cm=VSyoungMat(1),cl=VDmesh(C.g,cm,.7);cm.uniforms.uH.value=.9;cm.uniforms.uL=uL;body.add(cl,mum);
+function buildVesper(tint){VSmake();const uTi={value:new THREE.Vector4(...(tint||[1,1,1,0]))},obj=new THREE.Group(),body=new THREE.Group();obj.add(body);
+ const uL={value:1},uM={value:new THREE.Matrix4()},uJ={value:new THREE.Vector4()},uQ={value:new THREE.Vector4()},mum=VDmesh(VS.g.mum,mat({side:THREE.DoubleSide,uniforms:{...common(),...VS.u,uL,uM,uJ,uQ,uTi},vertexShader:VSMV,fragmentShader:VSMF}),.6);
+ const wings=[1,-1].map(e=>{const P=Array.from({length:32},()=>V3(0,0,0)),m=mat({transparent:true,side:THREE.DoubleSide,uniforms:{...common(),...VS.u,uL,uP:{value:P},uW:{value:new THREE.Vector4(.95,.12,.5,1)},uSd:{value:e*.31},uTi},vertexShader:VDWV,fragmentShader:VSWF});m.depthWrite=true;const o=VDmesh(VDg.wing,m,.5);body.add(o);return{e,P,m}});
+ const C=VDinst(VS.g.kid,6,['aA','aB']),cm=VSyoungMat(1),cl=VDmesh(C.g,cm,.7);cm.uniforms.uH.value=.9;cm.uniforms.uL=uL;cm.uniforms.uTi=uTi;body.add(cl,mum);
  // one wing, open: rays of four points as VDWV wants them
  const mk=(()=>{const S=[1.8,.9,-.8],E=[5.0,3.6,-1.6],W3=[6.3,9.4,-.6],L=(a,b,k,c)=>a.map((v,i)=>lerp(v,b[i],k)+c[i]*k*(1-k)*4),o=[],ray=(a,b,c)=>o.push(a,L(a,b,.33,c),L(a,b,.67,c),b);
   ray(W3,[12.8,15.2,.8],[-.2,1.0,0]);ray(W3,[19.2,7.4,1.6],[.6,2.0,0]);ray(W3,[17.4,-3.6,1.0],[1.9,1.4,.5]);ray(W3,[11.4,-11.2,.4],[1.6,.4,.6]);ray(E,[5.8,-11.4,-.4],[1.0,0,0]);ray(S,[1.3,-6.6,-1.0],[.8,0,0]);
@@ -112,9 +112,9 @@ function buildVesper(){VSmake();const obj=new THREE.Group(),body=new THREE.Group
   const cry=ST.find(s=>s.cry&&s.p>=0),tail=ST.find(s=>s.tail&&s.p>=0&&s.p<1.2),wall=ST.some(s=>s.wid&&s.p>=0&&s.p<2);
   rec=lerp(rec,B.shift>0?1:B.flash>.3?.12:0,ez(5));fold=lerp(fold,1-open+rec*.35+(wall?-.12:0),ez(4));birth=max(0,birth-dt*.9);if(B.born){birth=1;B.born=0}
   // dying, or left behind: the ring draws it in, feet first
-  const S=G.sling,go=S?0:dy*dy*(3-2*dy),K=(1-go*.93)*max(.02,born);body.scale.setScalar(K*(1+.02*M.bass));body.position.set(sin(ph*PI/12)*1.1+go*((KR.pos?.x??0)-obj.position.x)*.35,sin(ph*PI/4)*.5+go*4+(1-born)*7,-go*24+(cry?.p>=1?1.6:0));body.rotation.set(-go*1.1,sin(ph*PI/16)*.16+go*2.6,sin(ph*PI/12+1)*.07+go*3.4+sin((B.shift||0)*37)*.05);uL.value=1-go*.35;
+  const S=G.sling&&B.sl!=null?{t:G.sling.t-B.sl*.42,won:B.lost,i:B.sl}:null,go=S?0:dy*dy*(3-2*dy),K=(1-go*.93)*max(.02,born);body.scale.setScalar(K*(1+.02*M.bass));body.position.set(sin(ph*PI/12)*1.1+go*((KR.pos?.x??0)-obj.position.x)*.35,sin(ph*PI/4)*.5+go*4+(1-born)*7,-go*24+(cry?.p>=1?1.6:0));body.rotation.set(-go*1.1,sin(ph*PI/16)*.16+go*2.6,sin(ph*PI/12+1)*.07+go*3.4+sin((B.shift||0)*37)*.05);uL.value=1-go*.35;
   // the way out leads right past her: her whole body goes by on the left, close enough to touch. Alive she reaches for the ship, dead she tumbles
-  if(S){const p=clamp((S.t-.15)/2.75),k=mgS(p*3),c=obj.scale.x,z=lerp(obj.position.z,8,p**1.35),g=surf(G.u*SPAN,0)[0],q=[(lerp(obj.position.x,g*.7-(port?7.5:10.5),mgS(p*1.6))-obj.position.x)/c,(lerp(obj.position.y,port?8.5:6.4,mgS(p*1.3))-obj.position.y)/c,(z-obj.position.z)/c];
+  if(S){const i2=S.i,p=clamp((S.t-.15)/2.75),k=mgS(p*3),c=obj.scale.x,z=lerp(obj.position.z,8,p**1.35),g=surf(G.u*SPAN,0)[0],q=[(lerp(obj.position.x,g*.7-(port?7.5:10.5)+(i2==1?(port?9:12):0),mgS(p*1.6))-obj.position.x)/c,(lerp(obj.position.y,(port?8.5:6.4)+(i2==1?8:i2*2),mgS(p*1.3))-obj.position.y)/c,(z-obj.position.z)/c];
    body.position.set(lerp(body.position.x,q[0],k),lerp(body.position.y,q[1],k),q[2]);if(S.won)body.rotation.set(-p*1.7,p*1.1,-p*2.3);else body.rotation.set(.1-p*.2,p*.95,-.75*mgS(p*1.4));fold=lerp(fold,S.won?.34:-.10,ez(5));if(!S.won)rec=lerp(rec,0,ez(9))}
   const a=ph*PI/2,beatW=[sin(a),sin(a-.8),sin(a-1.6)];
   for(const w of wings){w.m.uniforms.uHurt.value=hurt*.6;w.m.uniforms.uW.value.z=.35+.22*st;for(let i=0;i<32;i++){const r=i>>2,c=i&3,q=mk[i];let[x,y,z]=q;const root=r==5||r==7&&c==0,o=clamp((x-1.8)/17),wv=lerp(beatW[0],beatW[o<.5?1:2],o);
@@ -143,20 +143,43 @@ function VSbarb(){VSmake();const m=mat({side:THREE.DoubleSide,uniforms:{...commo
 function VSdive(){VSmake();const C=VDinst(VS.g.kid,4,['aA','aB']),m=VSyoungMat(1);m.uniforms.uH.value=.25;m.uniforms.uD.value=1;[[0,1.0,0,1.9],[-.7,1.5,-2.4,1.3],[.7,.9,-3.6,1.3],[0,1.7,-5.4,1.2]].forEach((q,i)=>{VDset(C,i,'aA',...q);VDset(C,i,'aB',i*.31,0,0,0)});VDup(C);return{obj:VDmesh(C.g,m,2),update(){}}}
 
 /* THE TIME DRIVE. It charges by itself while the ship circles the ring, slower for each of the young that drinks from it. Full, it throws the ship out. */
-const DRIVE={beats:88,sip:.27,sling:12.9};
-titan({type:'vesper',name:'The Red Vesper',line:'Her young drink from your time drive',drive:1,wave:13,build:buildVesper,h:8.2,vz:1,steady:.45,hw:.5,hp:1.75,stages:3,breed:9,grow:.3,
- move:(B,ph)=>sin(ph*PI/20)*.3,brood(B){sendYoung(B,1+(B.stage>1?1:0))},
- beat(B,b){if(b==2)sendYoung(B,2);if(b==1)say('Charge the time drive','Stay alive. Kill what drinks from it')},
- step(B,dt,ph){B.drive??=0;if(G.sling){B.drive=1;return}const d=G.ents.filter(e=>e.f===YOUNG&&e.st==1&&!e.dead).length;B.sips=d;
+const DRIVE={beats:128,sip:.2,kill:.22,sling:12.9};
+/* THREE OF THEM. The boss of the maelstrom is three creatures at once, each with a health bar of its own: The Red Vesper, who breeds, her pale
+   sister, who screams, and the black one, who stabs. They change places all the time and every attack is one piece for three voices. A dead one
+   leaves a hole in it, so the fight gets easier to read, and fuller of rage. Each kill also gives the time drive a push. B.pack holds them. */
+const SIS=[{n:'The Red Vesper',c:'red',tint:null,k:.56,h:7.0},{n:'The Pale Vesper',c:'white',tint:[1.35,1.45,1.6,.94],k:.50,h:8.0},{n:'The Black Vesper',c:'purple',tint:[.75,.30,1.7,.95],k:.52,h:6.4}];
+const alive=B=>B.pack.filter(p=>!p.dying);
+const packAt=(B,u)=>{let b=null;for(const p of B.pack)if(!p.dying&&(!b||abs(u-p.u)<abs(u-b.u)))b=p;return b||B.pack[0]};
+const bossD=(B,u)=>B.pack?abs(u-packAt(B,u).u):abs(u-B.u); // how far a shot is from the middle of the boss, or of the nearest of them
+function packStart(B){B.pack=SIS.map((s,i)=>({i,s,def:Object.assign(Object.create(B.def),{h:s.h,hw:.3}),u:[0,-.62,.62][i],slot:i-1,hp:B.max/3,max:B.max/3,flash:0,dying:0,t:-i*.35,stage:1,st:[],vz:.86+.07*i,shift:0,bar:1}));B.pack[0].slot=0;B.pack[1].slot=-1;B.pack[2].slot=1}
+function packHit(B,dmg,u,h){const p=packAt(B,u);if(p.dying||B.dying||B.t<1.2)return;p.hp-=dmg;p.flash=1;B.flash=1;B.hu=p.u;G.score+=Math.round(5*dmg);const[x,y]=place(u,p.vz);burst(x,y,.4,4,h);B.hp=B.pack.reduce((a,q)=>a+max(0,q.hp),0);
+ if(p.hp<=0){p.hp=0;p.dying=.001;p.lost=1;const L=alive(B);B.stage=4-L.length;B.st=B.st.filter(s=>s.by!==p||s.p>1);G.shake=.9;G.stop=.08;flare(p.u,p.vz,p.i?210:5,8,.9);boom(p.u,p.vz-.04);bleed(p.u,p.vz,60,1.6,1.4);
+  if(L.length){B.drive=min(.97,(B.drive||0)+DRIVE.kill);B.busy=max(B.busy,4);for(const q of L)q.stage=B.stage;say(`${p.s.n} is dead`,L.length>1?'Two left':'One left, and she is furious');treat(p.u,p.vz);if(!p.i)for(const e of G.ents)if(e.f===YOUNG&&e.st<2)e.stay=0}else{B.hp=0;for(const q of B.pack)q.sl=q===p?0:null}}}
+// Who throws a blow: s.by. She glides over the lane she is aiming down, so what the three are up to can be read from where they fly.
+const by=(B,i)=>{const L=alive(B);return L.find(p=>p.i==i)||L[i%L.length]||B.pack[0]};
+const blow=(B,i,o)=>{const p=by(B,i);return strike(B,{...o,by:p,hue:o.hue??[.02,.58,.76][p.i]})};
+function packStep(B,dt,ph){const L=alive(B),turn=floor(ph/14);if(turn!=B.turn){B.turn=turn;for(const p of L)p.slot=p.slot>=1?-1:p.slot+1;if(L.length==1)L[0].slot=0;if(L.length==2){const s=turn%2?1:-1;L[0].slot=s*.75;L[1].slot=-s*.75}}
+ for(const p of B.pack){p.t+=dt;p.flash=max(0,p.flash-dt*6);p.shift=max(0,p.shift-dt);if(p.dying)p.dying=min(1,p.dying+dt/1.9);p.st=B.st.filter(s=>s.by===p);const s=p.st.find(s=>s.p>=0&&s.p<2),g=s?lerp(p.slot*.62,s.x??s.u,.30):p.slot*.62+.10*sin(ph*.5+p.i*2);if(!p.dying)p.u=lerp(p.u,clamp(g,-.85,.85),1-Math.exp(-dt*(s?1.8:1.1)))}
+ B.u=packAt(B,G.u).u}
+function buildSisters(){const obj=new THREE.Group(),L=SIS.map(s=>{const b=buildVesper(s.tint);obj.add(b.obj);return b});return{obj,update(t,b,h,hurt,B){obj.position.set(0,0,0);obj.rotation.set(0,0,0);obj.scale.setScalar(1);if(!B?.pack)return;
+ L.forEach((m,i)=>{const p=B.pack[i];p.near=B.near;if(B.born&&!i){p.born=1;B.born=0}m.obj.visible=!(p.dying>=1&&p.sl==null)&&p.t>0&&!(G.sling&&p.sl==null);if(!m.obj.visible)return;poseTitan(m.obj,p);const nar=H>W;m.obj.position.x+=p.u*(nar?14:30);m.obj.position.y+=(nar?3.4*(1-i)+1:0)+2.6*(1-min(1,abs(p.u)*1.6))+.7*sin(G.ph*.6+i*2);m.obj.rotation.z-=p.u*.16;m.obj.scale.setScalar(titanS(B.def)*p.s.k*(nar?1.08:1)*(B.wild?1.12:1));m.update(t+i*1.7,b,h,p.flash,p)})}}}
+// Three bars side by side, each in the colour of the one it belongs to
+function drawPackBars(B,c,W0){const g=5,w=(W0-8-2*g)/3,dt=clamp(T-(B.bt||T),0,.05);B.bt=T;B.pack.forEach((p,i)=>{const x=4+i*(w+g),y=4,h=13,k=clamp(p.hp/p.max),C=HB[p.s.c];p.bar=max(k,p.bar-dt*(.12+(p.bar-k)*1.6));p.fl=max((p.fl||0)-dt*7,p.flash>.6?1:0);
+ c.globalAlpha=p.dying?.45:1;c.fillStyle='#05010ce6';c.beginPath();c.roundRect(x-2,y-2,w+4,h+4,4);c.fill();c.fillStyle=C[2];c.fillRect(x,y,w,h);c.fillStyle='#fff';c.fillRect(x+w*k,y,w*(p.bar-k),h);const G1=c.createLinearGradient(0,y,0,y+h);G1.addColorStop(0,C[0]);G1.addColorStop(.35,C[1]);c.fillStyle=G1;c.fillRect(x,y,w*k,h);
+ const on=p.fl*(sin(T*62)>-.35?1:.35);if(on>.02&&k>0){const e=x+w*k,q=c.createLinearGradient(e-22,0,e,0);q.addColorStop(0,'#fff0');q.addColorStop(1,'#fff');c.globalAlpha=on*.85;c.fillStyle=q;c.fillRect(max(x,e-22),y,min(22,w*k),h);c.globalAlpha=on;c.fillStyle='#fff';c.fillRect(e-1.5,y-3,3,h+6)}});c.globalAlpha=1}
+titan({type:'vesper',name:'The Three Vespers',line:'Kill one and the others grow angry',drive:1,pack:1,wave:13,build:buildSisters,h:8.2,vz:1,steady:.45,hw:.3,hp:1.9,stages:1,breed:11,grow:.3,
+ move:B=>B.u,brood(B){if(!B.pack[0].dying)sendYoung(B,1)},
+ beat(B,b){if(b==1)say('Charge the time drive','Each kill gives it a push');if(b==6&&!B.pack[0].dying)sendYoung(B,1)},
+ step(B,dt,ph){if(!B.pack)packStart(B);B.drive??=0;packStep(B,dt,ph);if(G.sling){B.drive=1;return}const d=G.ents.filter(e=>e.f===YOUNG&&e.st==1&&!e.dead).length;B.sips=d;
   if(B.dying)B.drive=min(1,B.drive+dt*2.5);else if(B.t>2)B.drive=min(1,B.drive+dt*M.bpm/60/DRIVE.beats*max(.15,1-DRIVE.sip*d));
   if(B.drive>.5&&!B.half){B.half=1;say('Halfway round','Time drive at 50%')}
-  if(B.drive>=1){if(!B.dying){B.dying=.001;B.st=[];B.fled=1}B.dying=min(B.dying,.1);startSling(!B.fled)}},
+  if(B.drive>=1){if(!B.dying){B.dying=.001;B.st=[];B.fled=1;alive(B).sort((a,b)=>a.i-b.i).forEach((p,i)=>p.sl=i)}B.dying=min(B.dying,.1);startSling(!B.fled)}},
  atk:[
- {n:'HER TAIL',run(B,k){const n=2+Math.round(k*2),c=flip();for(let i=0;i<n;i++)strike(B,{tail:1,kind:'claw',head:VSbarb,u:i?clamp(c*(i%2?-1:1)*rnd(.2,.8),-.9,.9):lane(),w:.15,delay:i*(1.5-k*.35),warn:3,fly:1.3,hold:.45,hue:.02});return 5+n*1.3}},
- {n:'RED ECHO',run(B,k){const g=clamp(G.u+flip()*rnd(.3,.6),-.7,.7),w=.30-k*.06;strikeWall(B,g,w,{cry:1,kind:'wave',hue:.99,warn:4,fly:1.4,hold:.3,tall:1.3});if(B.stage>1||k>.5){strikeWall(B,clamp(g+(g>0?-1:1)*rnd(.45,.75),-.7,.7),w,{cry:1,kind:'wave',hue:.03,warn:4,fly:1.4,hold:.3,tall:1.3,delay:4.4});return 11}return 7}},
- {n:'THE CHILDREN DIVE',run(B,k){const n=3+Math.round(k*3);for(let i=0;i<n;i++)strike(B,{kind:'claw',head:VSdive,u:i%2?lead(.25):lane(),w:.12,delay:i*(1.3-k*.25),warn:2.6,fly:1.1,hold:.4,hue:.03});return 4+n*1.2}},
- {n:'SHE OPENS',from:2,run(B,k){const u=G.u>0?.7:-.7;strike(B,{cry:1,u,u1:u*(.15-k*.45),w:.17,warn:4,fly:.6,hold:2.2,hue:.985,tall:2.1});if(k>.4)strike(B,{tail:1,kind:'claw',head:VSbarb,u:-u,w:.14,delay:1.5,warn:3.4,fly:1.2,hold:.4,hue:.02});return 9}},
- {n:'ALL OF THEM',from:3,run(B,k){sendYoung(B,2);for(let i=0;i<3;i++)strike(B,{kind:'claw',head:i%2?VSbarb:VSdive,tail:i%2,u:[-.6,.6,0][i]+rnd(-.1,.1),w:.14,delay:i*1.7,warn:3,fly:1.2,hold:.4,hue:.02});return 9}},
+ {n:'ONE, TWO, THREE',run(B,k){const n=alive(B).length,e=flip(),N=n<2?4:3+(k>.5?1:0);for(let i=0;i<N;i++)blow(B,i,{tail:1,kind:'claw',head:VSbarb,u:i%3==1?lane():clamp((i%3-1)*e*.6+rnd(-.1,.1),-.9,.9),w:.13,delay:i*(n<2?1.1:1.5),warn:3,fly:1.2,hold:.4});return 5+N*1.4}},
+ {n:'THE PINCER',run(B,k){const n=alive(B).length;blow(B,1,{cry:1,u:-.92,u1:-.40+.10*k,w:.14,warn:3.6,fly:.6,hold:2.4,tall:1.1});if(n>1)blow(B,2,{cry:1,u:.92,u1:.40-.10*k,w:.14,warn:3.6,fly:.6,hold:2.4,tall:1.1});blow(B,0,{tail:1,kind:'claw',head:VSbarb,u:n>2?0:lane(),w:.12,delay:n>2?4.6:2.4,warn:3,fly:1.2,hold:.35});return 10}},
+ {n:'THE ROUND',run(B,k){const n=alive(B).length;let g=clamp(G.u+flip()*rnd(.2,.5),-.65,.65);for(let i=0;i<max(2,n);i++){const p=by(B,i);strikeWall(B,g,.30-.03*k,{by:p,cry:1,kind:'wave',hue:[.02,.58,.76][p.i],warn:3.6,fly:1.3,hold:.3,tall:1.4,delay:i*3.6});g=clamp(g+(g>0?-1:1)*rnd(.35,.6),-.68,.68)}return 6+max(2,n)*3.6}},
+ {n:'HERDED',run(B,k){const s=flip(),n=alive(B).length;blow(B,2,{cry:1,u:s*.66,w:.24,warn:4,fly:.6,hold:1.6,tall:1.1});blow(B,0,{kind:'claw',head:VSdive,u:-s*.55,w:.12,delay:2.6,warn:2.8,fly:1.1,hold:.35});if(n>1)blow(B,1,{tail:1,kind:'claw',head:VSbarb,u:-s*.12,w:.12,delay:5.2,warn:2.8,fly:1.1,hold:.35});return 11}},
+ {n:'LAST ONE SCREAMS',from:3,run(B,k){let g=rnd(-.5,.5);for(let i=0;i<3;i++){strikeWall(B,g,.28,{by:by(B,0),cry:1,kind:'wave',warn:3,fly:1,hold:.3,tall:1.5,delay:i*3,hue:.02+.2*i});g=clamp(g+flip()*rnd(.3,.5),-.65,.65)}return 13}},
  ]});
 
 /* THE SLINGSHOT. First past The Red Vesper with white trails tearing off the ship, then down to the ring, a rough stretch right along it, and out
@@ -177,7 +200,7 @@ function stepSling(dt){const S=G.sling,a=S.t;S.t+=dt;G.inv=max(G.inv,.15);const 
   G.u=clamp(G.u+S.kick*dt*.30,-1,1)}
  if(hit(SLT.out)){G.shake=1;G.stop=.07;G.vhit=1;buzz([80,40,120]);S.kick=0;const[x,y]=arch(G.u,40*unit);fxRing(x,y,420*unit,-1,.7,14)}
  for(let i=0;i<SLT.n;i++)if(hit(SLT.burst+i*SLT.gap+SLT.life)){G.shake=max(G.shake,.8-.05*i);G.vhit=max(G.vhit,.5);buzz([18]);const[x,y]=arch(0,70*unit);fxRing(x,y,H*.8,-1,.35,8);flare(G.u,.03,200,6,.22)}
- if(hit(11.4)){say('You are out',S.won?'She is dead. The hole keeps her':'She is still in there');G.score+=1500+(S.won?1000:0)}
+ if(hit(11.4)){say('You are out',S.won?'All three are dead. The hole keeps them':'What is left of them is still in there');G.score+=1500+(S.won?1000:0)}
  if(S.t>=DRIVE.sling&&!G.boss){G.sling=null;G.inv=0;nextWave()}}
 /* What only the slingshot shows: the trails, the ring from right beside it, and the bursts at the way out. */
 const SL={h:[],a:0};

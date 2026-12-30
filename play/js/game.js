@@ -11,9 +11,9 @@ let auto=store.get('ri-auto')=='1';
 const fresh=()=>({mode:'menu',score:0,lives:4,wave:1,left:32,len:32,combo:0,ammo:CLIPS[1],armor:0,tier:1,rel:0,relT:1,relAuto:false,relTry:false,cool:0,u:0,v:0,hit:0,frenzy:0,slow:0,shield:0,dash:0,dir:1,inv:0,dodge:0,shake:0,stop:0,flow:0,mercy:0,mis:[],misT:0,rail:null,railT:0,railC:0,
  boss:null,bossDone:false,wait:0,rest:0,q:[],lastPat:'',bars:[],picks:0,trial:null,seen:{},pw:0,boost:0,ph:M.pos,near:0,voy:null,fall:null,sling:null,world:null,lab:null,universe:1,heat:0,vhit:0,def:{shd:0,pdc:0,warp:0},ents:[],clouds:[],shots:[],parts:[],texts:[]});
 const G={...fresh(),best:+(store.get('ri-best')||0)};
-const IN={l:0,r:0,x:0,t:0,fire:false};
+const IN={l:0,r:0,x:0,fire:false};
 function begin(from){
- TUNE.play(); Object.assign(G,fresh(),{mode:'play'},from||{});G.ammo=clip();G.armor=ARMOR[G.tier];if(TILT.on)TILT.zero=null;PLC.wave=0;PLC.warned=0;WARN.t=0;G.len=waveLen(G.wave);if(from?.left==null)G.left=G.len;IN.fire=false;IN.x=IN.l=IN.r=0;
+ TUNE.play(); Object.assign(G,fresh(),{mode:'play'},from||{});G.ammo=clip();G.armor=ARMOR[G.tier];PLC.wave=0;PLC.warned=0;WARN.t=0;G.len=waveLen(G.wave);if(from?.left==null)G.left=G.len;IN.fire=false;IN.x=IN.l=IN.r=0;
  $('menu').hidden=true;$('hud').hidden=$('pads').hidden=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
 let banner={t:0,a:'',b:''};const say=(a,b='')=>banner={t:1.9,a,b};
 const pop=(x,y,s,h,z=1)=>{const o=G.texts.find(p=>p.s==s);if(o){o.t=min(o.t,.15);return}if(G.texts.length>4)G.texts.shift();G.texts.push({s,h,t:0,l:1.15})};
@@ -42,7 +42,7 @@ const LANES=[-.84,-.42,0,.42,.84],COLS=[-.93,-.62,-.31,0,.31,.62,.93],NC=COLS.le
 // So a hit slows everything down, and form 1 is always a place to recover.
 const flowTo=()=>clamp([0,0,.18,.34,.48,.57,.65,.72,.78][G.tier]+min(.28,G.combo*.007));
 // Stars, fleets and the swarm are long flights, so that there is time to be part of them.
-const waveLen=w=>w%4==0?16:({star:72,battle:64,dyson:64,pulsar:64,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
+const waveLen=w=>w%4==0?16:({star:72,battle:64,dyson:64,pulsar:64,relay:112,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
 const hard=()=>min(1,(G.wave-1)/5+.25)*(.2+.8*G.flow);
 const rockRow=(gap,wide=0)=>COLS.flatMap((u,i)=>abs(i-gap)<=wide?[]:[['rock',u,{sz:.95,r:.14,hp:1}]]);
 const PATS={
@@ -139,24 +139,24 @@ function onNewBeat(n){
  if(G.boss)return bossBeat(G.boss);
  if(G.rest>0){if(--G.rest<=0)nextWave();return}
  if(G.left>0){
-  G.left--;hardBeat();if(!G.q.length&&G.left>=5&&!G.lab?.foe)nextPattern();
+  G.left--;const hy=relayBeat();if(!hy)hardBeat();if(!hy&&!G.q.length&&G.left>=5&&!G.lab?.foe)nextPattern();
   const row=G.q.shift();if(row)sendRow(row);
   // On a quiet beat an aimed rock may keep campers moving. Showers stay pure so that their gap is real.
   if(row&&!row.length&&!PURE[G.lastPat]&&random()<.25+hard())sendRow([['rock',clamp(G.u+rnd(-.1,.1),-1,1),{sz:.9,r:.13,hp:1}]]);
   // From wave 4 a second hunter comes in behind the pattern. It aims at the ship, so moving is always the way out.
   // When it goes very well a third one leads the ship's own movement.
-  if(G.flow>.55&&!PURE[G.lastPat]&&random()<min(.8,G.wave*.16)*G.flow)sendRow([['rock',clamp(G.u+Math.sign(G.v||flip())*rnd(.25,.45),-1,1),{sz:.9,r:.13,hp:1,late:.25}]]);
-  if(row?.length&&!PURE[G.lastPat]&&random()<min(1,(G.wave-1)*.22+.3)*(.1+G.flow))sendRow([['rock',clamp(G.u+rnd(-.15,.15),-1,1),{sz:.9,r:.13,hp:1,late:.5}]]);
+  if(!hy&&G.flow>.55&&!PURE[G.lastPat]&&random()<min(.8,G.wave*.16)*G.flow)sendRow([['rock',clamp(G.u+Math.sign(G.v||flip())*rnd(.25,.45),-1,1),{sz:.9,r:.13,hp:1,late:.25}]]);
+  if(!hy&&row?.length&&!PURE[G.lastPat]&&random()<min(1,(G.wave-1)*.22+.3)*(.1+G.flow))sendRow([['rock',clamp(G.u+rnd(-.15,.15),-1,1),{sz:.9,r:.13,hp:1,late:.5}]]);
   // One power a wave. In wave 1 it comes early and close to the ship, so that everyone meets it.
   if(G.wave==1?G.left==24:G.left==(G.wave%4?22:7))spawn('power',G.wave==1?clamp(G.u+rnd(-.2,.2),-.8,.8):rnd(-.75,.75));
-  if(G.left==52)spawn('power',rnd(-.75,.75));
+  if(G.left==52||G.left==88)spawn('power',rnd(-.75,.75));
   if(G.left==12&&G.wave%2==0)treat(rnd(-.7,.7));
   // A mothership from wave 2 on, and a second one for a ship at its last form.
-  if(G.wave>1&&G.wave%4&&(G.left==48||G.left==20||G.left==9&&G.tier==MAXT)&&G.ents.filter(isMother).length<2)sendMother();
+  if(!hy&&G.wave>1&&G.wave%4&&(G.left==48||G.left==20||G.left==9&&G.tier==MAXT)&&G.ents.filter(isMother).length<2)sendMother();
   // Staying at the last form heats things up: hunters fill the gaps, everything is tougher and a little faster. One hit cools it down.
-  if(G.heat>random())sendRow([['foe',pick(LANES),{sway:.3,late:.5}]]);
-  if(G.heat>.4&&random()<G.heat)sendRow([['rock',clamp(G.u+rnd(-.1,.1),-1,1),{sz:.9,r:.13,hp:1,late:.75}]]);
-  if(G.heat>.7&&random()<.5)sendRow([['rock',clamp(G.u+flip()*rnd(.05,.3),-1,1),{sz:1,r:.14,hp:1,late:.25}]]); // the price of armour and big magazines
+  if(!hy&&G.heat>random())sendRow([['foe',pick(LANES),{sway:.3,late:.5}]]);
+  if(!hy&&G.heat>.4&&random()<G.heat)sendRow([['rock',clamp(G.u+rnd(-.1,.1),-1,1),{sz:.9,r:.13,hp:1,late:.75}]]);
+  if(!hy&&G.heat>.7&&random()<.5)sendRow([['rock',clamp(G.u+flip()*rnd(.05,.3),-1,1),{sz:1,r:.14,hp:1,late:.25}]]); // the price of armour and big magazines
   if(G.left==0){G.q=[];G.wait=0}
  }else if(!G.ents.some(e=>e.z>0)||++G.wait>24){ // the count is a safety net: a wave always ends
   if((G.lab?.place||G.lab?.foe)&&G.wave!=8&&routeOf(G.wave)[0]!='kerr')labEnd(`${G.lab.n}: flown through`);
@@ -266,7 +266,7 @@ function step(dt){
  if(M.drop&&play){G.frenzy=60/M.bpm*8;G.boost=2.4;say('The drop','Double damage');G.shake=.4}
  for(const k of['hit','frenzy','cool','slow'])G[k]=max(0,G[k]-dt);G.shake=max(0,G.shake-dt*1.3);banner.t-=dt;
  if(G.rel>0&&(G.rel-=dt)<=0){G.rel=0;G.ammo=clip();hud()}
- if(play){const x=clamp(IN.x+IN.t+IN.r-IN.l,-1,1);G.v=G.dash>0?G.dir*1.8:lerp(G.v,x*2.1,1-Math.exp(-dt*14));G.dash-=dt;G.inv=max(0,G.inv-dt);
+ if(play){const x=clamp(IN.x+IN.r-IN.l,-1,1);G.v=G.dash>0?G.dir*1.8:lerp(G.v,x*2.1,1-Math.exp(-dt*14));G.dash-=dt;G.inv=max(0,G.inv-dt);
   if(G.dodge>0&&(G.dodge-=dt)<=0){G.dodge=0;const[a,b]=arch(G.u,22*unit);fxRing(a,b,60*unit,190,.45,5)}
   G.heat=G.tier==MAXT&&!G.voy?min(1,G.heat+dt/18):max(0,G.heat-dt/4);if(G.boss?.type=='hole'&&G.boss.t>2)G.u+=clamp(G.boss.u-G.u,-1,1)*dt*(.15+.2*G.boss.stage);
   G.u+=G.v*dt;if(abs(G.u)>1){G.u=clamp(G.u,-1,1);G.v=0}if(auto&&G.ammo<=0&&G.rel<=0)startReload(false,true);if(IN.fire)shoot()}
@@ -306,5 +306,5 @@ function moveShots(dt){
   for(const e of G.ents){if(e.dead||isPick(e)||e===s.last||wall&&e.z>wall.z)continue;
    if(z0<=e.z+.02&&s.z>=e.z-.02&&abs(s.u-e.u)<e.r+.07){if(s.pierce-->0)s.last=e;else s.dead=1;const[x,y,q]=place(e.u,e.z);hitFoe(e,dmg*s.foe,s.hot,x,y,q);break}}
   if(wall&&!s.dead){s.dead=1;const[x,y,q]=place(s.u,wall.z,1);burst(x,y,q*.35,3,200)}
-  if(B&&!s.dead&&z0<=B.z+.03&&s.z>=B.z-.03&&abs(s.u-B.u)<bossW(B,B.type=='hole'?.6:.34)){s.dead=1;hitBoss(B,dmg*s.dmg,s.u,s.h)}
+  if(B&&!s.dead&&z0<=B.z+.03&&s.z>=B.z-.03&&bossD(B,s.u)<bossW(B,B.type=='hole'?.6:.34)){s.dead=1;hitBoss(B,dmg*s.dmg,s.u,s.h)}
   if(s.z>1.1||abs(s.u)>1.2)s.dead=1}}

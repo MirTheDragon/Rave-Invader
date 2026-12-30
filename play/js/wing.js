@@ -35,7 +35,7 @@ function railShot(){const t=G.tier;G.railC=0;G.railT=RAIL.rest[t];G.rail={u:G.u,
  for(const e of G.ents)if(!e.dead&&!isPick(e)&&e.z>.01&&abs(e.u-G.u)<e.r+RAIL.w){const[x,y,q]=place(e.u,e.z);
   if(e.f?.hard){e.dead=1;e.hp=0;G.score+=150;burst(x,y,q*1.4,26,200);fxRing(x,y,150*unit*(.4+q),200,.6,12);boom(e.u,e.z);pop(x,y-30*unit,'SHATTERED +150',190,1)}else hitFoe(e,RAIL.dmg[t],true,x,y,q)}
  for(const b of G.bars)if(abs(b.u-G.u)<BARW+.06){const[x,y,q]=place(b.u,b.z);burst(x,y,q,14,210);b.z=-1}
- if(G.boss&&abs(G.boss.u-G.u)<bossW(G.boss,G.boss.type=='hole'?.6:.42))hitBoss(G.boss,RAIL.dmg[t]*.75,G.u,190)}
+ if(G.boss&&bossD(G.boss,G.u)<bossW(G.boss,G.boss.type=='hole'?.6:.42))hitBoss(G.boss,RAIL.dmg[t]*.75,G.u,190)}
 function stepRail(dt){if(G.tier<RAIL.from){G.railC=0;return}
  if(G.railC>0){G.railC+=dt;if(G.railC>=ARMS.charge)railShot()}else if(G.railT>0&&(G.railT-=dt)<=0){G.railT=0;const[x,y]=arch(G.u,84*unit);pop(x,y,'RAILGUN READY',190,1);fxRing(...arch(G.u,22*unit),90*unit,190,.5,7)}}
 function railHud(){const b=$('rail'),on=G.tier>=RAIL.from;if(b.hidden==on)b.hidden=!on;if(!on)return;const k=1-clamp(G.railT/RAIL.rest[G.tier]),s=G.railT>0?`${Math.ceil(G.railT)}`:'Rail';b.style.setProperty('--k',k.toFixed(2));b.classList.toggle('ready',G.railT<=0);if($('rl').textContent!=s)$('rl').textContent=s}

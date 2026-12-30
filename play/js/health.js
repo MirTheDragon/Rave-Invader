@@ -21,7 +21,7 @@ const voidDone=()=>{if(!G.lab){VOID.n++;voidSave()}};
 
 const HBAR={k:1,B:null,top:0,hit:0,t:0};
 // It has a small canvas of its own, so that it stands still when the picture banks and shakes.
-function drawBossBar(B){const el=$('bb'),W0=min(260,W-250)+8,r=min(2,devicePixelRatio||1);$('game').classList.toggle('boss',!!B&&G.mode=='play');if(!B||G.mode!='play')return;if(HBAR.w!=W0*r){HBAR.w=W0*r;el.width=W0*r;el.height=30*r;el.style.width=W0+'px';HBAR.c=el.getContext('2d')}const c=HBAR.c;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W0,30);
+function drawBossBar(B){const el=$('bb'),W0=min(260,W-250)+8,r=min(2,devicePixelRatio||1);$('game').classList.toggle('boss',!!B&&G.mode=='play');if(!B||G.mode!='play')return;if(HBAR.w!=W0*r){HBAR.w=W0*r;el.width=W0*r;el.height=30*r;el.style.width=W0+'px';HBAR.c=el.getContext('2d')}const c=HBAR.c;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W0,30);if(B.pack)return drawPackBars(B,c,W0);
  const L=layersOf(B),N=L.length,surv=B.def?.survive,f=clamp(B.hp/B.max),dt=clamp(T-HBAR.t,0,.05);HBAR.t=T;
  const pos=surv?N-1+f:f*N,i=clamp(Math.ceil(pos-1e-6)-1,0,N-1),k=f<=0&&!surv?0:pos-i;
  if(HBAR.B!==B){HBAR.B=B;HBAR.k=k;HBAR.top=i;HBAR.hit=0}

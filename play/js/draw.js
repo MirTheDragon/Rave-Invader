@@ -15,7 +15,7 @@ function watchFx(dt){
  if(F.seen.length)for(const e of F.seen)if(e.hp<=0&&e.dead){if(e.kind=='foe'){bleed(e.u,e.z,26,1,1.15);splat(e.u,e.z);flare(e.u,e.z,e.hue,3.4,.35)}const[x,y,k]=place(e.u,e.z),s=(.35+k)*unit;
   fxRing(x,y,95*s,e.hue,.45,13*s);if(I>.5)fxRing(x,y,150*s,e.hue+140,.65,7*s);fxSparks(x,y,11,430*s,e.hue+60)}
  F.seen.length=0;for(const e of G.ents)if(e.kind=='foe'||e.kind=='rock')F.seen.push(e);
- const B=G.boss;if(B&&B.flash===1){bleed(B.u,B.z,5,.9,1.2);const[x,y]=place(B.u,B.z);fxSparks(x+rnd(-30,30)*unit,y+rnd(-30,30)*unit,7,340*unit,T*300)}
+ const B=G.boss;if(B&&B.flash===1){const u=B.hu??B.u;bleed(u,B.z,5,.9,1.2);const[x,y]=place(u,B.z);fxSparks(x+rnd(-30,30)*unit,y+rnd(-30,30)*unit,7,340*unit,T*300)}
  if(F.boss&&!B&&F.boss.hp<=0){bleed(F.boss.u,F.boss.z,130,1.9,1.9);for(const d of[-.6,0,.6])splat(F.boss.u+d,F.boss.z-.1,1.4);flare(F.boss.u,F.boss.z,T*90,6,1);const[x,y]=place(F.boss.u,F.boss.z);for(let i=0;i<5;i++)fxRing(x,y,(120+i*75)*unit,i*70,.6+i*.14,18-i*2);fxSparks(x,y,34,720*unit,T*200)}F.boss=B;
  for(const k of F.cuts)k.t+=dt;F.cuts=F.cuts.filter(k=>k.t<.24);
  for(const p of F.rings)p.t+=dt;F.rings=F.rings.filter(p=>p.t<p.l);

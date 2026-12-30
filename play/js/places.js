@@ -12,37 +12,38 @@ const PLACES={
  quarry:{name:'The quarry',warn:['Singularity under construction','Black hole harvesters at work'],hot:1,clear:.7,bg:.05,land:0,path:[0,1,4]},
  warworlds:{name:'The war worlds',warn:['Moving planets','They have engines. They have guns'],hot:1,clear:.6,bg:.1,land:0,path:[0,1,4]},
  kerr:{name:'The maelstrom',warn:['Spinning singularity','A star is being torn apart'],hot:1,clear:.75,bg:.04,land:0,path:[0,1,4]},
+ relay:{name:'The relay',warn:['Galactic relay ahead','Its guardians are awake'],hot:1,clear:.7,bg:.05,land:0,path:[0,1,4]},
  pulsar:{name:'The lighthouse',warn:['Stellar hazard','Neutron star ahead'],hot:1,clear:.7,bg:.06,land:0,path:[0,1,4]},
  deep:{name:'Open dark',warn:['Leaving charted space','Something large is awake'],clear:0,bg:.6,land:1,path:[0,1,2,3,4,5]},
  hole:{name:'The last horizon',warn:['Singularity approaching','Time shield charging'],hot:1,clear:.55,bg:.1,land:1,path:[0,4]},
  inside:{name:'Inside',warn:['Past the horizon','Nothing leaves'],hot:1,clear:.95,bg:0,land:0,path:[0,4]}};
 const WORLDNAMES=['The Ember World','Violet Frost','The Bone Hive','Stormdeep','The Spore Deep','Black Glass','The Engine World','The Broken Crown','The Drowned World'],NW=WORLDNAMES.length;
 // One entry per wave: place and planet. Every fourth wave is a boss. Between two black holes (quarry, hole, kerr) lie at least three other places.
-const ROUTE=[['orbit',0],['battle'],['quarry'],['ring'],['dyson'],['battle'],['warworlds'],['hole'],['pulsar'],['star'],['unmaker'],['orbit',6],['kerr'],['orbit',7],['orbit',4],['orbit',8],
- ['ring'],['quarry'],['orbit',5],['warworlds'],['star'],['orbit',1],['ring'],['hole'],['battle'],['orbit',2],['unmaker'],['dyson'],['kerr'],['orbit',3],['warworlds'],['deep']],
+const ROUTE=[['orbit',0],['battle'],['quarry'],['ring'],['dyson'],['relay'],['warworlds'],['hole'],['pulsar'],['star'],['unmaker'],['orbit',6],['kerr'],['orbit',7],['orbit',4],['orbit',8],
+ ['ring'],['quarry'],['orbit',5],['warworlds'],['star'],['orbit',1],['relay'],['hole'],['battle'],['orbit',2],['unmaker'],['dyson'],['kerr'],['orbit',3],['warworlds'],['deep']],
 // Later rounds meet the worlds in another order. G.world: the one picked in the menu.
 routeOf=w=>{const r=ROUTE[(w-1)%ROUTE.length];return r[0]!='orbit'?G.world!=null?['orbit',G.world]:r:['orbit',G.world??(r[1]+floor((w-1)/ROUTE.length)*4)%NW]};
-const PLC={now:'deep',next:null,n:0,nn:0,warp:0,q:0,w:{orbit:0,battle:0,star:0,dyson:0,pulsar:0,unmaker:0,ring:0,quarry:0,warworlds:0,kerr:0,hole:0,inside:0,deep:1},warned:0,wave:0,old:null,bg:.6};
+const PLC={now:'deep',next:null,n:0,nn:0,warp:0,q:0,w:{orbit:0,battle:0,star:0,dyson:0,pulsar:0,unmaker:0,ring:0,quarry:0,warworlds:0,kerr:0,relay:0,hole:0,inside:0,deep:1},warned:0,wave:0,old:null,bg:.6};
 function goTo(name,n=0){if(PLC.warp>0||PLC.now==name&&PLC.n==n)return;PLC.next=name;PLC.nn=n;PLC.warp=WARPT;if(PLC.quick){PLC.quick=0;for(const k in PLC.w)PLC.w[k]=min(PLC.w[k],.3);PLC.warp=WARPT*.72}}
 const WARPT=6.5,warpK=()=>PLC.warp>0?sin(PI*(1-PLC.warp/WARPT))**2:0; // 0 to 1 and back
 function makePlaces(){
- makeCosmos();makeDyson();makePulsar();makeUnmaker();makeMega();makePlanet();makeBattle();makeVoyage();BOSS3D.hole=buildHole;
+ makeCosmos();makeDyson();makePulsar();makeHyper();makeUnmaker();makeMega();makePlanet();makeBattle();makeVoyage();BOSS3D.hole=buildHole;
  PLC.old=[...gates,sun];PLC.stars=S3.children.find(o=>o.renderOrder==-4.5&&o.isPoints);PLC.far=S3.children.find(o=>o.renderOrder==-4.6&&o.isPoints)}
 function drawPlaces(dt,v,I){
  const P=PLC,t=G.voy?G.voy.s:G.fall?G.fall.s:null,d=BHdim(t);
  // The route follows the wave. In the menu the game shows itself off.
- if(G.mode=='play'&&P.wave!=G.wave&&!G.voy&&!G.fall){P.wave=G.wave;warnPlace(G.wave);const r=routeOf(G.wave);goTo(r[0],r[1]||0)}
+ if(G.mode=='play'&&P.wave!=G.wave&&!G.voy&&!G.fall){P.wave=G.wave;warnPlace(G.wave);const r=routeOf(G.wave);if(P.now==r[0]&&P.n==(r[1]||0))P.q=0;goTo(r[0],r[1]||0)}
  if(G.mode=='menu'&&(P.now=='deep'||P.now=='inside')&&!P.next)goTo('orbit',0);
  if(P.warp>0){const was=P.warp;P.warp=max(0,P.warp-dt);
   if(P.next&&was>WARPT*.66&&P.warp<=WARPT*.66){P.now=P.next;P.n=P.nn;P.next=null;P.q=0;if(G.mode=='play'&&P.now!='hole'&&!G.boss)say(P.now=='orbit'?WORLDNAMES[P.n%NW]:PLACES[P.now].name,`Wave ${G.wave}`)}}
  const S=PLACES[P.now],go=P.next?0:1;
  for(const k in P.w)P.w[k]=clamp(P.w[k]+((P.now==k&&go?1:0)-P.w[k]>0?dt*.3:-dt*.36));
  BHclear=lerp(BHclear,S.clear,min(1,dt*.6));P.bg=lerp(P.bg,S.bg,min(1,dt*.6));bg.style.opacity=(P.bg*d).toFixed(2);
- const dv=P.w.deep*d;for(const o of P.old)o.visible=dv>.5;const mg=max(P.w.ring,P.w.quarry,P.w.warworlds,P.w.kerr)*d;if(P.shards)P.shards.visible=mg<.05&&!G.boss?.def;P.stars.visible=d>.05&&P.w.star<.6&&P.w.unmaker+P.w.quarry<.6&&(P.w.kerr<.6||P.q<.62||KR.sl>.55)&&P.w.inside<.5;P.far.visible=P.stars.visible;
+ const dv=P.w.deep*d;for(const o of P.old)o.visible=dv>.5;const mg=max(P.w.relay,P.w.ring,P.w.quarry,P.w.warworlds,P.w.kerr)*d;if(P.shards)P.shards.visible=mg<.05&&!G.boss?.def;P.stars.visible=d>.05&&!(P.w.relay>.02&&HY.k>.3)&&P.w.star<.6&&P.w.unmaker+P.w.quarry<.6&&(P.w.kerr<.6||P.q<.62||KR.sl>.55)&&P.w.inside<.5;P.far.visible=P.stars.visible;
  P.land=lerp(P.land??1,S.land*d*go*(G.voy||G.fall?0:1),min(1,dt*1.5));LAND.visible=P.land>.02;LAND.uV.value=P.land;
  // How far into this flight we are, 0 to 1. The star and the swarm move with it.
  if(G.mode=='play'&&!P.next&&P.wave==G.wave)P.q=max(P.q,lerp(P.q,clamp(1-(G.left-1)/G.len),min(1,dt*.8)));
- const near=P.w.dyson>P.w.star;drawCosmos(dt,v,I,max(P.w.star,P.w.dyson)*d,{q:P.q,dyson:near});drawDyson(P.w.dyson*d);drawPulsar(dt,I,P.w.pulsar*d);drawUnmaker(dt,v,I,P.w.unmaker*d);drawEscort(dt);drawRing(dt,v,P.w.ring*d);drawQuarry(dt,I,P.w.quarry*d);drawKerr(dt,I,P.w.kerr*d);drawWarworlds(dt,v,I,P.w.warworlds*d);drawPlanet(dt,v,I,P.w.orbit*d,P.n);drawBattle(dt,v,I,P.w.battle*d);
+ const near=P.w.dyson>P.w.star;drawCosmos(dt,v,I,max(P.w.star,P.w.dyson)*d,{q:P.q,dyson:near});drawDyson(P.w.dyson*d);drawPulsar(dt,I,P.w.pulsar*d);drawHyper(dt,I,P.w.relay*d);drawUnmaker(dt,v,I,P.w.unmaker*d);drawEscort(dt);drawRing(dt,v,P.w.ring*d);drawQuarry(dt,I,P.w.quarry*d);drawKerr(dt,I,P.w.kerr*d);drawWarworlds(dt,v,I,P.w.warworlds*d);drawPlanet(dt,v,I,P.w.orbit*d,P.n);drawBattle(dt,v,I,P.w.battle*d);
  drawApproach(P.w.hole,P.q);drawVoyage(dt,I,t);runWarn(dt);
  // The shield: on for the whole voyage, and a faint skin while the ship's own shield is charged.
  G.vhit=max(0,(G.vhit||0)-dt*1.6);const on=G.mode=='play',w=G.voy||G.fall?clamp(t*1.5)*clamp((34-t)*1.6):G.tier>=DEF.shd.tier&&G.def.shd<=0?.22:0;
@@ -123,19 +124,7 @@ function drawDefences(dt){
  // One short bar for each defence the ship has, above the dodge bar.
  const x0=min(W*.28,150)-81,w=50;Object.keys(DEF).forEach((k,i)=>{const D=DEF[k];if(G.tier<D.tier)return;const q=1-G.def[k]/D.rest,x=x0+i*(w+6),y=H-152;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*q),4,2);c.globalAlpha=q<1?.5:1;c.fillStyle=D.c;c.fill();c.globalAlpha=1})}
 
-/* Tilt steering, for phones. Whatever angle the phone is held at when a run starts counts as straight ahead. */
-const TILT={on:false,zero:null,seen:false};
-addEventListener('deviceorientation',e=>{if(e.gamma==null||!TILT.on)return;TILT.seen=true;const o=screen.orientation?.angle??window.orientation??0,g=o==90?e.beta:o==270||o==-90?-e.beta:e.gamma;if(TILT.zero==null)TILT.zero=g;
- const d=clamp(g-TILT.zero,-40,40);IN.t=abs(d)<1.5?0:clamp((d-Math.sign(d)*1.5)/17,-1,1)});
-const tiltLabel=s=>{$('tilt').textContent='Tilt steering: '+(s||(TILT.on?'On':'Off'));$('tilt').setAttribute('aria-pressed',TILT.on)};
-async function tiltOn(ask){
- try{if(ask){store.set('ri-tilt','1');const p=await window.claude?.use?.('permissions');if(p)await p.request(['motion']);if(window.DeviceOrientationEvent?.requestPermission&&await DeviceOrientationEvent.requestPermission()!='granted')throw 0}
-  TILT.on=true;TILT.zero=null;tiltLabel();setTimeout(()=>{if(TILT.on&&!TILT.seen){TILT.on=false;IN.t=0;tiltLabel('Not on this device')}},ask?1500:4000)}
- catch{TILT.on=false;tiltLabel('Not available here')}}
-$('tilt').onclick=()=>{if(TILT.on){TILT.on=false;IN.t=0;store.set('ri-tilt','0');tiltLabel()}else tiltOn(true)};
-if(matchMedia('(pointer:coarse)').matches){$('tilt').hidden=false;if(store.get('ri-tilt')=='1')tiltOn(false)}
-
 /* Shortcuts for testing: a row of places in the menu, and keys 1 to 9 and 0 on a computer. */
-const JUMP=[['Planet',1],['Fleet battle',2],['Star',10],['Mothership',6,21],['Dyson swarm',5],['Black hole',8,9],['New universe',8,0],['Big bang',8,0],['Neutron star',9],['Stellar deconstructor',11],['Ringworld',4],['Black hole quarry',3],['War worlds',7],['Spinning black hole',13],['Open dark',32],...WORLDNAMES.slice(1).map((n,i)=>[n,1,null,i+1])];
+const JUMP=[['Planet',1],['Fleet battle',2],['Star',10],['Mothership',2,21],['Dyson swarm',5],['Black hole',8,9],['New universe',8,0],['Big bang',8,0],['Galactic relay',6],['Neutron star',9],['Stellar deconstructor',11],['Ringworld',4],['Black hole quarry',3],['War worlds',7],['Spinning black hole',13],['Open dark',32],...WORLDNAMES.slice(1).map((n,i)=>[n,1,null,i+1])];
 function jump(i){const j=JUMP[i];if(!j)return;PLC.warp=0;PLC.next=null;PLC.wave=0;PLC.quick=1;BHsky=0;const w=j[1];begin({wave:w,tier:w==8?6:5,...j[2]==null?{}:{left:j[2]},...j[3]?{world:j[3]}:{}});if(w==8)G.wait=24;if(i==6||i==7){G.wait=0;PLC.wave=8;PLC.warned=8;PLC.now='hole';for(const k in PLC.w)PLC.w[k]=0;startVoyage();if(i==7)G.voy.t=15.5}}
 addEventListener('keydown',e=>{const n=+e.key;if(n>=1&&n<=9&&G.mode!='play'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)labPlay(LABS[0][1][n-1])});
