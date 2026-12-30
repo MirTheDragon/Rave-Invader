@@ -85,7 +85,11 @@ function makeRoad(){
  const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-2;S3.add(o);makeEdges()}
 /* The edges of the road: a ribbon of rainbow light on each side, outside the bars. The colours lie side by side, sway, and flow along with the road.
    Both ribbons are the live waveform of the music: they swing sideways and rise along it like the line of an oscilloscope, small at the ship and
-   wider further out. The bass makes the ribbon wider, every beat makes it swell and sends a bright stretch down it. */
+   wider further out. The bass makes the ribbon wider, every beat makes it swell and sends a bright stretch down it.
+   The ribbon itself is only a soft glow. On it lie the pixels: blocks like those of the music bars, six strips of them. Every strip flows at a
+   speed of its own, so they slip past each other, each block sits on its own step of the wave, and each one fades in and out by itself and with
+   the note of its strip. Further out they let go of the ribbon and float up. */
+const EPX={L:2.1,N:50,S:6},PXU={value:0};// PXU: 0 in the picture itself, above that in the sharp pass over the blur
 const WAVE={n:128,data:new Uint8Array(128).fill(128),y:new Float32Array(128),buf:new Float32Array(8192),pk:.05,tex:null,amp:{value:0}};
 function runWave(dt){const W=WAVE,n=W.n,live=(M.mic||TUNE.live())&&M.an&&!M.silent,k=1-Math.exp(-dt*26);let top=0;
  if(live){const b=W.buf;const an=(M.mic?M.an8:TUNE.an8)||M.an,L=min(8192,an.fftSize),st=L>4000?34:8,lo=L-n*st-st-60;an.getFloatTimeDomainData(b);/* starts where the wave crosses zero on its way up, so that the line stands and dances instead of flickering */let s=0,q=0;for(let i=60;i<lo;i+=3){let a=0,z=0;for(let j=0;j<60;j+=6){a+=b[i-j];z+=b[i+j]}if(a<0&&z>0&&z-a>q){q=z-a;s=i}}
@@ -97,7 +101,21 @@ function makeEdges(){const wt=WAVE.tex=new THREE.DataTexture(WAVE.data,WAVE.n,1,
  fragmentShader:`varying vec3 q;varying float vW;uniform float uRoad,uBp,uHit[9],uOct[9],uChg;${GLSL_LIT}${HGLSL}void main(){float x=q.x,z=q.y-uRoad,d=9.-q.y,id=floor(x*9.),n=spec(d*.8,.06+id*.10),w=fract(uBp*.5-d*.012),run=exp(-w*5.);
   float k=clamp(x*1.12+.07*sin(z*.16+uT)+.04*sin(z*.41),0.,1.);float oc=uOct[int(clamp(id,0.,8.))],hh=uHit[int(clamp(id,0.,8.))];vec3 r=pow(warm(k),vec3(.8)),c=r*(.16+.10*uBeat+.70*n+.45*run+.30*oc+.75*hh*(.5+.5*sin(q.y*.35+id*1.7))+.35*uChg);
   float lf=abs(fract(x*9.)-.5)*2.,ln=mix(.30+.95*exp(-lf*lf*3.5),.8,clamp(fwidth(x)*9.,0.,1.)),ds=.8+.2*smoothstep(.2,.6,.5+.5*sin(z*1.3+id*2.));c*=ln*ds;c+=vec3(1.)*exp(-pow((x-.07)*22.,2.))*(.25+.5*run+.8*abs(vW));c*=.80+.55*uBeat+.35*abs(vW);
-  c*=smoothstep(0.,.05,x)*pow(1.-smoothstep(.55,1.,x),1.4)*smoothstep(-106.,-50.,q.y)*smoothstep(8.,1.,q.y);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.renderOrder=-1.7;U3.edge=o}
+  c*=.40*(.45+.55*sin(z*.11+uT*.7)*sin(z*.047-uT*.4)+.25*run);c*=smoothstep(0.,.05,x)*pow(1.-smoothstep(.55,1.,x),1.4)*smoothstep(-106.,-50.,q.y)*smoothstep(8.,1.,q.y);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.renderOrder=-1.7;U3.edge=o;
+ const {L,N,S}=EPX,px=new THREE.Mesh(instanced(new THREE.PlaneGeometry(1,1),N*S*2,i=>{const k=i%(S*2);return[k%2?1:-1,k>>1,N-1-floor(i/(S*2))]},3),mat({...MGglow,uniforms:{...o.material.uniforms,uPx:PXU},
+ vertexShader:`attribute vec3 aI;uniform float uPx,uRoad,uBass,uBeat,uWa,uT,uBp;uniform float uOct[9],uHit[9];uniform sampler2D uW;varying vec2 q;varying vec4 k;${BEND}${HGLSL}float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){q=position.xy;float s=aI.y,x=(s+.5)/${S}.,F=(uRoad+uT*(1.+5.*fract(s*.382+.1)))/${L.toFixed(2)},id=aI.z+floor(F),d=(aI.z+1.-fract(F))*${L.toFixed(2)}-6.;
+  float h=h1(vec2(mod(id,997.),s+aI.x*3.)),h2=fract(h*37.7),wd=.40+.06*uBass+.06*uBeat;int o=int(min(s,8.));
+  float n=spec(max(0.,d)*.8,.06+s*.15),run=exp(-5.*fract(uBp*.5-max(0.,d)*.012));
+  float wv=(texture2D(uW,vec2(clamp(d/64.,.004,.996),.5)).r*2.-1.)*uWa*(.35+.65*smoothstep(2.,22.,d))*smoothstep(-3.,2.,d);
+  // see-through by its own slow breath, by clumps that drift down the strip, and by the note it listens to
+  float br=.5+.5*sin(uT*(.7+2.4*h2)+h*40.),cl=.5+.5*sin(id*.31+s*.9-uT*1.7)*sin(id*.083-uT*.6+s*.35),al=mix(.10,1.,br*br)*mix(.25,1.,cl)*(.40+.55*n+.45*uOct[o]+.6*uHit[o])+.55*run*h;
+  float go=step(.62,h2)*x*x,lift=go*(.25+1.5*h*(.4+uOct[o]))*(.6+.5*br);al*=1.-.55*x*x;
+  float a=aI.x*(1.262+(x+go*.10)*wd+wv*.10+position.x*aI.x*wd/${S}.*(.80+.22*uHit[o]))*${WK.toFixed(4)},z=d+position.y*${L.toFixed(2)}*mix(.62,.86,h);
+  vec3 B=bendF(z),S=surf(a+B.z,.12+.55*x*x+max(0.,.9*uWa*smoothstep(0.,12.,d)+wv*1.7)+lift);
+  k=vec4(clamp(x*1.05+.10*sin(id*.13+uT*.5)+.10*(h-.5),0.,1.),al*smoothstep(-6.,-1.,d)*smoothstep(${(L*N-6).toFixed(1)},${(L*N*.55).toFixed(1)},d),run,h);
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(roadP(S.xy,z),-z,1.);if(uPx>0.)k.y*=uPx*smoothstep(3.,11.,d);if(k.y<.02)gl_Position=vec4(2.,2.,2.,1.);}`,
+ fragmentShader:`varying vec2 q;varying vec4 k;${GLSL_LIT}void main(){vec2 e=.5-abs(q),w=max(fwidth(q),1e-4);float rim=1.-smoothstep(1.,2.4,min(e.x/w.x,e.y/w.y));vec3 c=pow(warm(k.x),vec3(.8))*(.62+.38*uBeat+.5*rim)+vec3(1.)*(rim*.20+.35*k.z*step(.8,k.w));c*=min(1.5,k.y*1.5);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));px.frustumCulled=false;px.renderOrder=-1.65;U3.px=px;o.add(px)}
 const instanced=(geo,n,fill,size)=>{const g=new THREE.InstancedBufferGeometry();g.index=geo.index;g.setAttribute('position',geo.attributes.position);if(geo.attributes.normal)g.setAttribute('normal',geo.attributes.normal);if(geo.attributes.uv)g.setAttribute('uv',geo.attributes.uv);
  const a=new Float32Array(n*size);for(let i=0;i<n;i++)fill(i).forEach((v,k)=>a[i*size+k]=v);g.setAttribute('aI',new THREE.InstancedBufferAttribute(a,size));g.instanceCount=n;return g};
 const add3=(g,m)=>{const o=new THREE.Mesh(g,m);o.frustumCulled=false;S3.add(o);return o};
@@ -245,4 +263,6 @@ function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I
   const o=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);o.frustumCulled=false;MB.s.add(o)}
  if(MB.t.width!=s.x||MB.t.height!=s.y)MB.t.setSize(s.x,s.y);
  const h=VW.ay-VW.vy,x=vx+VW.ox+h*sin(VW.tilt),y=VW.ay-h*cos(VW.tilt),[sx,sy]=arch(G.u,22*unit);MB.u.uC.value.set(x/W,1-y/H);MB.u.uP.value.set(sx/W,1-sy/H);MB.u.uA.value=W/H;MB.u.uSz.value=VW.p*1.15/H;MB.u.uK.value=k*(.30+.06*M.pulse);MB.u.uE.value=ke*(.26+.07*M.pulse);
- R3.setRenderTarget(MB.t);R3.clear();R3.render(S3,cam);R3.setRenderTarget(null);R3.render(MB.s,MB.cam)}
+ R3.setRenderTarget(MB.t);R3.clear();R3.render(S3,cam);R3.setRenderTarget(null);R3.render(MB.s,MB.cam);
+ // The pixels of the road's edge once more, sharp over their own streaks: the blur would melt them into lines.
+ const p=U3.px;if(p&&p.parent.visible&&U3.edge.parent==S3){const ac=R3.autoClear;R3.autoClear=false;p.layers.enable(1);cam.layers.set(1);PXU.value=clamp(max(k,ke*.8)*1.6);R3.render(S3,cam);cam.layers.set(0);PXU.value=0;R3.autoClear=ac}}

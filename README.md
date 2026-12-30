@@ -96,6 +96,7 @@ Move when you see red embers in your lane. **Previews** on the start screen lets
 
 ## Latest versions
 
+- **5.0** install as an app, share button, pixel rainbow edge
 - **4.9** Fairer small black holes: marked lanes, fewer, less damage
 - **4.8** Stacked boss health bars, a sunny coast launch, rails on the slowest bass pulse.
 - **4.7** QR code on the pause screen, and a much smaller one-file package.

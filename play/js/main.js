@@ -67,3 +67,11 @@ const hot=window.claude?.hot,boot=d=>{init3();resize();if(d&&d.score>0){Object.a
 hot?.snapshot?.(()=>G.mode=='play'||G.mode=='pause'?{score:G.score,lives:G.lives,wave:G.wave,tier:G.tier,left:max(8,G.left)}:{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.__ri={HEAR,G,M,IN,FOES,spawn,begin};
+
+/* Share: the QR code to hold up to a friend, and the link for the phone's own share menu. Where there is none, the link is copied. */
+{const d=$('shr'),L='https://is.gd/raveinvader',b=$('shgo'),say=t=>{b.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>b.textContent='Share the link',2600)};
+ $('share').addEventListener('click',()=>{if(!$('shq').firstChild)$('shq').append($('qr').querySelector('svg').cloneNode(true));b.textContent='Share the link';d.showModal()});
+ $('shx').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const k of['keydown','pointerdown'])d.addEventListener(k,e=>e.stopPropagation());
+ const copy=async()=>{try{await navigator.clipboard.writeText(L);return true}catch{}const t=document.createElement('textarea');t.value=L;t.style.cssText='position:fixed;opacity:0';d.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();return ok};
+ b.addEventListener('click',async()=>{if(navigator.share)try{return await navigator.share({title:'Rave Invader',text:'Fly to your own music:',url:L})}catch(e){if(e.name=='AbortError')return}
+  if(await copy())say('Link copied');else{getSelection().selectAllChildren($('shl'));say('Copy the link above')}})}
