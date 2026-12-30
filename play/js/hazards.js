@@ -1,16 +1,22 @@
 /* ---------- HAZARDS: things that can only be flown around ----------
    Micro singularities pull at the ship and swallow shots. Shipwrecks hang round the black hole, locked in time: they stand still,
-   lurch forward on the beat, and stand still again. Neither can be shot, cut or crushed. */
-const MICRO={n:'micro',pts:0,hp:1e9,hard:1,sway:()=>0,build:()=>buildMicro()},WRECK={n:'wreck',pts:0,hp:1e9,hard:1,sway:()=>0,build:()=>buildWreck()};
+   lurch forward on the beat, and stand still again. Neither can be shot, cut or crushed.
+   Both are fair warning first: the lane is marked and the thing opens far away, and only then does it come. They fly as
+   fast as the ship's own pace makes them. HAZ: seconds of warning, what a hit takes from the time shield, and how hard a hole pulls. */
+const HAZ={warn:1.4,micro:11,wreck:14,rock:7,pull:.42};
+const hazAI=(e,dt,sp)=>{if(e.t0<HAZ.warn&&e.from==null)e.z=min(e.z,1);else e.z-=dt*sp*e.spd*(e.f===WRECK?lockRate():1)};
+const MICRO={n:'micro',pts:0,hp:1e9,hard:1,ai:hazAI,sway:()=>0,build:()=>buildMicro()},WRECK={n:'wreck',pts:0,hp:1e9,hard:1,ai:hazAI,sway:()=>0,build:()=>buildWreck()};
 const lockRate=()=>{const f=G.ph-floor(G.ph);return f<.3?2.4:.4}; // averages one, so a wreck still arrives when it should
-function sendMicro(u,z=1.05,o={}){const e=spawn('foe',clamp(u,-.95,.95),z,MICRO);Object.assign(e,{r:.15,sway:0,spd:.9,sz:rnd(.9,1.15)},o);return e}
-function sendWreck(u,z=1.05,from){const e=spawn('foe',clamp(u,-.85,.85),z,WRECK);Object.assign(e,{r:.23,sway:0,spd:.8,tilt:rnd(-1,1)});if(from!=null)e.from=from;return e}
+function sendMicro(u,z=1.05,o={}){const e=spawn('foe',clamp(u,-.95,.95),z,MICRO);Object.assign(e,{r:.13,sway:0,spd:.9,sz:rnd(.9,1.1),mk:.15},o);return e}
+function sendWreck(u,z=1.05,from){const e=spawn('foe',clamp(u,-.85,.85),z,WRECK);Object.assign(e,{r:.23,sway:0,spd:.8,tilt:rnd(-1,1),mk:.23});if(from!=null)e.from=from;return e}
 // A field of holes with a way through that wanders from side to side, two beats at a time.
 function microField(n){const V=G.voy;V.gap=clamp((V.gap??3)+pick([-2,-1,1,2]),0,NC-1);const free=COLS.map((_,i)=>i).filter(i=>abs(i-V.gap)>1).sort(()=>random()-.5);
- if(n%8==0){const s=flip(),c=COLS[free[0]];for(const k of[0,PI])sendMicro(c,1.05,{sz:.75,r:.12,path:e=>sin(e.t0*2.2*s+k)*.2})} // a pair that circles itself
- else free.slice(0,n%4==0?1:2).forEach((i,j)=>sendMicro(COLS[i],1.05+j*.06))}
-const microPull=dt=>{for(const e of G.ents)if(e.f===MICRO&&e.z>-.03&&e.z<.3&&!e.touched){const d=e.u-G.u,a=abs(d);if(a>.02&&a<.6)G.u+=Math.sign(d)*dt*.42*(1-a/.6)*(1-e.z/.3)*e.sz}};
-function shieldWear(e){const V=G.voy,w=e?.f===WRECK?24:e?.f===MICRO?20:10,was=V.hp;V.hp=max(0,V.hp-w);V.calm=0;const[x,y]=arch(G.u,64*unit);
+ if(G.ents.filter(e=>e.f===MICRO&&!e.touched).length>2)return; // never more than four in the sky
+ const k=V.mic=(V.mic??-1)+1;
+ if(k%4==3){const s=flip(),c=clamp(COLS[free[0]],-.7,.7);for(const k of[0,PI])sendMicro(c,1,{sz:.72,r:.10,mk:k?0:.29,path:e=>sin(e.t0*1.3*s+k)*.18})} // a pair that circles itself
+ else free.slice(0,k%4==1&&V.t<35?2:1).forEach(i=>sendMicro(COLS[i],1))}
+const microPull=dt=>{for(const e of G.ents)if(e.f===MICRO&&e.z>-.03&&e.z<.3&&!e.touched){const d=e.u-G.u,a=abs(d);if(a>.02&&a<.6)G.u+=Math.sign(d)*dt*HAZ.pull*(1-a/.6)*(1-e.z/.3)*e.sz}};
+function shieldWear(e){const V=G.voy,w=e?.f===WRECK?HAZ.wreck:e?.f===MICRO?HAZ.micro:HAZ.rock,was=V.hp;V.hp=max(0,V.hp-w);V.calm=0;const[x,y]=arch(G.u,64*unit);
  if(V.hp<=0){V.ice=.001;G.shake=.5;IN.fire=false;fxRing(x,y,260*unit,195,1.2,10);say('Time shield gone','Freezing');try{navigator.vibrate?.([60,40,160])}catch{}}
  else pop(x,y,was>25&&V.hp<=25?'TIME SHIELD FAILING':`TIME SHIELD -${w}%`,V.hp<=25?10:190,.9);hud()}
 // Without the shield, time stops for the ship: everything slows to a standstill, frost closes in, and then it is over.
@@ -35,7 +41,7 @@ let HZm;function buildMicro(){
   vec2 q=vec2(p.x,p.y/.24+.25);float R=length(q),d=smoothstep(1.15,1.45,R)*(1.-smoothstep(1.85,2.45,R));
   if(p.y<.02||r>1.){float s=.55+.45*sin(atan(q.y,q.x)*4.+R*9.-uT*8.);c=mix(c,mix(vio,vec3(.9,.96,1.),1.-smoothstep(1.2,2.2,R))*(.5+.6*s),d*.9);a=max(a,d);}
   gl_FragColor=vec4(min(c,vec3(1.)),clamp(a,0.,1.));}`}),obj=new THREE.Mesh(HZm,m);obj.renderOrder=2;const g=new THREE.Group();g.add(obj);
- return{obj:g,update(t,b,h,hurt,e){obj.scale.setScalar(2.05*(e?.sz||1)*(1+.06*b));obj.rotation.z=.25*sin(t*.7);obj.position.y=.25}}}
+ return{obj:g,update(t,b,h,hurt,e){obj.scale.setScalar(2.05*(e?.sz||1)*(1+.06*b)*(e?.f===MICRO?.3+.7*mgS(e.t0/HAZ.warn):1));obj.rotation.z=.25*sin(t*.7);obj.position.y=.25}}}
 
 /* A wreck: a hull broken in two, bare ribs between the halves, and an explosion that stopped halfway. aG: 0 hull, 1 fire. */
 let HZw;function wreckGeo(){

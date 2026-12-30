@@ -102,8 +102,10 @@ function makeStrikes(){const V=`uniform vec4 uL,uS;uniform float uT,uBeat;varyin
    void main(){float s=sin(q.x*3.1416),n=n2(vec2(q.x*9.,vz*.55+uT*22.)),m=n2(vec2(q.x*17.-uT*6.,vz*1.3+uT*37.));float core=pow(s,3.)*(.5+.6*n),v=pow(max(0.,n*m*2.2-.35),1.5)*1.6;
    vec3 c=hh(uH+.05*n)*(.28+v+core*.7)+vec3(1.)*pow(core,2.2)*(uS.w>.5?.35:.8);float e=smoothstep(0.,.05,q.y)*smoothstep(1.,.8,q.y);gl_FragColor=vec4(c*uS.y*e,1.);}`}));
   mk.visible=bm.visible=false;mk.renderOrder=1;bm.renderOrder=3;TI.mesh.push({mk,bm,u})}}
-function drawStrikes(){const B=G.boss,L=B?.def?B.st:[];const used=new Set();
- TI.mesh.forEach((m,i)=>{const s=L[i];if(!s||s.p==null||s.p<0){m.mk.visible=m.bm.visible=false;return}const u=m.u,far=DEPTH*B.def.vz,p=s.p,go=p-1,front=far*(1-clamp(go)),gone=p>=2?clamp((s.k||0)>=1?((G.ph-s.b-s.delay-s.warn-s.fly)/s.hold-1)/.8:0):0;
+// Holes and wrecks have no boss, but their lanes are marked the same way, from the moment they open until they are past.
+const hazMarks=()=>{const L=[];for(const e of G.ents)if(e.mk&&!e.dead&&!e.touched&&e.z>.02&&e.f?.ai===hazAI&&L.length<NST)L.push({haz:e,w:e.mk,u:e.path?e.u0:e.u,p:clamp(.25+.2*min(1,e.t0/HAZ.warn)+.55*(1-e.z),0,1)});return L};
+function drawStrikes(){const B=G.boss,L=B?.def?B.st:B?[]:hazMarks();const used=new Set();
+ TI.mesh.forEach((m,i)=>{const s=L[i];if(!s||s.p==null||s.p<0){m.mk.visible=m.bm.visible=false;return}if(s.haz){m.bm.visible=false;m.mk.visible=true;m.u.uM.value.set(s.u,s.w,-4,max(1,DEPTH*s.haz.z));m.u.uN.value.set(s.p,1.5*clamp(s.haz.t0*3),0,0);return}const u=m.u,far=DEPTH*B.def.vz,p=s.p,go=p-1,front=far*(1-clamp(go)),gone=p>=2?clamp((s.k||0)>=1?((G.ph-s.b-s.delay-s.warn-s.fly)/s.hold-1)/.8:0):0;
   u.uH.value=s.hue;m.mk.visible=p<2;m.bm.visible=p>1&&(s.kind=='beam'||s.kind=='wave');
   {const c=(s.u+s.u1)/2,w=abs(s.u1-s.u)/2+s.w;u.uM.value.set(c,w,-4,far);u.uN.value.set(min(1,p),p>1?.55:1,0,0)}
   if(m.bm.visible){if(s.kind=='beam')u.uL.value.set(s.x??s.u,s.w*(1-gone),p<2?front:-6,far);else{const z=p<2?front:-(p-2)*far*s.fly;u.uL.value.set(s.x??s.u,s.w,z-2,z+9)}u.uS.value.set(1,1-gone,s.tall,s.kind=='wave'?1:0);}

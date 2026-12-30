@@ -83,9 +83,9 @@ function stepVoyage(dt){const V=G.voy;V.t+=dt;if(!V.ice&&(V.calm+=dt)>4)V.hp=min
  V.s=vTime(V.t);
  if(V.s>15&&!V.bang){V.bang=1;G.shake=.9;G.vhit=1}
  if(V.t>=VEND){G.voy0=Math.round(V.hp);G.voy=null;BHsky=1;G.universe++;G.bossDone=true;G.score+=2000+G.voy0*20;G.lives=min(MAXL,G.lives+1);nextWave()}}
-function voyageBeat(n){const t=G.voy.t;if(t>1&&t<15&&n%4==1){sendWreck(rnd(-.8,.8));if(t>6&&n%8==1)sendWreck(clamp(G.u+rnd(-.12,.12),-.8,.8),1.18)}
- if(t>16.8&&t<35&&n%2==0)microField(n);
- if(t>40&&t<54&&n%8==2)microField(n);
+function voyageBeat(n){const t=G.voy.t;if(t>1&&t<13&&n%6==1){sendWreck(rnd(-.8,.8));if(t>7&&n%12==1)sendWreck(clamp(G.u+rnd(-.12,.12),-.8,.8))}
+ if(t>16.8&&t<34&&n%6==0)microField(n);
+ if(t>40&&t<52&&n%12==0)microField(n);
  if(t>6&&t<14.5&&n%4==3)sendRow([['rock',clamp(G.u+rnd(-.3,.3),-1,1),{sz:rnd(.7,1.3),r:.14,hp:1}],['rock',rnd(-.95,.95),{sz:rnd(.6,1.2),r:.13,hp:1}]]);
  if(t>32&&t<54&&n%4==0)sendRow([[random()<.5?'foe':'rock',rnd(-.8,.8),{sz:1,r:.14,hp:1}]])}
 
