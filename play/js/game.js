@@ -13,7 +13,7 @@ const fresh=()=>({mode:'menu',score:0,lives:4,wave:1,left:32,len:32,combo:0,ammo
 const G={...fresh(),best:+(store.get('ri-best')||0)};
 const IN={l:0,r:0,x:0,fire:false};
 function begin(from){
- TUNE.play(); Object.assign(G,fresh(),{mode:'play'},from||{});G.ammo=clip();G.armor=ARMOR[G.tier];PLC.wave=0;PLC.warned=0;WARN.t=0;G.len=waveLen(G.wave);if(from?.left==null)G.left=G.len;IN.fire=false;IN.x=IN.l=IN.r=0;
+ TUNE.play(); Object.assign(G,fresh(),{mode:'play',mix:from?.wave!=null?null:[]},from||{});G.ammo=clip();G.armor=ARMOR[G.tier];PLC.wave=0;PLC.warned=0;WARN.t=0;G.len=waveLen(G.wave);if(from?.left==null)G.left=G.len;IN.fire=false;IN.x=IN.l=IN.r=0;
  $('menu').hidden=true;$('hud').hidden=$('pads').hidden=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
 let banner={t:0,a:'',b:''};const say=(a,b='')=>banner={t:1.9,a,b};
 const pop=(x,y,s,h,z=1)=>{const o=G.texts.find(p=>p.s==s);if(o){o.t=min(o.t,.15);return}if(G.texts.length>4)G.texts.shift();G.texts.push({s,h,t:0,l:1.15})};
@@ -42,7 +42,7 @@ const LANES=[-.84,-.42,0,.42,.84],COLS=[-.93,-.62,-.31,0,.31,.62,.93],NC=COLS.le
 // So a hit slows everything down, and form 1 is always a place to recover.
 const flowTo=()=>clamp([0,0,.18,.34,.48,.57,.65,.72,.78][G.tier]+min(.28,G.combo*.007));
 // Stars, fleets and the swarm are long flights, so that there is time to be part of them.
-const waveLen=w=>w%4==0?16:({star:72,battle:64,dyson:64,pulsar:64,relay:112,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
+const waveLen=w=>w%4==0&&(!G.mix||['orbit','deep','hole'].includes(routeOf(w)[0]))?16:({star:72,battle:64,dyson:64,pulsar:64,relay:112,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
 const hard=()=>min(1,(G.wave-1)/5+.25)*(.2+.8*G.flow);
 const rockRow=(gap,wide=0)=>COLS.flatMap((u,i)=>abs(i-gap)<=wide?[]:[['rock',u,{sz:.95,r:.14,hp:1}]]);
 const PATS={
@@ -98,7 +98,7 @@ const BOSSES=[
  B=>['STROBE LASH',[[0],[0],[0]],{path:()=>sin(G.ph*PI/3)*.6}]]}];
 // Which boss ends which wave, smallest to biggest. To take one out, delete its entry. After wave 16 it starts again, and from then on the titans come back unchained.
 const RUN=[,'','ball','ripjaw','widow1','cube','hive','litany','void','throne','mandate','uninvited','gate','vesper','concord','queen','god',
- 'brood','hydra','wreck','choir','twins','scourge','metronome','void','shell','conductor','echo','wyrm','vesper','sub','leech','god'],bossOf=w=>w==1?'':RUN[(w-1)%32+1]||'ball';
+ 'brood','hydra','wreck','choir','twins','scourge','metronome','void','shell','conductor','echo','wyrm','vesper','sub','leech','god'],bossOf=w=>G.mix?mixAt(w).b:w==1?'':RUN[(w-1)%32+1]||'ball';
 function startBoss(){
  const type=bossOf(G.wave),t=titanOf(type);if(type=='void')return startFall();if(t)return titanStart(t);
  const d=BOSSES.find(d=>d.type==type)||BOSSES[0],hp=(95+G.wave*11)*(d.type=='hydra'?.7:1)*(1+max(0,G.tier-3)*.18+G.heat*.7);
@@ -162,7 +162,7 @@ function onNewBeat(n){
   if((G.lab?.place||G.lab?.foe||G.lab?.al)&&G.wave!=8&&routeOf(G.wave)[0]!='kerr')labEnd(`${G.lab.n}: flown through`);
   else if(bossOf(G.wave)&&!G.bossDone&&!G.lab?.tr)startBoss();
   else{G.rest=8;const gift=100*G.wave;G.score+=gift;G.ammo=clip();G.rel=0;say('Wave clear',`+${gift}. Do not rest.`);if(G.lives==1&&G.wave<6)G.regen=max(G.regen,.7);warnPlace(G.wave+1);hud()}}}
-function nextWave(){if(G.lab&&!(G.lab.tr&&G.wave==G.lab.tr))return labEnd(`${G.lab.n}: done`);G.world=null;for(const e of G.ents)if(isMother(e))e.gone=1;G.wave++;G.left=G.len=waveLen(G.wave);G.q=[];G.wait=G.rest=0;G.bossDone=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
+function nextWave(){if(G.lab&&!(G.lab.tr&&G.wave==G.lab.tr))return labEnd(`${G.lab.n}: done`);G.world=null;for(const e of G.ents)if(isMother(e))e.gone=1;G.wave++;G.left=G.len=waveLen(G.wave);if(G.mix&&routeOf(G.wave)[0]=='hole')G.left=G.len=16;G.q=[];G.wait=G.rest=0;G.bossDone=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
 // Phones and rooms add delay, so this window is a little wider than onBeat().
 const inGroove=()=>{const p=((M.pos%1)+1)%1;return onBeat()||p<.26||p>.78};
 /* The guns play a groove. Every form has a few strong main guns in the middle, and each upgrade stacks weaker ones on towards the wing tips.

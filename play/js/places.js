@@ -22,7 +22,17 @@ const WORLDNAMES=['The Ember World','Violet Frost','The Bone Hive','Stormdeep','
 const ROUTE=[['orbit',0],['battle'],['quarry'],['ring'],['dyson'],['relay'],['warworlds'],['hole'],['pulsar'],['star'],['unmaker'],['orbit',6],['kerr'],['orbit',7],['orbit',4],['orbit',8],
  ['ring'],['quarry'],['orbit',5],['warworlds'],['star'],['orbit',1],['relay'],['hole'],['battle'],['orbit',2],['unmaker'],['dyson'],['kerr'],['orbit',3],['warworlds'],['deep']],
 // Later rounds meet the worlds in another order. G.world: the one picked in the menu.
-routeOf=w=>{const r=ROUTE[(w-1)%ROUTE.length];return r[0]!='orbit'?G.world!=null?['orbit',G.world]:r:['orbit',G.world??(r[1]+floor((w-1)/ROUTE.length)*4)%NW]};
+// A real run draws its own order, new every time: G.mix holds one entry per wave, {r: place, b: boss}, and grows as you fly. Previews use the fixed lists.
+// Rules: at least three other places between two black holes, no place twice in a short while, the two you dive into never before wave 5, and bosses that grow with the waves.
+HOLE3={quarry:1,hole:1,kerr:1},BOSSRANK={cube:3,hive:4,litany:4,widow1:4,wyrm:6,gate:6,throne:5,mandate:6,uninvited:6,choir:7,scourge:7,concord:7,wreck:8,queen:8,god:9},SMALLB=['ball','ripjaw','brood','hydra','twins','metronome','shell','conductor','echo','sub','leech'],
+MIXW={orbit:6,battle:1.4,ring:1,dyson:1,unmaker:1,warworlds:1,quarry:.9,star:1.1,pulsar:1.1,hole:.8,kerr:.8,deep:.6,relay:.3}, // how often: a few more planets than megastructures, the relay is the rarest
+mixAt=w=>{const M=G.mix;while(M.length<w){const n=M.length+1,P=M.map(m=>m.r),near=P.slice(-5).map(r=>r[0]),worlds=P.filter(r=>r[0]=='orbit').slice(-6).map(r=>r[1]);
+  const ok=k=>k=='orbit'?!(near.at(-1)=='orbit'&&near.at(-2)=='orbit'):!near.includes(k)&&!(HOLE3[k]&&P.slice(-3).some(r=>HOLE3[r[0]]))&&!(n<5&&(k=='hole'||k=='kerr'))&&!(n<6&&k=='relay')&&!(n==1&&(k=='quarry'||k=='deep'));
+  const L=Object.keys(MIXW).filter(ok),W=L.map(k=>MIXW[k]/(.6+P.filter(r=>r[0]==k).length/MIXW[k])**1.5);let x=random()*W.reduce((a,b)=>a+b),q=0;while(q<L.length-1&&(x-=W[q])>0)q++;
+  const k=L[q],r=k=='orbit'?['orbit',pick(WORLDNAMES.map((_,i)=>i).filter(i=>!worlds.includes(i)))]:[k];
+  const used=M.map(m=>m.b);let b='';if(k=='hole')b='void';else if(k=='kerr')b='vesper';else if(n>1){const big=n>3&&random()<.68&&!(used.at(-1) in BOSSRANK&&used.at(-2) in BOSSRANK),S=big?Object.keys(BOSSRANK).filter(b=>BOSSRANK[b]<=n):SMALLB,c=b=>used.filter(x=>x==b).length,m=min(...S.map(c));b=pick(S.filter(b=>c(b)==m))}
+  M.push({r,b})}return M[w-1]},
+routeOf=w=>{if(G.mix){const r=mixAt(w).r;return G.world!=null&&r[0]=='orbit'?['orbit',G.world]:r}const r=ROUTE[(w-1)%ROUTE.length];return r[0]!='orbit'?G.world!=null?['orbit',G.world]:r:['orbit',G.world??(r[1]+floor((w-1)/ROUTE.length)*4)%NW]};
 const PLC={now:'deep',next:null,n:0,nn:0,warp:0,q:0,w:{orbit:0,battle:0,star:0,dyson:0,pulsar:0,unmaker:0,ring:0,quarry:0,warworlds:0,kerr:0,relay:0,hole:0,inside:0,deep:1},warned:0,wave:0,old:null,bg:.6};
 function goTo(name,n=0){if(PLC.warp>0||PLC.now==name&&PLC.n==n)return;PLC.next=name;PLC.nn=n;PLC.warp=WARPT;if(PLC.quick){PLC.quick=0;for(const k in PLC.w)PLC.w[k]=min(PLC.w[k],.3);PLC.warp=WARPT*.72}}
 /* Every way in and out follows an orbit. A place comes out of the warp small and far off to one side, swings round and slows down in front of the ship.
@@ -31,9 +41,9 @@ function goTo(name,n=0){if(PLC.warp>0||PLC.now==name&&PLC.n==n)return;PLC.next=n
 const LVT=5.2,ART=5.2,FADES={battle:1,relay:1,deep:1,hole:1,inside:1},arK=()=>1-(1-(PLC.ar??1))**3;
 const orbit=(o,R)=>{const P=PLC,a=arK(),l=P.lv||0,sd=P.sd||1;if(a<1){const k=1-a,c=sin(PI*a)*k;o.x+=sd*(44*k*k+34*c);o.y+=22*k*k+8*c;o.z=lerp(o.z,-200,k*k)}
  if(l>0){const t=l*l*(1.6-.6*l),u=1-t,cx=sd*(R*.75+12),ex=sd*(R*1.12+20);o.x=u*u*o.x+2*u*t*cx+t*t*ex;o.y=u*u*o.y+2*u*t*(o.y*.6+3)+t*t*(R*.12);o.z=u*u*o.z+2*u*t*min(o.z*.4,-R*.6)+t*t*(R+75)}return lerp(.06,1,a**1.3)};
-function stepOrbit(dt){const P=PLC,p=P.warp>0?1-P.warp/WARPT:1;let go=!!P.next;if(!go&&G.mode=='play'&&G.rest>0&&P.wave==G.wave){const n=ROUTE[G.wave%ROUTE.length],r=routeOf(G.wave);go=n[0]!=r[0]||n[0]=='orbit'}
+function stepOrbit(dt){const P=PLC,p=P.warp>0?1-P.warp/WARPT:1;let go=!!P.next;if(!go&&G.mode=='play'&&G.rest>0&&P.wave==G.wave){const n=routeOf(G.wave+1),r=routeOf(G.wave);go=n[0]!=r[0]||n[0]=='orbit'}
  if(go){if(!P.lv)P.sd=P.sx?Math.sign(P.sx):flip();P.lv=min(1,(P.lv||0)+dt/LVT)}else P.lv=0;
- if(P.ar==null)P.ar=1;if(P.ar<1&&(p>=.56||p<.3))P.ar=min(1,P.ar+dt/ART)}
+ if(P.ar==null)P.ar=1;if(P.ar<1&&(p>=.56||p<.3))P.ar=min(1,P.ar+dt/(P.now=='ring'?RINGT:ART))}
 const WARPT=6.5,warpK=()=>PLC.warp>0?sin(PI*(1-PLC.warp/WARPT))**2:0; // 0 to 1 and back
 function makePlaces(){
  makeCosmos();makeDyson();makePulsar();makeHyper();makeUnmaker();makeMega();makePlanet();makeBattle();makeVoyage();BOSS3D.hole=buildHole;
@@ -44,7 +54,7 @@ function drawPlaces(dt,v,I){
  if(G.mode=='play'&&P.wave!=G.wave&&!G.voy&&!G.fall){P.wave=G.wave;warnPlace(G.wave);const r=routeOf(G.wave);if(P.now==r[0]&&P.n==(r[1]||0))P.q=0;goTo(r[0],r[1]||0)}
  if(G.mode=='menu'&&(P.now=='deep'||P.now=='inside')&&!P.next)goTo('orbit',0);
  if(P.warp>0){const was=P.warp;P.warp=max(0,P.warp-dt);
-  if(P.next&&was>WARPT*.66&&P.warp<=WARPT*.66){P.now=P.next;P.n=P.nn;P.next=null;P.q=0;P.ar=0;P.lv=0;P.sd=flip();P.sx=0;if(G.mode=='play'&&P.now!='hole'&&!G.boss)say(P.now=='orbit'?WORLDNAMES[P.n%NW]:PLACES[P.now].name,`Wave ${G.wave}`)}}
+  if(P.next&&was>WARPT*.66&&P.warp<=WARPT*.66){if(P.now!=P.next&&!FADES[P.now])P.w[P.now]=0;P.now=P.next;P.n=P.nn;P.next=null;P.q=0;P.ar=0;P.lv=0;P.sd=flip();P.sx=0;if(G.mode=='play'&&P.now!='hole'&&!G.boss)say(P.now=='orbit'?WORLDNAMES[P.n%NW]:PLACES[P.now].name,`Wave ${G.wave}`)}}
  stepOrbit(dt);const S=PLACES[P.now],go=P.next?0:1;
  for(const k in P.w){const on=P.now==k&&go,f=FADES[k];P.w[k]=clamp(P.w[k]+(on&&!(f&&P.lv)?dt*(f?.3:1.5):P.now==k&&!f?0:-dt*(f?.36:3)))} // the lines of the jump hide the change
  BHclear=lerp(BHclear,S.clear,min(1,dt*.6));P.bg=lerp(P.bg,S.bg,min(1,dt*.6));bg.style.opacity=(P.bg*d).toFixed(2);
