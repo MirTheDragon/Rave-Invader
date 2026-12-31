@@ -2,7 +2,7 @@
 
 <p align="center"><a href="https://mirthedragon.github.io/Rave-Invader/play/"><img src="media/play-button.png" width="300" alt="Play now"></a></p>
 
-<p align="center"><b><a href="https://mirthedragon.github.io/Rave-Invader/">mirthedragon.github.io/Rave-Invader</a></b><br><b>Episode 5</b> is out. Free, in the browser, on a phone or a computer. Install it as an app from the start screen if you like.</p>
+<p align="center"><b><a href="https://mirthedragon.github.io/Rave-Invader/">mirthedragon.github.io/Rave-Invader</a></b><br><b>Episode 5</b> is out. Free, in the browser, on a phone or a computer. <b>Install app</b> on the start screen puts it on your phone or computer.</p>
 
 <p align="center"><a href="#play">How to play</a> &nbsp;·&nbsp; <a href="#worlds">Worlds</a> &nbsp;·&nbsp; <a href="#bosses">Bosses</a> &nbsp;·&nbsp; <a href="#versions">Versions</a> &nbsp;·&nbsp; <a href="#share">Share</a></p>
 
@@ -13,21 +13,21 @@
 
 <p><img src="media/controls.jpg" width="100%" alt="The phone controls. Left pad: slide to steer, double tap a side to roll, double tap and hold to steer by tilting. Right stick: push forward to fire, double tap to reload. Rail button: the railgun, from form 4."></p>
 
-- **Pick your sound.** Press **Play** for the game's own songs, or **Play with mic** to fly to whatever is playing around you. The road, the monsters and your guns follow the beat.
+- **Pick your sound.** Press **Play** for the game's own songs, **Play with mic** to fly to whatever is playing around you, or **Computer's sound** for the music on your computer. The road, the monsters and your guns follow the beat.
 - **Grow.** Pickups take your ship through eight forms, each with more guns. A hit takes one form away.
-- **Read the road.** Every attack marks its lane first. Red embers in your lane mean move.
+- **Read the road.** Every attack marks its lane first. Thin red lines with arrows mean something is coming down that lane: move.
 - **Watch your ship.** It shows its damage. When it burns, stay out of trouble and it slowly repairs itself.
 - **Take the lightning.** It makes you faster and doubles your fire for a few seconds.
-- **Practise.** **Previews**, under **More** on the start screen, opens any place or boss right away.
+- **Practise.** **Previews** on the start screen opens any place or boss right away.
 
 Bosses have stacked health bars. The top one goes first, and each color says what you are shooting off:
 
 <p><img src="media/bars.jpg" width="100%" alt="Health bar colors: red is flesh, orange armor, yellow hull, light blue shields, white PDCs or energy, light purple warp, green exotic matter, blue plasma"></p>
 
-On a computer: <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>W</kbd> or <kbd>Space</kbd> fires, <kbd>S</kbd> reloads, <kbd>E</kbd> is the railgun, <kbd>Shift</kbd> rolls, <kbd>X</kbd> escapes a black hole. The arrows work too. **Controls** in the main menu swaps between phone pads and laptop keys.
+On a computer: <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>W</kbd> or <kbd>Space</kbd> fires, <kbd>S</kbd> reloads, <kbd>E</kbd> is the railgun, <kbd>Shift</kbd> rolls, <kbd>X</kbd> escapes a black hole. The arrows work too. The yellow **Phone / Desktop** switch on the start screen changes which controls you see.
 
 > [!WARNING]
-> The game has intense pulsing light. Switch **Trip** to **Mellow**, under **More** on the start screen, for less.
+> The game has intense pulsing light. Switch **Trip** to **Mellow** on the start screen for less.
 
 <a name="worlds"></a>
 <p><img src="media/headers/worlds.jpg" width="100%" alt="Worlds"></p>

@@ -26,7 +26,7 @@ section{padding-block:clamp(52px,8vw,104px)}
 .lead{color:var(--dim);margin-top:14px}
 .btn{--k:var(--c);display:inline-grid;place-items:center;min-height:56px;padding:10px 26px;border:2px solid var(--k);border-radius:14px;background:#07060cd9;color:#fff;font:700 17px/1.15 var(--head);text-decoration:none;text-align:center;text-shadow:0 0 10px var(--k);box-shadow:0 0 16px -2px var(--k),inset 0 0 18px -6px var(--k)}
 .btn:hover{box-shadow:0 0 30px 2px var(--k),inset 0 0 24px -4px var(--k)}
-.go{--k:var(--r);background:#2a0510e6;font-size:22px;min-height:70px;padding-inline:44px}
+.go{--k:#ff3d7f;border:0;background:linear-gradient(100deg,#ff1f4f,#ff2f9e 55%,#b43bff);text-shadow:0 1px 4px #60002f;box-shadow:0 0 26px -4px var(--k),inset 0 2px 0 #ffffff8c,inset 0 -3px 0 #0003;font-size:22px;min-height:70px;padding-inline:44px}
 header{position:sticky;top:0;z-index:5;background:#050308e8;border-bottom:1px solid #2a2f4a}
 header .in{display:flex;align-items:center;gap:clamp(14px,3vw,34px);min-height:62px}
 header a{color:var(--ink);text-decoration:none;padding-block:10px}header a:hover{color:var(--c)}
@@ -44,7 +44,7 @@ h1 i{font-style:normal;display:inline-block;animation:kick .9375s infinite cubic
 .acts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center}
 .small{font-size:16px;color:var(--dim)}.hero .small{font-size:17px;color:#fff}
 .bow{height:12px;background:var(--bow);transform:skewY(-1.2deg);box-shadow:0 0 40px #ff8a1c44}
-.ears{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:32px}
+.ears{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}
 .ears div{border:2px solid var(--c);border-radius:14px;padding:16px 18px;background:#07060c;box-shadow:0 0 16px -4px var(--c),inset 0 0 18px -8px var(--c)}
 .ears p{color:var(--dim);font-size:17px;line-height:1.3;margin-top:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);align-items:center}
@@ -79,7 +79,7 @@ footer{border-top:1px solid #2a2f4a;padding-block:26px;color:var(--dim);font-siz
 dialog{border:0;padding:0;background:none;max-width:min(1600px,96vw);max-height:94vh;color:#fff}dialog::backdrop{background:#020104ee}
 dialog img{border-radius:10px;max-height:82vh}dialog form{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:12px}dialog b{font:700 18px/1.3 var(--head)}
 dialog .btn{min-height:46px;cursor:pointer}
-@media(max-width:900px){.ears,.keys{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.shots button,.shots button.w{grid-column:span 3}ol{columns:1}header .hide{display:none}}
+@media(max-width:900px){.keys{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.shots button,.shots button.w{grid-column:span 3}ol{columns:1}header .hide{display:none}}
 @media(max-width:560px){.ears{grid-template-columns:1fr}.shots{gap:10px}.shots button.w{grid-column:span 6}.shots span{padding:26px 10px 8px;font-size:13px}.shots button:not(.w) small{display:none}.shots small{font-size:15px}.acts .go{width:100%}.acts{width:100%}.wide{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}h1 i{animation:none}.shots img{transition:none}}
 </style></head><body>
@@ -97,8 +97,7 @@ dialog .btn{min-height:46px;cursor:pointer}
 </div><div class="in"><h3 style="margin-top:44px">What are you listening to?</h3><div class="ears" style="margin-top:16px">
  <div><h3>Your own music</h3><p>From a speaker, another app or the party, heard by the mic.</p></div>
  <div><h3>This computer’s sound</h3><p>For headphones, in Chrome or Edge on a computer.</p></div>
- <div><h3>Songs from your files</h3><p>Pick them and the game plays them.</p></div>
- <div><h3>The game’s music</h3><p>Made while you play.</p></div></div>
+ <div><h3>The game’s own songs</h3><p>In a new random order every time.</p></div></div>
  <p class="small" style="margin-top:16px">Sound is never recorded or sent anywhere.</p></div></section>
 <div class="cap" id="worlds" style="--i:url(media/worlds/black-hole-quarry.jpg);--y:32%;--x:34%"><div class="in"><h2>Fly somewhere impossible</h2><p class="lead">Every run lifts off from a launch tower and ends far from home. Each place has its own dangers, from solar flares to shipwrecks frozen in time.</p></div></div>
 <section><div class="in"><video class="wide" autoplay muted loop playsinline poster="media/worlds/black-hole.webp" aria-label="Flying at a black hole until it fills the sky"><source src="media/clip-black-hole.mp4" type="video/mp4"></video><div class="shots" id="w" style="margin-top:12px"></div></div></section>
@@ -112,13 +111,13 @@ dialog .btn{min-height:46px;cursor:pointer}
  <dl><div><dt style="--t:var(--b)">Left pad</dt><dd>Slide to steer. Double tap a side to roll, which slices monsters and slips under asteroids. Double tap and hold to steer by tilting the phone.</dd></div>
  <div><dt style="--t:#ff6a7e">Right stick</dt><dd>Push forward to fire. Double tap to reload, or tap once when the gun is empty.</dd></div>
  <div><dt>Rail</dt><dd>The railgun, from form 4. Very strong and slow to charge.</dd></div>
- <div><dt style="--t:var(--o)">Red embers</dt><dd>Something is coming down your lane. Move.</dd></div>
- <div><dt style="--t:var(--g)">Previews</dt><dd>Under More on the start screen. Jump straight to any place or boss.</dd></div></dl></div>
+ <div><dt style="--t:var(--o)">Red lines</dt><dd>Thin lines with arrows show which lanes something is coming down. Move.</dd></div>
+ <div><dt style="--t:var(--g)">Previews</dt><dd>On the start screen. Jump straight to any place or boss.</dd></div></dl></div>
  <div class="phones"><img src="media/phone-quarry.jpg" width="824" height="1720" loading="lazy" alt="The game on a phone: steering pad on the left, fire and reload stick on the right, a black hole ahead"><img src="media/phone-boss.jpg" width="824" height="1720" loading="lazy" alt="Fighting Gravemother on a phone"></div></div>
  <div class="keys"><div><kbd>A</kbd><kbd>D</kbd><p>Steer, or the left and right arrows</p></div><div><kbd>W</kbd><kbd>Space</kbd><p>Fire, or the up arrow. A tap on Space also reloads a red or empty gun</p></div><div><kbd>S</kbd><p>Reload, or R, or the down arrow</p></div><div><kbd>E</kbd><p>Railgun, or F</p></div>
  <div><kbd>Shift</kbd><p>Roll</p></div><div><kbd>T</kbd><p>Tap the beat when the mic hears nothing</p></div><div><kbd>X</kbd><p>Escape a black hole</p></div><div><kbd>M</kbd><p>Game music on or off</p></div><div><kbd>N</kbd><p>Next song</p></div><div><kbd>P</kbd><p>Pause</p></div></div>
- <p class="small" style="margin-top:36px">A small Controls button in the main menu swaps between phone pads and laptop keys.</p>
- <p class="small">The game has intense pulsing light. If that bothers you, switch Trip to Mellow, under More on the start screen. On a phone, allow the mic when the browser asks.</p></div></section>
+ <p class="small" style="margin-top:36px">The yellow Phone / Desktop switch on the start screen and in the pause menu changes which controls you see. Touch, mouse and keyboard work in both. On a computer, the game fills the whole window.</p>
+ <p class="small">The game has intense pulsing light. If that bothers you, switch Trip to Mellow on the start screen. On a phone, allow the mic when the browser asks.</p></div></section>
 <div class="cap" id="versions" style="--i:url(media/worlds/aurora.jpg);--y:36%;--x:30%"><div class="in"><h2>Version history</h2><p class="lead">What each one added.</p></div></div>
 <section class="vs"><div class="in"><ol>
 <!-- versions: newest first -->
