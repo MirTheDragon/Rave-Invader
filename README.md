@@ -24,7 +24,7 @@ Bosses have stacked health bars. The top one goes first, and each color says wha
 
 <p><img src="media/bars.jpg" width="100%" alt="Health bar colors: red is flesh, orange armor, yellow hull, light blue shields, white PDCs or energy, light purple warp, green exotic matter, blue plasma"></p>
 
-On a computer: <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>Space</kbd> fires, <kbd>R</kbd> reloads, <kbd>W</kbd> is the railgun, <kbd>Shift</kbd> rolls.
+On a computer: <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>W</kbd> or <kbd>Space</kbd> fires, <kbd>S</kbd> reloads, <kbd>E</kbd> is the railgun, <kbd>Shift</kbd> rolls, <kbd>X</kbd> escapes a black hole. The arrows work too. **Controls** in the main menu swaps between phone pads and laptop keys.
 
 > [!WARNING]
 > The game has intense pulsing light. Switch **Trip** to **Mellow**, under **More** on the start screen, for less.
