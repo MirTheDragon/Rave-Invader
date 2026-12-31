@@ -43,7 +43,7 @@ async function listenTo(k){
  busy=false;srcPaint();if(note)say2(note);return ok}
 function makeSources(){
  const lag=$('lag'),show=()=>{$('lagv').textContent=`${M.lag} ms`;lag.value=M.lag};show();lag.oninput=()=>{M.lag=+lag.value;store.set('ri-lag',M.lag);show();lagSet()};
- if(phone)$('sys').hidden=true;if(!SRCN[SRC]||phone&&SRC=='sys')SRC='';
+ if(phone)$('sys').hidden=true;if(!SRCN[SRC]||phone&&SRC=='sys')SRC='game';
  for(const[id,k]of[['smic','mic'],['sys','sys'],['files','file'],['nomic','game']])$(id).onclick=async()=>{if(k=='file'&&M.mic&&M.kind=='file')micOff();if(await listenTo(k))resume()};
  $('go').onclick=async()=>{if(srcOk()||await listenTo(SRC))resume()};
  $('song').onclick=()=>{TUNE.next();srcPaint()};srcPaint();setTimeout(TUNE.warm,900)}

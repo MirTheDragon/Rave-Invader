@@ -13,7 +13,7 @@ const fresh=()=>({mode:'menu',score:0,lives:4,wave:1,left:32,len:32,combo:0,ammo
 const G={...fresh(),best:+(store.get('ri-best')||0)};
 const IN={l:0,r:0,x:0,fire:false};
 function begin(from){
- TUNE.play(); Object.assign(G,fresh(),{mode:'play',mix:from?.wave!=null?null:[]},from||{});G.ammo=clip();G.armor=ARMOR[G.tier];PLC.wave=0;PLC.warned=0;WARN.t=0;G.len=waveLen(G.wave);if(from?.left==null)G.left=G.len;IN.fire=false;IN.x=IN.l=IN.r=0;
+ TUNE.mute=false;TUNE.play(); Object.assign(G,fresh(),{mode:'play',mix:from?.wave!=null?null:[]},from||{});G.ammo=clip();G.armor=ARMOR[G.tier];PLC.wave=0;PLC.warned=0;WARN.t=0;G.len=waveLen(G.wave);if(from?.left==null)G.left=G.len;IN.fire=false;IN.x=IN.l=IN.r=0;
  $('menu').hidden=true;$('hud').hidden=$('pads').hidden=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
 let banner={t:0,a:'',b:''};const say=(a,b='')=>banner={t:1.9,a,b};
 const pop=(x,y,s,h,z=1)=>{const o=G.texts.find(p=>p.s==s);if(o){o.t=min(o.t,.15);return}if(G.texts.length>4)G.texts.shift();G.texts.push({s,h,t:0,l:1.15})};

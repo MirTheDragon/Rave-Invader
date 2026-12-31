@@ -2,7 +2,7 @@
    Five songs (ost.js). They are baked note by note on a thread of their own, a few bars ahead of what is heard, so that playing them costs a phone
    next to nothing. A clock on the audio's own time places every note a little ahead, so it never slips, and hands the game the exact beat. The songs
    run through the same analyser as the mic, so the road, the pillars and the monsters react to what is really heard. In the black hole the drums sink away. */
-const TUNE={on:false,run:false,off:false,mute:store.get('ri-mute')=='1',bpm:140,t0:0,p0:0,at:0,timer:0,out:null,cur:store.get('ri-song')||'gravel',said:0};
+const TUNE={on:false,run:false,off:false,mute:false,bpm:140,t0:0,p0:0,at:0,timer:0,out:null,cur:store.get('ri-song')||'gravel',said:0};
 // What the player listens to, as they said it on the start screen: mic, sys, file or game. Only 'game' lets the track play. Empty: not asked yet.
 let SRC=store.get('ri-src')||'';
 {const X=TUNE,O=OSTP,ALL=Object.keys(OSTN);let ctx,head;if(!OSTN[X.cur])X.cur=ALL[0];
@@ -24,7 +24,7 @@ let SRC=store.get('ri-src')||'';
  X.next=(d=1)=>X.pick(ALL[(ALL.indexOf(X.cur)+d+ALL.length)%ALL.length]);
  X.pump=()=>{if(!X.on||ctx.state!='running')return;const t=ctx.currentTime,play=G.mode=='play';bake();
   X.deep=play&&(!!G.fall||!!G.voy&&G.voy.t<18.5);
-  X.late.delayTime.value=X.lat();const low=!play&&!X.clear;X.mask.frequency.setTargetAtTime(low?520:19000,t,.12);X.out.gain.setTargetAtTime(X.mute?0:low?.42:.8,t,.08);O.desk.strip.gain.setTargetAtTime(X.deep?.16:1,t,.25);
+  X.late.delayTime.value=X.lat();const low=!play&&G.mode!='launch'&&!X.clear;X.mask.frequency.setTargetAtTime(low?1500:19000,t,.12);X.out.gain.setTargetAtTime(X.mute?0:low?.42:.8,t,.08);O.desk.strip.gain.setTargetAtTime(X.deep?.16:1,t,.25);
   // The clock starts on the next whole bar of the game's own beat, once the first two bars are ready.
   if(!X.run){if(!O.ready(32*O.q))return;X.run=true;X.at=0;X.t0=t+.12;X.p0=Math.ceil((M.pos+.01)/4)*4;M.last=X.p0-1}
   if(X.t0+X.at<t)X.t0=t+.05-X.at; // after a long stall it goes on from where it was
@@ -34,4 +34,4 @@ let SRC=store.get('ri-src')||'';
  X.live=()=>X.on&&X.run&&ctx.state=='running';
  X.lat=()=>outLag(ctx);
  X.pos=()=>X.p0+max(-.2,ctx.currentTime-X.lat()-X.t0)*X.bpm/60;
- X.toggle=()=>{X.mute=!X.mute;store.set('ri-mute',X.mute?'1':'0')}}
+ X.toggle=()=>{X.mute=!X.mute}}

@@ -1,5 +1,6 @@
 /* The changelog behind the button on the start screen. Newest first: [version, one line or a list of lines]. Add an entry with every version. */
 const CHANGES=[
+ ["5.3.2", "The music plays from the first second of the launch, and a muted song comes back with the next start."],
  ["5.3.1", ["Every run flies its own random route. Planets come most often, black holes keep their distance, and the galactic relay is a rare find.", "The ringworld is new: a thin ring round a star. Come in from below, cross the land on its inner side, leave with a slingshot round the sun.", "This changelog."]],
  ["5.3", ["Five songs made for the game. Pick one on the start screen, or press N for the next.", "Gravemother, The Longwyrm and The Hollow God don’t stay dead. Each has a second form with one more health bar.", "Every place has an orbital approach, and most have a fly-by on the way out.", "Hearts grow back slowly. Lightning gives you speed and twice the fire rate for seven seconds.", "The wingman reacts to the fight, shoots faster and longer, joins only in boss fights and near black holes, and always has an excuse to leave.", "The road lies lower, its bars sink towards the middle, and the close camera is calmer."]],
  ["5.2", "Wingman previews, and the wingman’s ship is visible again."],
