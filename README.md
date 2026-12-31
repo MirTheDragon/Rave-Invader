@@ -14,18 +14,27 @@
 - **Pick your sound.** Press **Play** for the game's own songs, or **Play with mic** to fly to whatever is playing around you. The road, the monsters and your guns follow the beat.
 - **Grow.** Pickups take your ship through eight forms, each with more guns. A hit takes one form away.
 - **Read the road.** Every attack marks its lane first. Red embers in your lane mean move.
+- **Watch your ship.** It shows its damage. When it burns, stay out of trouble and it slowly repairs itself.
 - **Take the lightning.** It makes you faster and doubles your fire for a few seconds.
-- **Practise.** **Previews** on the start screen opens any place or boss right away.
+- **Practise.** **Previews**, under **More** on the start screen, opens any place or boss right away.
+
+Bosses have stacked health bars. The top one goes first, and each color says what you are shooting off:
+
+<p><img src="media/bars.jpg" width="100%" alt="Health bar colors: red is flesh, orange armor, yellow hull, light blue shields, white PDCs or energy, light purple warp, green exotic matter, blue plasma"></p>
 
 On a computer: <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>Space</kbd> fires, <kbd>R</kbd> reloads, <kbd>W</kbd> is the railgun, <kbd>Shift</kbd> rolls.
 
 > [!WARNING]
-> The game has intense pulsing light. Switch **Trip** to **Mellow** on the start screen for less.
+> The game has intense pulsing light. Switch **Trip** to **Mellow**, under **More** on the start screen, for less.
 
 <a name="worlds"></a>
 <p><img src="media/headers/worlds.jpg" width="100%" alt="Worlds"></p>
 
-Every run takes a different route. A few of the places you might cross:
+Every run starts with a launch and takes a different route.
+
+<p><img src="media/worlds/launch.webp" width="100%" alt="A rocket lifting off from the Space Y launch site"></p>
+
+A few of the places you might cross:
 
 <table>
 <tr>
@@ -45,8 +54,9 @@ The rarest ones wait far out. The rest are yours to find.
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="media/bosses/final-form.webp" alt=""><br><b>That Which Waits</b></td>
-<td width="50%" valign="top"><img src="media/bosses/first-light.webp" alt=""><br><b>The First Light</b></td>
+<td width="33%" valign="top"><img src="media/bosses/final-form.webp" alt=""><br><b>That Which Waits</b></td>
+<td width="33%" valign="top"><img src="media/bosses/first-light.webp" alt=""><br><b>The First Light</b></td>
+<td width="33%" valign="top"><img src="media/bosses/world-eater.webp" alt=""><br><b>The World Eater</b></td>
 </tr>
 </table>
 
