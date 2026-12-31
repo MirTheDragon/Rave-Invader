@@ -11,11 +11,14 @@ function makeAlly(){const g=new THREE.BufferGeometry();g.setAttribute('position'
  const o=AL.o=new THREE.Group(),h=new THREE.Mesh(g,AL.m);h.frustumCulled=false;o.add(h);
  const fl=new THREE.ConeGeometry(.15,1,8);fl.rotateX(PI/2);fl.translate(0,0,.5);const fm=litMat(`c=mix(vec3(1.),vec3(1.,.55,.15),smoothstep(0.,.5,vO.z));`),F=FORMS[4];
  for(const[x,s]of F.flame){const a=abs(x)/F.span,f=new THREE.Mesh(fl,fm);f.position.set(x,F.y(a),lerp(F.lead(a),F.tail(a),.96));f.frustumCulled=false;o.add(f);AL.f.push([f,s])}
+ // At the side of the screen the road stands higher than the wingman and would hide it: its depth is pressed to the very front, in its own order.
+ for(const m of[AL.m,fm]){m.vertexShader=m.vertexShader.replace(/\}\s*$/,'gl_Position.z=(gl_Position.z+gl_Position.w)*.02-gl_Position.w;}');m.needsUpdate=true}
  o.visible=false;S3.add(o)}
 const alTalk=(k,force,l=2.7)=>{if(!force&&T-AL.said<6.5)return;AL.said=T;AL.bub={s:pick(ALSAY[k]),t:0,l}};
 function alGo(){const A=G.al;A.st='out';A.t=0;A.n=0}
 function allyCall(){G.al={st:'in',sd:G.u>0?-1:1,t:0,n:0,cd:.5,k:0,lives:G.lives,stage:G.boss?.stage||1};AL.shots=[];AL.bub=null;alTalk('hello',1);AL.said=T}
 function stepAlly(dt){
+ if(G.lab?.ally){labAlly(dt);if(G.mode!='play')return}
  let A=G.al;const B=G.boss,away=G.voy||G.fall||G.sling;
  if(!A){if(B&&!B.dying&&!B.helped&&B.t>3&&G.tier<3&&G.lives<=2&&!away&&!alHole(G.wave)&&!B.def?.survive&&!B.def?.drive&&B.type!='hole'){B.helped=1;allyCall()}return}
  A.t+=dt;

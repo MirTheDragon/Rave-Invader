@@ -159,7 +159,7 @@ function onNewBeat(n){
   if(!hy&&G.heat>.7&&random()<.5)sendRow([['rock',clamp(G.u+flip()*rnd(.05,.3),-1,1),{sz:1,r:.14,hp:1,late:.25}]]); // the price of armour and big magazines
   if(G.left==0){G.q=[];G.wait=0}
  }else if(!G.ents.some(e=>e.z>0)||++G.wait>24){ // the count is a safety net: a wave always ends
-  if((G.lab?.place||G.lab?.foe)&&G.wave!=8&&routeOf(G.wave)[0]!='kerr')labEnd(`${G.lab.n}: flown through`);
+  if((G.lab?.place||G.lab?.foe||G.lab?.al)&&G.wave!=8&&routeOf(G.wave)[0]!='kerr')labEnd(`${G.lab.n}: flown through`);
   else if(bossOf(G.wave)&&!G.bossDone)startBoss();
   else{G.rest=5;const gift=100*G.wave;G.score+=gift;G.ammo=clip();G.rel=0;say('Wave clear',`+${gift}. Do not rest.`);if(G.lives==1&&G.wave<6)spawn('heart',0,.6);warnPlace(G.wave+1);hud()}}}
 function nextWave(){if(G.lab)return labEnd(`${G.lab.n}: done`);G.world=null;for(const e of G.ents)if(isMother(e))e.gone=1;G.wave++;G.left=G.len=waveLen(G.wave);G.q=[];G.wait=G.rest=0;G.bossDone=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}

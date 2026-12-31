@@ -96,6 +96,7 @@ Move when you see red embers in your lane. **Previews** on the start screen lets
 
 ## Latest versions
 
+- **5.2** Wingman previews, and the wingman's ship is visible again
 - **5.1** Rainbow stars in every dark sky, and lightspeed jumps between places.
 - **5.0** Install it as an app, a share button, and road edges made of flowing pixel blocks.
 - **4.9** Fairer small black holes: marked lanes, fewer, less damage

@@ -276,7 +276,7 @@ function stageFx(B,dt){
 /* Speed you can see: the rim of the picture always trails a little, and at high speed the picture smears outwards from the vanishing point, more the further out. The road ahead and the ship stay sharp.
    In the menu and when motion is turned down the scene goes straight to the screen, so it costs nothing. */
 const MB={k:0};
-function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I<.5?0:.55+.45*I)*(1-iceK()):0,ke=G.mode=='play'&&I>=.5?(.5+.5*I)*(1-iceK()):0;MB.k=k;if(k<.03&&ke<.03){R3.render(S3,cam);return}
+function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I<.5?0:.55+.45*I)*(1-iceK()):0,ke=G.mode=='play'&&I>=.5?(.5+.5*I)*(1-iceK()):0;MB.k=k;const wm=G.al&&AL.o.visible,wl=q=>{if(wm)AL.o.traverse(o=>o.layers.set(q))};if(k<.03&&ke<.03){wl(0);R3.render(S3,cam);return}
  const s=R3.getDrawingBufferSize(MB.v||(MB.v=new THREE.Vector2()));
  if(!MB.t){MB.t=new THREE.WebGLRenderTarget(s.x,s.y,{samples:BLUR?4:2});MB.u={uTx:{value:MB.t.texture},uK:{value:0},uE:{value:0},uC:{value:new THREE.Vector2()},uP:{value:new THREE.Vector2()},uA:{value:1},uSz:{value:.1}};MB.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);MB.s=new THREE.Scene();
   const m=new THREE.ShaderMaterial({uniforms:MB.u,depthTest:false,depthWrite:false,blending:THREE.NoBlending,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
@@ -286,6 +286,7 @@ function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I
   const o=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);o.frustumCulled=false;MB.s.add(o)}
  if(MB.t.width!=s.x||MB.t.height!=s.y)MB.t.setSize(s.x,s.y);
  const h=VW.ay-VW.vy,x=vx+VW.ox+h*sin(VW.tilt),y=VW.ay-h*cos(VW.tilt),[sx,sy]=arch(G.u,22*unit);MB.u.uC.value.set(x/W,1-y/H);MB.u.uP.value.set(sx/W,1-sy/H);MB.u.uA.value=W/H;MB.u.uSz.value=VW.p*1.15/H;MB.u.uK.value=k*(.30+.06*M.pulse);MB.u.uE.value=ke*(.26+.07*M.pulse);
- R3.setRenderTarget(MB.t);R3.clear();R3.render(S3,cam);R3.setRenderTarget(null);R3.render(MB.s,MB.cam);
+ wl(1);R3.setRenderTarget(MB.t);R3.clear();R3.render(S3,cam);R3.setRenderTarget(null);R3.render(MB.s,MB.cam);
  // The pixels of the road's edge once more, sharp over their own streaks: the blur would melt them into lines.
- const p=U3.px;if(p&&p.parent.visible&&U3.edge.parent==S3){const ac=R3.autoClear;R3.autoClear=false;p.layers.enable(1);cam.layers.set(1);PXU.value=clamp(max(k,ke*.8)*1.6);R3.render(S3,cam);cam.layers.set(0);PXU.value=0;R3.autoClear=ac}}
+ // The wingman flies beside the ship, so it stays sharp as well.
+ const p=U3.px;if(wm||p&&p.parent.visible&&U3.edge.parent==S3){const ac=R3.autoClear;R3.autoClear=false;p?.layers.enable(1);cam.layers.set(1);PXU.value=clamp(max(k,ke*.8)*1.6);R3.render(S3,cam);cam.layers.set(0);PXU.value=0;R3.autoClear=ac}}
