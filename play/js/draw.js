@@ -66,12 +66,12 @@ function draw(){
  drawFx();drawLens(dt);
  for(const p of G.parts){c.globalAlpha=1-p.t/p.l;c.fillStyle=hs(p.h+p.t*200,100,65);const r=p.r;c.save();c.translate(p.x,p.y);c.rotate(p.t*8);P();p.k==0?c.arc(0,0,r,0,TAU):p.k==1?c.rect(-r,-r*.4,r*2,r*.8):(c.moveTo(0,-r),c.lineTo(r,r),c.lineTo(-r,r));c.fill();c.restore()}c.globalAlpha=1;
  // Every word of the game stands in one column at the very top, the newest first. Nothing is written over the road.
- {const b0=banner.t>0&&WARN.t<=0,y0=G.mode!='play'?60:B?.def?.drive||G.sling?b0?(W<600?126:116):82:B?b0?(W<600?92:82):50:WARN.t>0?66:b0?(W<600?62:50):20;G.wy=lerp(G.wy??y0,y0,min(1,dt*12));G.texts.slice(-3).reverse().forEach((p,i)=>{const k=min(1,p.t*8);c.save();c.globalAlpha=clamp((p.l-p.t)*3)*(1-i*.3);c.translate(W/2,G.wy+(B&&G.mode=='play'?HBAR.dy:0)+i*16);c.scale(k,k);txt(p.s,0,0,i?10.5:12.5,hs(p.h,90,80));c.restore()})}
+ {const b0=banner.t>0&&WARN.t<=0,y0=G.mode!='play'?60:B?.def?.drive||B?.def?.survive||G.sling?b0?(W<600?126:116):82:B?b0?(W<600?92:82):50:WARN.t>0?66:b0?(W<600?62:50):20;G.wy=lerp(G.wy??y0,y0,min(1,dt*12));G.texts.slice(-3).reverse().forEach((p,i)=>{const k=min(1,p.t*8);c.save();c.globalAlpha=clamp((p.l-p.t)*3)*(1-i*.3);c.translate(W/2,G.wy+(B&&G.mode=='play'?HBAR.dy:0)+i*16);c.scale(k,k);txt(p.s,0,0,i?10.5:12.5,hs(p.h,90,80));c.restore()})}
  if(G.mode=='play'){
   {const w=162,x=min(W*.28,150)-w/2,y=H-140,k=1-G.dodge/DODGE.rest;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*k),4,2);c.fillStyle=k<1?'#4a6f9c':'#7ff0ff';c.fill()} // the dodge, charging
   drawDefences(dt);
   // One quiet line under the score. The middle of the screen belongs to the game.
-  if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=(B?.def?.drive||G.sling?80:B?46:18)+(B?HBAR.dy:0);txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
+  if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=(B?.def?.drive||B?.def?.survive||G.sling?80:B?46:18)+(B?HBAR.dy:0);txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
  drawTalk(dt);lnFlash(dt);
  if(G.voy?.ice)drawIce();
  c.restore()}

@@ -11,19 +11,23 @@ function FLskin(f,a=16,b=8){const g=new THREE.PlaneGeometry(1,1,b,a),p=g.attribu
 const AR0=[0,0,0],AR1=[1,1,1];
 
 /* THE MANDATE: hard light stands before one half of it. Shoot at the other. */
-const ARslab=(s,k,y0,y1,d=0)=>{const x0=2.9+k*4.3+d,x1=x0+3.7-2*d,f=x=>8.5-1.05*x-d,b=x=>-3.2-.62*x+(k==2?1.6:0)+d;return FLplate([[s*x0,f(x0)],[s*x1,f(x1)+(k==2?1.5:0)],[s*(x1+.5),(f(x1)+b(x1))/2],[s*x1,b(x1)],[s*x0,b(x0)]],y0,y1,.16)};
-flagship({type:'mandate',name:'The Mandate',line:'Shoot the side without the light wall',wave:10,h:8.4,hp:1.45,hw:.75,glow:[[2.6,[0,1.6,1.4],1.1]],
- col:{a:[.30,.32,.35],b:[.17,.185,.21],l:[.25,.75,1],e:[1,.55,.15],t:[.50,.50,.50],sc:.55,win:0,seam:.35},
- parts:[a=>{const{box,oct,sph,cyl}=FL3;a(FLplate([[-1.4,-9],[-2.3,0],[-.5,11.5],[.5,11.5],[2.3,0],[1.4,-9]],-.9,1,.3),AR0);a(FLplate([[-.9,-7],[-1.4,0],[0,8],[1.4,0],[.9,-7]],1.25,2.1,.2),AR0,AR0,AR1,1);a(sph,[0,1.7,1.4],AR0,[1,1,1],2);
-    for(let i=0;i<7;i++)a(box,[0,2.15,-6.4+i*.95],AR0,[1.5-.06*i,.12,.22],2);for(const s of[-1,1]){a(box,[s*1.95,1.05,-3.6],[0,s*-.09,0],[.14,.14,8],2);a(box,[s*.75,-.1,-9.2],AR0,[.8,.9,.5],3)}for(let i=0;i<5;i++)a(box,[0,.05,9-i*1.5],AR0,[.5+.3*i,2,.12],i%2?2:4)},
-  // the wings: three slabs on each side
-  ...[0,1,2].flatMap(k=>[-1,1].map(s=>a=>{const h=[1.0,.8,.6][k],x=4.6+k*4.3;a(ARslab(s,k,-h,h),AR0);a(ARslab(s,k,h+.12,h+.42,.6),AR0,AR0,AR1,1);a(ARslab(s,k,-h-.5,-h-.1,.7),AR0,AR0,AR1,1);
-    a(FL3.box,[s*(x-1.75),0,2.7-.84*x],AR0,[.10,h*1.1,9-1.6*k],2);for(let i=0;i<3;i++)a(FL3.box,[s*(x-.8+i*.8),h+.5,3.4-.95*x-i*.3],[0,s*.75,0],[.10,.10,3.4-.5*k],2);a(FL3.box,[s*x,0,-3.4-.62*x+(k==2?1.6:0)],[0,s*.55,0],[2,h,.3],3)})),
-  // the blades above and below
-  a=>{a(FLplate([[1,-6.5],[8.6,-9.5],[7.4,-5],[3.2,1.8],[1,3]],-.5,.5,.2),AR0,[0,0,PI/2]);a(FLplate([[2,-5.6],[7.6,-8.2],[6.6,-5],[3,.6]],-.72,.72,.1),AR0,[0,0,PI/2],AR1,1);a(FL3.box,[0,4.6,-3.4],[-.98,0,0],[1.5,.14,7],2)},
-  a=>{a(FLplate([[1,-6],[6.6,-8],[5,-2],[2.4,2.4],[1,3]],-.4,.4,.2),AR0,[0,0,-PI/2]);a(FL3.box,[0,-3.6,-2.6],[.9,0,0],[1.1,.14,5],2)}],
- pose(g,P,t,b,B,dt){const o=B.op=lerp(B.op??.1,[.2,.2,.9,1.7][B.stage||1],1-Math.exp(-dt*2)),q=o*(1+.3*b);g.rotation.set(.50+.07*sin(t*.3),.30*sin(t*.17),.08*sin(t*.23));g.position.y=.4*sin(t*.4)-.3;
-  for(let i=1;i<7;i++){const s=i%2?-1:1,k=(i-1)>>1;P[i].position.set(s*(k+1)*q*.75,sin(t*.8+k*1.2)*.22*(1+o),-(k+1)*q*.3);P[i].rotation.z=s*.05*o*sin(t*.5+k)}P[7].position.y=.5+q*1.1;P[8].position.y=-.4-q*.9;
+const ARfin=(L,w,ang,b=.1)=>{const g=FLplate(L.map(([r,y])=>[r,-y]),-w,w,b);g.rotateX(PI/2);g.rotateY(ang);return g}; // a plate that stands upright and points away from the middle: [distance, height]
+const ARax=V3(0,0,1),ARang=[PI/2,PI/2+TAU/3,PI/2-TAU/3];
+flagship({type:'mandate',name:'The Mandate',line:'Shoot the side without the light wall',wave:10,h:9.4,hp:1.45,hw:.55,glow:[[2.2,[0,-3.4,0],1.2]],
+ col:{a:[.95,1.0,1.08],b:[.20,.22,.26],l:[.25,.75,1],e:[.55,.88,1],t:[.62,.64,.68],sc:.55,win:0,lw:0,seam:.35},
+ parts:[a=>{const{box,oct,cyl}=FL3,c3=(r0,r1,h)=>new THREE.CylinderGeometry(r0,r1,h,3);
+    // the spire: a long three-sided blade, split down each face, light in the gap
+    a(c3(.05,1.5,14),[0,8.6,0],AR0,AR1);a(c3(1.55,.45,3.4),[0,0,0],AR0,AR1,1);a(c3(.16,.75,13),[0,8,0],[0,PI/3,0],[1.5,1,1.5],2);a(oct,[0,-3.2,0],AR0,[.8,1.7,.8],2);a(cyl,[0,-11,0],AR0,[.07,15,.07],2);
+    for(const g of ARang){a(ARfin([[.35,17.2],[.55,11],[1.35,5.6],[2.9,2.1],[3.5,.2],[2.5,-1.5],[1.0,-2.1],[.35,0]],.24,g),AR0);a(ARfin([[.6,9.6],[1.45,5.2],[2.7,2.0],[3.1,.3],[2.2,-.9],[1.2,-.8]],.42,g,.08),AR0,AR0,AR1,1);
+     a(ARfin([[1.0,6.2],[1.18,6.2],[2.55,1.6],[2.35,1.5]],.50,g,.03),AR0,AR0,AR1,2);a(ARfin([[2.9,1.4],[4.3,3.6],[3.5,.1]],.13,g,.05),AR0,AR0,AR1,4);for(let i=0;i<6;i++)a(ARfin([[.72+.10*i,8.6-i*.8],[1.05+.17*i,8.4-i*.8],[1.05+.17*i,8.25-i*.8],[.72+.10*i,8.4-i*.8]],.5,g,.02),AR0,AR0,AR1,i%2?4:1)}},
+  // three long legs, thin as knives, with a joint of light where they hang on nothing
+  ...ARang.map(g=>a=>{a(ARfin([[1.50,-2.3],[4.02,-2.0],[6.40,-4.4],[8.22,-9.2],[8.85,-15.4],[7.38,-10.2],[5.00,-6.0],[2.48,-3.9]],.26,g),AR0);a(ARfin([[2.76,-2.7],[4.02,-2.6],[5.98,-4.8],[7.45,-9.2],[5.14,-5.5]],.40,g,.08),AR0,AR0,AR1,1);a(ARfin([[3.88,-3.1],[4.16,-3.1],[6.89,-7.4],[7.73,-10.6],[6.68,-7.5]],.46,g,.03),AR0,AR0,AR1,2);
+    a(ARfin([[1.50,-2.35],[2.20,-2.2],[2.20,-3.3],[1.64,-2.9]],.34,g,.05),AR0,AR0,AR1,2);a(ARfin([[6.68,-3.4],[9.62,-6.4],[9.20,-7.8],[7.38,-5.6]],.14,g,.05),AR0,AR0,AR1,4)}),
+  // slabs that stand round the hull between the legs
+  ...ARang.map(g=>a=>{const h=g+PI/3;a(ARfin([[2.5,7.6],[3.0,8.4],[3.9,3.4],[3.7,-1.9],[3.0,-3.0],[3.1,2.4]],.75,h),AR0);a(ARfin([[2.8,6.6],[3.3,6.4],[4.05,3.0],[3.85,-1.0],[3.3,-1.8]],.42,h,.06),AR0,AR0,AR1,1);a(ARfin([[3.3,5.2],[3.72,5.0],[4.16,2.8],[4.0,-.2],[3.8,2.6]],.10,h,.03),AR0,AR0,AR1,2)}),
+  a=>{for(let i=0;i<18;i++){const t=i/18*TAU,k=i%3;a(FL3.box,[cos(t)*5.4,.2*k,sin(t)*5.4],[0,-t,0],[.22,.22+.3*(k==0),.9],k?1:2)}}],
+ pose(g,P,t,b,B,dt){const o=B.op=lerp(B.op??.1,[.15,.15,.6,1.1][B.stage||1],1-Math.exp(-dt*2)),q=o*(1+.25*b);g.rotation.set(.20+.04*sin(t*.3),.30*sin(t*.17),.05*sin(t*.23));g.scale.setScalar(.94);g.position.y=.4*sin(t*.4)-.6;
+  for(let i=0;i<3;i++){const a=ARang[i],c=cos(a),s=-sin(a),h=a+PI/3;P[1+i].position.set(c*q*.9,-q*.5+.12*sin(t*.8+i),s*q*.9);P[1+i].quaternion.setFromAxisAngle(ARax.set(s,0,-c),-(-.05+.13*o));P[4+i].position.set(cos(h)*q*1.5,.25*sin(t*.6+i*2)+q*.4,-sin(h)*q*1.5)}P[7].rotation.y=t*.35;P[7].position.y=-.9+q*.5;P[7].scale.setScalar(1+.10*o);
   if(!g.pan){const u={uk:{value:0},uh:{value:0}};g.pan=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mat({transparent:true,premultipliedAlpha:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{...common(),...u},vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:`varying vec2 q;uniform float uk,uh,uT,uBeat;void main(){vec2 p=(q-.5)*vec2(15.,12.);p.x+=p.y*.35;vec2 g=abs(fract(p/vec2(3.,2.))-.5);float e=smoothstep(.44,.5,max(g.x,g.y)),o=smoothstep(.0,.03,min(min(q.x,1.-q.x),min(q.y,1.-q.y))),r=smoothstep(.5,.46,abs(q.x-.5))*smoothstep(.5,.46,abs(q.y-.5)),w=smoothstep(.10,0.,abs(q.y-fract(uT*.5)));vec3 c=(vec3(.2,.65,1.)*(.13+.5*e+.35*w+.5*uh)+vec3(1.,.6,.2)*(1.-o)*1.2)*r*uk*(.75+.35*uBeat);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`}));g.pan.u=u;g.pan.renderOrder=2.2;g.pan.frustumCulled=false;g.add(g.pan)}
   const s=B.side||0;g.sx=lerp(g.sx??s,s,1-Math.exp(-dt*5));const p=g.pan;p.visible=!B.dying&&!!s;p.position.set(g.sx*9,1,9);p.rotation.y=g.sx*.35;p.scale.set(15,10.5,1);p.u.uk.value=min(1,abs(g.sx));p.u.uh.value=clamp(B.ping||0)},
@@ -50,28 +54,58 @@ flagship({type:'uninvited',name:'The Uninvited',line:'Three of it. Only the brig
   {n:'MIRRORED',run(B,k){const u=clamp(abs(G.u),.15,.85);for(const s of[-1,1])strike(B,{u:s*u,u1:s*clamp(u+(u>.5?-.45:.4),.1,.95),w:.13,warn:3,fly:.6,hold:2,hue:s>0?.74:.55,tall:1.8});return 7}},
   {n:'THE DOOR OPENS',from:2,run(B,k){const g=rnd(-.6,.6);strikeWall(B,g,.24,{kind:'wave',tall:2.6,warn:3.4,hue:.78,hold:.35});strikeWall(B,clamp(-g,-.6,.6),.24,{kind:'wave',tall:2.6,delay:3.2,warn:3,hue:.55,hold:.35});brood(B,2);return 10}}]});
 
-/* MOTHER OF MERCY: when she folds her gown, stop shooting. She gives back what she is given. */
-const ARpetal=k=>FLskin((u,v)=>{const x=(v-.5)*2,w=(k?.75:1.05)*(.42+1.25*sin(PI*min(1,u*.72+.05)))*(1-u**6*.92);return[x*w,-u*10.2+.25*x*x*u,.5+2.9*Math.pow(u,.75)+1.2*u*u*u-.42*x*x*w+(k?.35:0)]},22,8);
-flagship({type:'queen',name:'Mother of Mercy',line:'When her gown closes, hold your fire',wave:15,h:9.6,hp:1.75,hw:.6,grow:.05,glow:[[2,[0,1.2,.6],.9]],
- col:{pl:.25,a:[.98,.93,.90],b:[.62,.54,.62],l:[1,.70,.30],e:[1,.45,.55],t:[.80,.55,.20],sc:.42,win:0,seam:.5},
- parts:[a=>{const{box,sph,cyl,cone,spk,oct,tor}=FL3;
-   a(FLskin((u,v)=>{const t=v*TAU,y=lerp(-1,5.2,u),r=lerp(1.0,.62,mgS(u*3))+.85*Math.exp(-(((u-.66)/.16)**2))-.35*mgS((u-.8)*5);return[cos(t)*r*1.15,y,sin(t)*r*.8]},24,18),AR0);
-   a(sph,[0,6.5,.15],AR0,[.95,1.4,.9],4);a(FLskin((u,v)=>{const t=(v-.5)*2.7,y=(u-.5)*2.9;return[sin(t)*1.0*cos(y*.62),6.5+y,.18+cos(t)*.98*cos(y*.55)]},12,12),AR0);a(box,[0,6.45,1.2],AR0,[.07,1.7,.10],2);for(const s of[-1,1])a(box,[s*.4,6.75,1.06],[0,s*.4,s*.18],[.40,.055,.08],2);
-   a(oct,[0,3.2,.85],AR0,[.35,.55,.25],2);for(let i=0;i<5;i++)a(tor(.72+.10*i,.06,26),[0,.5-.32*i,0],[PI/2,0,0],[1.15,.85,1],4);
-   // two halos behind the head, and the rays between them
-   for(const[r,w]of[[3.6,.13],[4.7,.08],[6.3,.05]])a(tor(r,w,70),[0,6.4,-1],AR0,AR1,4);for(let i=0;i<36;i++){const t=i/36*TAU,l=i%3?1.1:3.2;a(spk,[cos(t)*(4.7+l/2),6.4+sin(t)*(4.7+l/2),-1],[0,0,t-PI/2],[i%3?.09:.16,l,.09],i%3?4:0);if(i%3==0)a(oct,[cos(t)*4.15,6.4+sin(t)*4.15,-1],[0,0,t],[.36,.13,.13],2)}
-   // open arms, with long fingers
-   for(const s of[-1,1]){a(FLtube([[s*1.3,4.2,0],[s*3.3,3.3,.7],[s*5.3,2.6,2],[s*7,3.5,3.4]],u=>.36*(1-.62*u),18,8),AR0);for(const[x,y,z]of[[2.4,3.75,.35],[4.3,2.9,1.3],[6,2.85,2.6]])a(sph,[s*x,y,z],AR0,[.36,.36,.36],4);for(let i=0;i<5;i++)a(FLtube([[s*7,3.5,3.4],[s*(7.5+.18*i),4.0+.25*i-.3,3.8],[s*(7.5+.36*i),4.7+.35*i-.9,4.4+.1*i],[s*(7.2+.45*i),5.2+.35*i-1.2,5.1]],u=>.11*(1-.8*u),10,5),AR0,AR0,AR1,i%2?4:0);
-    a(FLplate([[1,-.6],[3,-1.3],[1.6,1]].map(([x,z])=>[s*x,z]),4.3,4.65,.1),AR0)}},
-  ...Array.from({length:12},(_,i)=>a=>{const k=i%2;a(ARpetal(k),AR0,AR0,AR1,k);for(const s of k?[0]:[-1,1]){const w=u=>(.42+1.25*sin(PI*min(1,u*.72+.05)))*(1-u**6*.92);a(FLtube([.02,.25,.5,.75,.93].map(u=>[s*w(u)*1.05,-u*10.2+.25*u*s*s,.56+2.9*Math.pow(u,.75)+1.2*u*u*u-.42*s*s*w(u)+(k?.38:.04)]),()=>k?.05:.075,22,4),AR0,AR0,AR1,k?2:4)}a(FL3.oct,[0,-9.9,4.6],AR0,[.12,.5,.12],2)})],
- pose(g,P,t,b,B,dt){const c=g.c=lerp(g.c||0,B.veil?1:0,1-Math.exp(-dt*3.5));g.scale.setScalar(1.12);g.position.y=.3*sin(t*.45)-.2;g.rotation.set(.10+.05*sin(t*.3),.28*sin(t*.21),.05*sin(t*.25));
-  const o=[.42,.42,.62,.85][B.stage||1]+.07*b;for(let i=0;i<12;i++){const p=P[i+1];p.rotation.order='YXZ';p.rotation.y=i/12*TAU+t*.10+c*.8;p.rotation.x=lerp(-o-.06*sin(t*.9+i),.20,c);p.position.y=-.3;p.scale.set(1,1-.06*c,1)}},
+/* MOTHER OF MERCY: when her swarm closes round her, stop shooting. It gives back what it is given. */
+// The ship: one long wing in a flat arch, two red lattice globes on it, a spine with a red eye, wheels of light that turn under it, and prongs like the feet of a wasp.
+// Everything round it is nanites: thousands of black splinters, glowing where they leave the ship, that stream out in long arms or close in front of her as a shield.
+const NAN=2600;
+function buildNanites(){const g0=new THREE.TetrahedronGeometry(1,0);g0.scale(.42,.30,1.25);
+ const u={uV:{value:0},uDy:{value:0},uA:{value:0},uAx:{value:0}},m=mat({side:THREE.DoubleSide,uniforms:{...common(),...u},vertexShader:`attribute vec4 aI;uniform float uT,uBeat,uV,uDy,uA,uAx;varying vec3 vP,vN;varying vec2 vC;
+  vec3 arm(float t){float n=floor(aI.x*9.),h=aI.z*6.2832,s=mod(n,2.)*2.-1.,a=-1.57+s*(.15+n*.16+t*(1.5+.13*n))+.12*sin(uT*.35+n*2.),r=2.2+t*(10.5+3.*sin(n*2.4)),w=(.35+2.5*t)*sqrt(aI.w)*(.7+.5*sin(t*17.+n*3.-uT*.8));
+   vec3 p=vec3(cos(a)*r*1.02,sin(a)*r*.80-1.4,-2.2-4.*t+1.8*sin(t*5.+n));p+=vec3(cos(h),sin(h),sin(h*2.+1.))*w;p.x+=uAx*uA*t*5.;p.z+=uA*(2.+5.*t);return p;}
+  vec3 veil(float t){float a=aI.y*6.2832+uT*(.25+.5*aI.w)*(aI.x>.5?1.:-1.),y=aI.z*1.9-.95,r=sqrt(1.-y*y);return vec3(sin(a)*r*9.6,y*5.6-.9+.2*sin(uT*2.+a*4.),abs(cos(a))*r*5.4+.6+.3*sin(a*7.+uT*3.));}
+  void main(){float t=fract(aI.y+uT*(.030+.035*aI.w)*(1.+uA)),k=clamp(uV*1.8-aI.w*.8,0.,1.);k=k*k*(3.-2.*k);vec3 p=mix(arm(t),veil(t),k),q=mix(arm(t+.01),veil(t+.01)+vec3(.3,.1,0.),k);p+=vec3(sin(aI.w*60.+uT*2.1),cos(aI.z*50.+uT*1.7),sin(aI.x*90.-uT*2.))*.16;p+=normalize(p+vec3(.01))*uDy*uDy*(8.+22.*aI.w);
+   vec3 f=normalize(q-p+vec3(.0,.0,.001)),x=normalize(cross(vec3(.1,1.,.02),f)),y=cross(f,x);float tw=uT*(1.+4.*aI.z)+aI.w*40.,c=cos(tw),s=sin(tw),z=(.20+.30*aI.z*aI.z)*(1.+.5*k)*(.5+.5*smoothstep(0.,.1,t))*mix(1.-smoothstep(.8,1.,t),1.,k);vec3 l=position*z,nn=normal;l.xy=mat2(c,s,-s,c)*l.xy;nn.xy=mat2(c,s,-s,c)*nn.xy;
+   vec4 e=modelViewMatrix*vec4(p+x*l.x+y*l.y+f*l.z,1.);vP=e.xyz;vN=normalMatrix*(x*nn.x+y*nn.y+f*nn.z);vC=vec2(mix(exp(-t*3.2),.42+.3*uBeat,k),aI.w);gl_Position=projectionMatrix*e;}`,
+  fragmentShader:`varying vec3 vP,vN;varying vec2 vC;${GLSL_LIT}void main(){vec3 n=normalize(vN),v=normalize(-vP);if(dot(n,v)<0.)n=-n;float rim=pow(1.-max(dot(n,v),0.),2.),up=max(0.,n.y*.6+.4);vec3 h=mix(vec3(1.,.07,.10),vec3(1.,.42,.14),vC.y);vec3 c=vec3(.050,.026,.030)+h*(vC.x*(.40+1.1*rim)+.26*up+.26*rim)+h*step(.93,vC.y)*(.5+.8*uBeat)+vec3(1.)*uHurt*.25;gl_FragColor=vec4(min(c,vec3(1.3)),1.);}`});
+ const o=new THREE.Mesh(instanced(g0,NAN,i=>[(i%NAN)/NAN,random(),random(),random()],4),m);o.frustumCulled=false;o.u=u;return o}
+flagship({type:'queen',name:'Mother of Mercy',line:'When her swarm closes, hold your fire',wave:15,h:9.6,hp:1.75,hw:.6,grow:.05,glow:[[1.0,[0,1.35,2.2],1],[1.7,[-3.5,2.5,.9],.8],[1.7,[3.5,2.5,.9],.8]],
+ col:{pl:.35,a:[.50,.43,.43],b:[.075,.055,.065],l:[1,.10,.15],e:[1,.09,.12],t:[.78,.62,.52],sc:.55,win:0,lw:0,seam:.45},
+ parts:[a=>{const{box,sph,cyl,spk,tor}=FL3,wy=u=>1.75-3.5*Math.pow(u,2.1),wz=u=>.7-3.4*u*u,wx=u=>.75+11.2*u,wh=u=>.92*(1-.50*u),wd=u=>1.9*(1-.62*u);
+   for(const s of[-1,1]){const up=(P,h,kd,x,y,z,r=[0,0,0],b=.08)=>{const g=FLplate(P.map(([x,y])=>[s*x,-y]),-h,h,b);g.rotateX(PI/2);a(g,[s*x,y,z],r,AR1,kd)};
+    // the wing: sharp in front, flat behind, cut off at the tip
+    a(FLskin((u,v)=>{const q=v*TAU,c=cos(q),d=sin(q),e=u>.995?0:1;return[s*wx(u),wy(u)+Math.sign(d)*Math.pow(Math.abs(d),.8)*wh(u)*(d<0?.55:1)*e,wz(u)+c*wd(u)*e]},44,18),AR0,AR0,AR1,0);
+    // plates along its top edge, a dark channel with a line of light in front, bronze under it
+    for(let i=0;i<26;i++){const u=.05+.036*i,g=-Math.atan2(wy(u-.01)-wy(u+.01),wx(.02)-wx(0));a(box,[s*wx(u),wy(u)+wh(u)*.92,wz(u)+.1],[0,s*.42*u,s*g],[.30,.24,wd(u)*1.25],i%4==3?4:1)}
+    const ln=(dy,dz,r,kd,u0=.06,u1=.98)=>a(FLtube([0,.2,.4,.6,.8,1].map(k=>{const u=lerp(u0,u1,k);return[s*wx(u),wy(u)+dy*wh(u),wz(u)+wd(u)*dz]}),()=>r,30,5),AR0,AR0,AR1,kd);ln(.12,.98,.075,4);ln(-.30,.90,.055,2,.10,.72);ln(-.52,.35,.13,1);ln(.75,.62,.05,4);
+    for(let i=0;i<7;i++){const u=.30+.09*i;a(spk,[s*wx(u),wy(u)-wh(u)*.7-.3,wz(u)-.2],[PI,0,s*.3],[.09,.9-.06*i,.16],i%2?4:1)}
+    // the inner wing: two lamps, a braced shoulder down to the wheels
+    a(box,[s*1.45,1.35,2.35],[0,0,s*-.1],[.95,.26,.3],4);a(box,[s*1.5,1.36,2.52],[0,0,s*-.1],[.62,.12,.1],2);up([[0,0],[2.6,.45],[4.4,-.35],[3.4,-1.0],[1.2,-.75]],.22,1,.9,.7,1.4);up([[0,0],[1.9,.2],[3.1,-.5],[1.4,-.5]],.12,4,1.2,.35,1.75);
+    a(FLtube([[s*4.9,.9,.4],[s*5.3,-.4,.8],[s*4.8,-1.6,.6]],()=>.18,14,6),AR0,AR0,AR1,0);a(sph,[s*5.2,.1,.7],AR0,[.42,.42,.42],1);a(sph,[s*5.25,.1,1.02],AR0,[.17,.17,.14],2);
+    // under the globe: its socket
+    a(tor(1.08,.13,30),[s*3.5,2.05,.9],[PI/2,0,0],AR1,4);a(cyl,[s*3.5,1.75,.9],AR0,[.95,.6,.95],1);
+    // claws at the side, prongs below
+    up([[0,0],[.75,-.25],[1.55,-1.0],[1.75,-1.75],[1.15,-1.05],[.35,-.55]],.13,0,4.1,-2.2,.9,[0,s*-.3,0],.05);up([[0,0],[.5,-.2],[1.0,-.8],[1.1,-1.35],[.7,-.7],[.2,-.4]],.10,4,2.9,-2.7,1.6,[0,s*-.3,0],.04);
+    up([[-.42,.3],[.44,.15],[.46,-1.2],[.05,-3.5],[-.22,-3.5],[-.36,-1.2]],.20,0,1.2,-2.5,1.3);up([[-.20,.0],[.20,.0],[.16,-1.4],[-.1,-2.7]],.07,4,1.22,-2.55,1.56,[0,0,0],.03);a(box,[s*1.2,-3.4,1.68],[0,0,s*-.05],[.07,1.5,.06],2);a(cyl,[s*2.2,.6,-1.9],[PI/2,0,0],[.42,.9,.42],3)}
+   // the spine: a blade from the wing to below the prongs, and the eyes in it
+   const sp=(P,h,kd,z,b=.07)=>{const g=FLplate(P.map(([x,y])=>[x,-y]),-h,h,b);g.rotateX(PI/2);a(g,[0,0,z],AR0,AR1,kd)};sp([[-.62,2.5],[.62,2.5],[.8,1.3],[.40,.1],[.30,-3.2],[.0,-6.6],[-.30,-3.2],[-.40,.1],[-.8,1.3]],.45,1,1.3,.1);sp([[-.18,.3],[.18,.3],[.14,-3.0],[0,-5.6],[-.14,-3.0]],.12,4,1.84,.03);
+   a(tor(.60,.12,28),[0,1.35,1.86],AR0,AR1,4);a(sph,[0,1.35,1.80],AR0,[.50,.50,.42],3);a(tor(.34,.07,20),[0,-3.1,2.0],AR0,AR1,4);a(sph,[0,-3.1,1.98],AR0,[.27,.27,.2],3);a(spk,[0,3.4,.9],AR0,[.12,2.0,.2],4);for(let i=0;i<5;i++)a(box,[0,-.1-.48*i,2.02],AR0,[.30-.03*i,.10,.08],2)},
+  // the wheels under her: a dark one with arcs of light, a bronze one with lamps, and the hub
+  a=>{const{box,tor,cyl}=FL3;a(tor(4.35,.34,64),AR0,AR0,[1,1,.8],1);for(let i=0;i<4;i++){const g=tor(4.42,.13,22,TAU/4*.62);g.rotateZ(i/4*TAU+.3);a(g,[0,0,.26],AR0,AR1,2);const h=tor(4.8,.10,22,TAU/4*.8);h.rotateZ(i/4*TAU);a(h,AR0,AR0,[1,1,2],0)}for(let i=0;i<24;i++){const q=i/24*TAU;a(box,[cos(q)*4.75,sin(q)*4.75,0],[0,0,q],[.5,.22,.42],i%3?1:4)}},
+  a=>{const{box,tor,sph}=FL3;a(tor(3.05,.24,56),AR0,AR0,[1,1,.9],4);a(tor(2.55,.08,48),[0,0,.1],AR0,AR1,1);for(let i=0;i<14;i++){const q=i/14*TAU;a(sph,[cos(q)*2.62,sin(q)*2.62,.18],AR0,[.12,.12,.12],2)}for(let i=0;i<7;i++){const q=i/7*TAU;a(box,[cos(q)*3.65,sin(q)*3.65,0],[0,0,q],[1.1,.14,.2],0)}},
+  a=>{const{box,tor,cyl}=FL3;a(cyl,[0,0,-.1],[PI/2,0,0],[1.75,.3,1.75],1);for(let i=0;i<12;i++){const q=i/12*TAU;a(box,[cos(q)*1.35,sin(q)*1.35,.1],[0,0,q],[.7,.05,.06],2)}a(tor(1.85,.10,40),[0,0,.05],AR0,AR1,4)},
+  // the globes: fire in a cage
+  ...[0,1].map(()=>a=>{const{sph,tor,box}=FL3;a(sph,AR0,AR0,[.84,.84,.84],3);for(let i=0;i<6;i++)a(tor(.98,.055,26),AR0,[i*1.05,i*1.9,0],AR1,i%2?1:4);for(let i=0;i<26;i++){const y=1-2*(i+.5)/26,r=Math.sqrt(1-y*y),q=i*2.4;a(box,[cos(q)*r*.95,y*.95,sin(q)*r*.95],[-Math.asin(y),Math.atan2(cos(q),sin(q)),0],[.30,.10,.10],1)}})],
+ pose(g,P,t,b,B,dt,L){const c=g.c=lerp(g.c||0,B.veil?1:0,1-Math.exp(-dt*2.6)),st=B.stage||1,S=(B.st||[]).filter(s=>!s.dead&&s.p>.2&&s.p<2.3),s=S[0];if(!g.sw){g.sw=buildNanites();g.add(g.sw)}
+  const u=g.sw.u;u.uV.value=c;u.uDy.value=clamp(B.dying||0);u.uA.value=lerp(u.uA.value,s&&!B.veil?1:0,1-Math.exp(-dt*1.6));u.uAx.value=lerp(u.uAx.value,s?clamp((s.x??s.u)-(B.u||0),-1,1):0,1-Math.exp(-dt*1.6));
+  g.scale.setScalar(H>W?1.12:1.25);g.position.y=.3*sin(t*.45)+.2;g.rotation.set(.12+.05*sin(t*.3),.24*sin(t*.21),.05*sin(t*.25)-(B.u||0)*.12);
+  const sp=.22+.16*(st-1)+.5*c,A=g.a=(g.a||0)+dt*sp;for(const[i,k,y,z]of[[1,1,-1.35,.1],[2,-1.7,-1.35,.3],[3,2.4,-1.45,.35]]){P[i].rotation.set(-1.02,0,A*k);P[i].position.set(0,y,z)}
+  for(const i of[0,1]){P[4+i].position.set(i?3.5:-3.5,2.5+.06*sin(t*1.3+i),.9);P[4+i].rotation.set(A*1.6,A*(i?-2.3:2.3),0);P[4+i].scale.setScalar(1+.05*b)}for(const l of L)l.material.uniforms.uk.value=.5+.4*b+.5*c},
  move:(B,ph)=>sin(ph*PI/20)*.26,
- armor(B,u){if(!B.veil)return 1.3;if(G.ph-(B.gave??-9)>2.2){B.gave=G.ph;strike(B,{u:clamp(u,-.95,.95),w:.12,warn:2.4,fly:.7,hold:.3,hue:.12,tall:1.8});pop(0,0,'SHE GIVES IT BACK',45)}return 0},
+ armor(B,u){if(!B.veil)return 1.3;if(G.ph-(B.gave??-9)>2.2){B.gave=G.ph;strike(B,{u:clamp(u,-.95,.95),w:.12,warn:2.4,fly:.7,hold:.3,hue:.03,tall:1.8});pop(0,0,'SHE GIVES IT BACK',45)}return 0},
  step(B,dt,ph){const c=ph%26,v=ph>12&&c<7;if(v!=!!B.veil){B.veil=v;pop(0,0,v?'HOLD YOUR FIRE':'NOW, SHOOT',v?45:130)}},
- atk:[{n:'BENEDICTION',run(B,k){const n=3+Math.round(k);for(let i=0;i<n;i++)strike(B,{u:-.84+1.68*i/(n-1),w:.12,delay:i*.4,warn:3,fly:.8,hold:.4,hue:.12,tall:2.2});for(let i=0;i<n-1;i++)strike(B,{u:-.84+1.68*(i+.5)/(n-1),w:.12,delay:3+i*.4,warn:3,fly:.8,hold:.4,hue:.95,tall:2.2});return 8+n*.4}},
-  {n:'HER ARMS CLOSE',run(B,k){const c=clamp(G.u+rnd(-.4,.4),-.45,.45);strike(B,{u:-.98,u1:c-.40,w:.15,warn:3.2,fly:.8,hold:2.6,hue:.12});strike(B,{u:.98,u1:c+.40,w:.15,warn:3.2,fly:.8,hold:2.6,hue:.12});return 8}},
-  {n:'DUST OF ANGELS',from:2,run(B,k){brood(B,3+B.stage);let g=G.u;for(let i=0;i<2;i++){g=clamp(g+(g>0?-1:1)*rnd(.4,.7),-.7,.7);strikeWall(B,g,.25,{kind:'wave',tall:1.8,delay:i*3,warn:3.2,hue:.95,hold:.3})}return 11}}]});
+ atk:[{n:'BENEDICTION',run(B,k){const n=3+Math.round(k);for(let i=0;i<n;i++)strike(B,{u:-.84+1.68*i/(n-1),w:.12,delay:i*.4,warn:3,fly:.8,hold:.4,hue:.03,tall:2.2});for(let i=0;i<n-1;i++)strike(B,{u:-.84+1.68*(i+.5)/(n-1),w:.12,delay:3+i*.4,warn:3,fly:.8,hold:.4,hue:.95,tall:2.2});return 8+n*.4}},
+  {n:'THE SWARM CLOSES IN',run(B,k){const c=clamp(G.u+rnd(-.4,.4),-.45,.45);strike(B,{u:-.98,u1:c-.40,w:.15,warn:3.2,fly:.8,hold:2.6,hue:.03});strike(B,{u:.98,u1:c+.40,w:.15,warn:3.2,fly:.8,hold:2.6,hue:.03});return 8}},
+  {n:'NANITE STORM',from:2,run(B,k){brood(B,3+B.stage);let g=G.u;for(let i=0;i<2;i++){g=clamp(g+(g>0?-1:1)*rnd(.4,.7),-.7,.7);strikeWall(B,g,.25,{kind:'wave',tall:1.8,delay:i*3,warn:3.2,hue:.95,hold:.3})}return 11}}]});
 
 /* THE DROWNED HULL: a warship broken in two. What holds it together is alive, and it eats whatever gets past you. */
 flagship({type:'wreck',name:'The Drowned Hull',line:'Whatever gets past you feeds it',wave:19,h:7.8,hp:1.25,hw:.72,breed:7,

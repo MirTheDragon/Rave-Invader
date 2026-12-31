@@ -35,24 +35,35 @@ function flagship(d){titan({beat:escortBeat,h:9,vz:.95,steady:.75,hw:.62,grow:.1
  const out=new THREE.Group(),g=new THREE.Group();out.add(g);const [m,u]=flMat(d.col);
  const more=[],P=d.parts.map((f,i)=>{let mm=m;if(d.mat){const q=d.mat(d.col,i);mm=q[0];more.push(q[1])}const o=new THREE.Mesh(dyKit(f),mm);o.frustumCulled=false;g.add(o);return o}),L=(d.glow||[]).map(([r,p,k=1])=>{const o=new THREE.Mesh(FLball,mat({transparent:true,premultipliedAlpha:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...common(),uL1:u.uL1,uk:{value:k}},vertexShader:`varying vec3 vN,vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying vec3 vN,vW;uniform vec3 uL1;uniform float uk,uBeat;void main(){float m=max(dot(normalize(vN),normalize(cameraPosition-vW)),0.);vec3 c=(uL1*pow(m,3.)*.6+vec3(1.)*pow(m,14.)*.6)*uk*(.7+.5*uBeat);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`}));o.position.set(...p);o.scale.setScalar(r);o.frustumCulled=false;o.renderOrder=2;g.add(o);return o});let lt=T;
  return{obj:out,update(t,b,hue,hurt,B){B??={t:9,st:[],stage:1,dying:0};const dt=clamp(T-lt,0,.1),dy=clamp(B.dying||0);lt=T;u.uDy.value=dy;u.uFl.value=hurt*.10;u.uSt.value=lerp(u.uSt.value,(B.stage||1)-1,1-Math.exp(-dt*2));if(B.wild){const h=T*.05;u.uL1.value.set(...[0,.667,.333].map(o=>clamp(abs(((h+o)%1)*6-3)-1)))}
-  for(const q of more){q.uDy.value=dy;q.uFl.value=u.uFl.value;q.uL1.value.copy(u.uL1.value)}for(const o of L)o.visible=dy<.5;d.pose(g,P,t,b,B,dt,L);if(B.shift>0){g.rotation.z+=.05*sin(B.shift*44)}}}}})}
+  for(const q of more){q.uDy.value=dy;q.uFl.value=u.uFl.value;q.uL1.value.copy(u.uL1.value)}for(const o of L)o.visible=dy<.5&&!B.two;d.pose(g,P,t,b,B,dt,L);if(B.shift>0){g.rotation.z+=.05*sin(B.shift*44)}}}}})}
 const FLball=new THREE.SphereGeometry(1,28,18),FL3={box:new THREE.BoxGeometry(1,1,1),cyl:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,8),spk:new THREE.ConeGeometry(1,1,5),oct:new THREE.OctahedronGeometry(1,0),sph:new THREE.SphereGeometry(1,16,10),tor:(r,t,n=40,a=TAU)=>new THREE.TorusGeometry(r,t,6,n,a)};
 // A flat plate from an outline [[x,z],...]: thick in the middle, sharp at the rim. y0, y1: the bevelled faces.
 function FLplate(pts,y0,y1,inset=.12){const s=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,-z)));const g=new THREE.ExtrudeGeometry(s,{depth:max(.01,y1-y0-2*inset),bevelEnabled:true,bevelThickness:inset,bevelSize:inset*2.2,bevelSegments:1,curveSegments:4});g.rotateX(-PI/2);g.translate(0,y0+inset,0);return g}
 
 /* THE SUM: a cube of cubes, and it learns. Guns that keep firing down one lane do less and less; a new lane surprises it again. */
-flagship({type:'cube',name:'The Sum',line:'It learns your lane. Keep changing it',wave:5,h:8.8,hp:1.4,hw:.5,glow:[[5.2,[0,0,0]]],
+flagship({type:'cube',name:'The Sum',line:'It learns your lane. Keep changing it',wave:5,h:8.8,hp:1.4,hw:.5,hw2:.24,glow:[[5.2,[0,0,0]]],
+ move:(B,ph)=>B.born?.72*sin(ph*PI/5)*cos(ph*PI/13)+.2*sin(ph*PI/2)*(floor(ph/4)%2):sin(ph*PI/16)*.35,
  col:{a:[.105,.125,.12],b:[.19,.21,.19],l:[.22,1,.38],t:[.30,.34,.30],sc:1.5,win:.08,seam:.55},
  parts:[...Array.from({length:8},()=>a=>{const s=5.6,{box,cyl,oct}=FL3;a(box,[0,0,0],[0,0,0],[s,s,s]);
    for(let f=0;f<6;f++){const ax=f>>1,sg=f%2?1:-1,at=(x,y,o)=>{const p=[x,y];p.splice(ax,0,sg*(s/2+o));return p},sz=(w,h,o)=>{const p=[w,h];p.splice(ax,0,o);return p};
     for(let i=0;i<17;i++){const w=rnd(.4,2.2),h=rnd(.3,1.5),o=rnd(.12,.55),x=rnd(-1,1)*(s-w)/2,y=rnd(-1,1)*(s-h)/2;a(box,at(x,y,o/2),[0,0,0],sz(w,h,o),i%3?0:1)}
     for(let i=0;i<5;i++){const L=rnd(1.5,s*.95),x=rnd(-.5,.5)*(s-.4),r=rnd(.07,.17),up=random()<.5,y=rnd(-1,1)*(s-L)/2;a(box,up?at(x,y,.62):at(y,x,.62),[0,0,0],up?sz(r*2,L,r*2):sz(L,r*2,r*2),i%2?4:1)}
     for(let i=0;i<4;i++)a(box,at(rnd(-.42,.42)*s,rnd(-.42,.42)*s,.3),[0,0,0],sz(rnd(.12,.9),.14,.6),2)}}),
-  a=>{a(FL3.oct,[0,0,0],[0,0,0],[1.7,1.7,1.7],2);for(let i=0;i<3;i++)a(FL3.tor(2.5+.5*i,.10,30),[0,0,0],[i,i*1.3,0],[1,1,1],4)}],
- pose(g,P,t,b,B,dt){const st=B.stage||1,o=lerp(B.op??.1,[.12,.12,1.1,2.4][st],1-Math.exp(-dt*2));B.op=o;g.rotation.set(.5+.12*sin(t*.31),t*.16,.22*sin(t*.23));
+  a=>{a(FL3.oct,[0,0,0],[0,0,0],[1.7,1.7,1.7],2);for(let i=0;i<3;i++)a(FL3.tor(2.5+.5*i,.10,30),[0,0,0],[i,i*1.3,0],[1,1,1],4)},
+  // The Remainder: a small armoured sphere, plate by plate, with a lit eye that looks at the ship, and two rings that turn round it
+  a=>{const N=150;a(FL3.sph,[0,0,0],[0,0,0],[2.0,2.0,2.0],1);for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),q=i*2.39996,x=cos(q)*r,z=sin(q)*r;if(z>.86)continue;const R=2.12+.16*(i*7%5)/5;a(FL3.box,[x*R,y*R,z*R],[-Math.asin(y),Math.atan2(x,z),0],[.42+.22*(i%3),.34+.16*(i*5%4)/2,.30],i%9==0?2:i%4?0:1)}
+   a(FL3.tor(.98,.16,30),[0,0,2.02],[0,0,0],[1,1,1],4);a(FL3.tor(.62,.07,30),[0,0,2.2],[0,0,0],[1,1,1],2);a(FL3.sph,[0,0,1.85],[0,0,0],[.46,.46,.42],2);for(let i=0;i<8;i++){const t=i/8*TAU;a(FL3.box,[cos(t)*.98,sin(t)*.98,2.12],[0,0,t],[.34,.12,.22],1)}},
+  a=>{a(FL3.tor(3.3,.10,60),[0,0,0],[0,0,0],[1,1,1],4);for(let i=0;i<12;i++){const t=i/12*TAU;a(FL3.box,[cos(t)*3.3,sin(t)*3.3,0],[0,0,t],[.34,.7,.5],i%3?0:2)}},
+  a=>{a(FL3.tor(4.1,.07,60),[0,0,0],[0,0,0],[1,1,1],2);for(let i=0;i<6;i++){const t=i/6*TAU;a(FL3.spk,[cos(t)*4.1,sin(t)*4.1,0],[0,0,t-PI/2],[.16,1.1,.16],4)}}],
+ pose(g,P,t,b,B,dt,L){const X=B.born?clamp((B.asc-.62)/.38):0,S=B.two?B.asc<.62?.45:1:0,big=B.born?mgS(X)*(1-clamp((B.dying||0)*1.2)):0;
+  // the cubes are blown away and burn up, and what was inside them comes forward
+  P[9].visible=P[10].visible=P[11].visible=S>.9;P[8].visible=S<.9;g.position.set(0,B.born?-3.2*big+.35*sin(t*2.3):0,0);
+  if(B.born){B.vz=lerp(B.vz??.95,.62,1-Math.exp(-dt*2));g.rotation.set(.12*sin(t*1.7),.22*sin(t*1.3)-B.u*.2,-.25*(B.u-(B.pu??B.u))*20*.2);B.pu=lerp(B.pu??B.u,B.u,1-Math.exp(-dt*5));P[9].scale.setScalar(max(.01,1.35*big*(1+.05*b)));P[10].scale.setScalar(max(.01,1.3*big*(1+.08*b)));P[11].scale.setScalar(max(.01,1.3*big));P[10].rotation.set(t*1.9,t*1.1,0);P[11].rotation.set(1.2+.4*sin(t*.7),t*-1.6,t);
+   for(let i=0;i<8;i++){const s=[i&1?1:-1,i&2?1:-1,i&4?1:-1],r=5+46*X;P[i].visible=X<1;P[i].position.set(s[0]*r,s[1]*r*.8,s[2]*r*.5);P[i].scale.setScalar(max(.01,1-X));P[i].rotation.set(X*4+i,X*3,i)}return}
+  for(let i=0;i<8;i++){P[i].visible=true;P[i].scale.setScalar(1)}B.vz=null;const st=B.stage||1,o=lerp(B.op??.1,[.12,.12,1.1,2.4][st],1-Math.exp(-dt*2));B.op=o;g.rotation.set(.5+.12*sin(t*.31),t*.16,.22*sin(t*.23));
   for(let i=0;i<8;i++){const s=[i&1?1:-1,i&2?1:-1,i&4?1:-1],r=2.86+o*(1+.35*b)+.10*b;P[i].position.set(s[0]*r,s[1]*r,s[2]*r);const w=max(0,o-.6)*.16;P[i].rotation.set(w*sin(t*.7+i),w*sin(t*.5+i*2),w*cos(t*.6+i))}P[8].rotation.set(t,t*1.3,0)},
- step(B,dt){const L=B.ad??=new Float32Array(9);for(let i=0;i<9;i++)L[i]=max(0,L[i]-dt*.16);if(B.pull){B.pull.t-=dt;if(B.pull.t<0)B.pull=null;else if(G.inv<=0)G.u=clamp(G.u+clamp((B.pull.u-G.u)*3,-1,1)*dt*.42,-1,1)}},
- armor(B,u){const L=B.ad??=new Float32Array(9),i=clamp(Math.round((G.u+1)*4),0,8);L[i]=min(1,L[i]+.009);return max(.22,1.35-1.5*L[i])},
+ step(B,dt){const L=B.ad??=new Float32Array(9);for(let i=0;i<9;i++)L[i]=max(0,L[i]-dt*.16);if(B.two)B.pull=null;if(B.pull){B.pull.t-=dt;if(B.pull.t<0)B.pull=null;else if(G.inv<=0)G.u=clamp(G.u+clamp((B.pull.u-G.u)*3,-1,1)*dt*.42,-1,1)}},
+ armor(B,u){if(B.born)return 1;const L=B.ad??=new Float32Array(9),i=clamp(Math.round((G.u+1)*4),0,8);L[i]=min(1,L[i]+.009);return max(.22,1.35-1.5*L[i])},
  atk:[{n:'CUTTING BEAM',run(B,k){const s=random()<.5?-1:1;strike(B,{u:s*.95,u1:-s*(.15+.2*k),w:.13,warn:3,fly:.8,hold:2.6,hue:.36});if(B.stage>1)strike(B,{u:-s*.95,u1:-s*.55,w:.12,delay:2,warn:3,fly:.8,hold:1.4,hue:.42});return 8}},
   {n:'GRID',run(B,k){const n=2+Math.round(k);for(let j=0;j<=n;j++)for(const u of j%2?[-.36,.36]:[-.72,0,.72])strike(B,{u,w:.14,delay:j*3.4,warn:2.6,fly:.7,hold:.3,hue:.36});return 5+n*3.4}},
   {n:'TRACTOR BEAM',from:2,run(B,k){const u=clamp(G.u+(G.u>0?-1:1)*rnd(.5,.8),-.8,.8);B.pull={u,t:3.6*60/M.bpm};strike(B,{u,w:.24,warn:3.8,fly:.8,hold:.8,hue:.30,tall:2.6});return 7}}]});

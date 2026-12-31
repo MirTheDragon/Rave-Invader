@@ -302,14 +302,16 @@ const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nit
  X.write=bars=>{const n=Math.min(X.bars,bars)*16;while(X.wr<n)X.song.tick(X.wr,X.wr++*X.q)};
  // Starts at a later bar: what comes before it is never baked
  X.skip=bars=>{const c=bars*16*X.q-1e-4,K=X.ev.filter(n=>n.t>=c),k=new Set(K.map(n=>n.k));X.need=X.need.filter(n=>k.has(n.k));for(const[a,b]of X.bank)if(!b&&!k.has(a))X.bank.delete(a);X.ev=K;X.at=0};
+ // A note is cut out of the tape a hair before it starts (EDGE samples), and both ends are faded: a cut in the middle of a hi-hat would click.
+ const EDGE=56;
  // Bakes a handful of notes in one go, on a thread of its own. The low notes and the others lie side by side.
  X.bake=async(sr,max=5)=>{if(X.busy||!X.need.length)return;X.busy=true;const run=X.run,lane=[[],[]],at=[.02,.02];
   while(X.need.length&&lane[0].length+lane[1].length<90){const n=X.need[0],l=n.b=='low'?0:1;if(at[l]>.02&&at[l]+n.d>max)break;X.need.shift();n.o=at[l];lane[l].push(n);at[l]+=n.d+.05}
   try{const len=Math.max(...at),c=new OfflineAudioContext(5,Math.ceil(len*sr),sr);let sd=run*31+X.baked+3;const D=ostDesk(c,c.destination,OSTS[X.name],()=>(sd=sd*16807%2147483647)/2147483647,'bake');
    for(const n of lane.flat()){if(n.h)D.grind(n.o-.01,n.h);D[n.v](n.o,...n.a)}
    const r=await c.startRendering();if(run==X.run||X.bank.has(lane.flat()[0]?.k))for(const n of lane.flat()){
-    const f=n.b=='low'?0:2,a=Math.round(n.o*sr),N=Math.min(r.length-a,Math.ceil((n.d+.04)*sr)),get=ch=>r.getChannelData(ch).subarray(a,a+N),chs=n.m?[get(f)]:[get(f),get(f+1)];
-    let e=N-1;for(;e>200;e--)if(chs.some(x=>Math.abs(x[e])>2e-4))break;e=Math.min(N,e+64);const mk=(cs)=>{const b=X.ctx.createBuffer(cs.length,e,sr);cs.forEach((x,i)=>b.copyToChannel(x.subarray(0,e),i));return b};
+    const f=n.b=='low'?0:2,a=Math.round(n.o*sr)-EDGE,N=Math.min(r.length-a,Math.ceil((n.d+.04)*sr)),get=ch=>r.getChannelData(ch).subarray(a,a+N),chs=n.m?[get(f)]:[get(f),get(f+1)];
+    let e=N-1;for(;e>200;e--)if(chs.some(x=>Math.abs(x[e])>2e-4))break;e=Math.min(N,e+64);const mk=cs=>{const b=X.ctx.createBuffer(cs.length,e,sr);cs.forEach((x,i)=>{const d=b.getChannelData(i);d.set(x.subarray(0,e));for(let j=0;j<EDGE;j++)d[j]*=j/EDGE;for(let j=0;j<96&&j<e;j++)d[e-1-j]*=j/96});return b};
     const o={b:mk(chs)};if(n.s)o.s=mk([get(4)]);X.bank.set(n.k,o);X.baked++;X.secs+=e/sr*(chs.length+(n.s?1:0))}}
   catch(e){X.err=e.message;if(run==X.run)for(const n of lane.flat())X.bank.delete(n.k)}X.busy=false};
   // One slice of the song again, at time t: what starts between a and a+l. v: how fast the record turns
@@ -318,8 +320,11 @@ const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nit
  const play=(D,b,t)=>{const s=X.ctx.createBufferSource();s.buffer=b;s.start(t);D.live.add(s);s.onended=()=>{s.disconnect();D.live.delete(s)};return s};
  // Plays the notes up to song time u. Song time 0 is at t0.
  X.pump=(t0,u)=>{const D=X.desk;while(X.at<X.ev.length&&(X.ev[X.at].t<u||X.ev[X.at].v=='dyn'&&X.ev[X.at].t<u)){const n=X.ev[X.at++],t=Math.max(X.ctx.currentTime,t0+n.t);
-   if(n.v=='dyn'){const g=D.dyn.gain;g.cancelScheduledValues(t);g.setValueAtTime(n.a,t);g.linearRampToValueAtTime(n.z,t0+n.u-.02);continue}
-   if(n.v=='kick')for(const[g,lo,r]of[[D.duckL.gain,D.C.lo*.6,D.C.dk*1.1],[D.duck.gain,.42,.17]]){g.cancelScheduledValues(t);g.setValueAtTime(lo,t);g.setValueAtTime(lo,t+r*.35);g.linearRampToValueAtTime(1,t+r)}
+   // Loudness never jumps, it slides within a few thousandths of a second. Jumps are heard as clicks in every held note, like bad radio reception
+   if(n.v=='dyn'){const g=D.dyn.gain;g.setValueAtTime(D.dy??1,t);g.linearRampToValueAtTime(n.a,t+.008);g.linearRampToValueAtTime(D.dy=n.z,Math.max(t+.01,t0+n.u-.02));continue}
+   // The kick pushes the others down, and they come back up, unless the next kick is there first. That one goes on from wherever they are
+   if(n.v=='kick'){let e=1/0;for(let j=X.at;j<X.ev.length&&X.ev[j].t<n.t+.6;j++)if(X.ev[j].v=='kick'){e=t0+X.ev[j].t;break}
+    [[D.duckL.gain,D.C.lo*.6,D.C.dk*1.1],[D.duck.gain,.42,.17]].forEach(([g,lo,r],i)=>{const b=t+r*.35,v=D.dv??=[1,1];g.setValueAtTime(v[i],t);g.linearRampToValueAtTime(lo,t+.005);if(e<=b){v[i]=lo;g.setValueAtTime(lo,Math.max(t+.006,e-.001));return}g.setValueAtTime(lo,b);const z=Math.min(t+r,e-.001);v[i]=lo+(1-lo)*Math.min(1,(z-b)/(r*.65));g.linearRampToValueAtTime(v[i],z)})}
    const o=X.bank.get(n.k);if(!o){X.miss++;continue}
    let x=play(D,o.b,t),src=x;if(n.g){const g=D.G(n.g);x.connect(g);x=g}if(n.p!=null){const p=D.P(n.p);x.connect(p);x=p}x.connect(D.B[n.b]);
    if(n.s){const s=play(D,o.s,t);s.connect(D.echo);D.send(s,D.rev,n.s[1])}else{if(n.e)D.send(x,D.echo,n.e);if(n.r)D.send(x,D.rev,n.r)}}

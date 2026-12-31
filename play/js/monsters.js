@@ -55,12 +55,16 @@ void main(){float cut=dot(vK,uK.xy)*uK.z;if(uK.z!=0.&&cut<0.)discard;vec3 N=norm
  else if(k<3.){vec3 bn=mix(vec3(.16,.03,.07),vec3(.80,.76,.70),smoothstep(.0,.55,L));c=bn*(.10+.45*pow(max(dot(N,normalize(vec3(.2,.55,.8))),0.),1.5))*vM.z*(.6+.4*near)+A*(.35+.5*near);if(abs(L-.8)<.012)c*=smoothstep(.0,.16,abs(sin(vP.x*9.+sin(vP.y*15.)*1.5)+sin(vP.y*7.+vP.z*11.)))*.75+.25;}
  else if(k<4.){float rb=.6+.4*sin(L*34.);c=mix(vec3(.045,.0,.02),P*1.5+vec3(.25,.05,.05),L*L*(.35+uB*.8))*rb+A*.55;}
  else if(k<5.){float vn=smoothstep(.72,1.,band)+smoothstep(.93,1.,abs(sin(vP.x*9.+sin(vP.y*13.)*1.3)))*.5;c=vec3(.012,.004,.02)+P*(.05+vn*vM.z*(.35+uB*.8))+A*.8;}
- else{float a=atan(vP.y,vP.x),pu=.075+uB*.05-uR*.03,sl=L*(1.+.55*abs(cos(a))*(1.-uR*.2));
+ else if(k<6.){float a=atan(vP.y,vP.x),pu=.075+uB*.05-uR*.03,sl=L*(1.+.55*abs(cos(a))*(1.-uR*.2));
   float fib=.55+.45*sin(a*46.+sin(L*60.+uT)*2.),i=smoothstep(pu,pu+.012,sl)*(1.-smoothstep(.2,.235,L));
   float vein=smoothstep(.9,1.,sin(a*13.+sin(L*21.)*2.2+sin(a*5.)*2.))*smoothstep(.2,.34,L);
   vec3 ir=pal(vM.y+L*9.-uT*.8)*fib*(1.+uB*.8)+vec3(1.,.9,.8)*smoothstep(.035,.0,abs(sl-pu-.02))*1.2;
   c=mix(vec3(.13,.09,.12)*(.3+nv*.7),vec3(0.),step(L,.235))*(1.-uD*.5)+ir*i+vein*vec3(1.,.04,.1)*(.6+uB+uD*1.4)+A*.8;
   c+=pow(max(dot(N,normalize(vec3(-.4,.55,.75))),0.),90.);}
+ // machines: plates with seams, and lamps
+ else if(k<7.){vec3 o=abs(normalize(cross(dFdx(vP),dFdy(vP))));vec2 p=(o.y>o.x&&o.y>o.z?vP.xz:o.x>o.z?vP.zy:vP.xy)*7.,i=floor(p),f=abs(fract(p)-.5);float h=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),sm=smoothstep(.40,.48,max(f.x,f.y))*near,kd=max(dot(N,normalize(vec3(-.35,.8,.5))),0.);
+  c=mix(vec3(.23,.235,.26),vec3(.12,.12,.145),step(.6,h))*(.25+1.7*kd)*(1.-.6*sm)+A*.20+P*vM.z*step(.95,h)*step(max(f.x,f.y),.26)*(.5+uB);}
+ else c=mix(P,vec3(1.),.35)*vM.z*(.75+.6*uB);
  c+=vec3(1.,.03,.07)*uR*rim*(.55+.45*sin(uT*9.));
  c+=shotL(vE,N)*(.22+rim*.9);
  c=mix(c,vec3(1.,.92,.95)*(.75+rim),uH*.8);
@@ -100,6 +104,8 @@ class Kit{
  tooth(p,d,r,o={},bend=[0,0,0]){return this.tube([p,add(add(p,d,.55),bend),add(p,d)],u=>r*(1-u)*(1+u*.5),2,4,{m:2,...o,L:u=>u})}
  eye(c,r,o={},dir=[0,.28,1],n=5){const z=norm(dir),x=norm(cross([0,1,0],z)),y=cross(z,x);
   this.glow(c,r*2.2,o);const n0=this.p.length;this.grid((u,v)=>{const a=u*PI,b=v*TAU;return add(add(add(c,z,cos(a)*r),x,sin(a)*cos(b)*r),y,sin(a)*sin(b)*r)},n,n+2,{m:1,e:1,...o,L:u=>u});for(let i=n0;i<this.p.length;i++)this.n[i]=(this.p[i]-c[(i-n0)%3])/r;return this}
+ // a hard part: any solid from three.js with flat faces
+ hard(g,p,r=[0,0,0],s=[1,1,1],o={}){g=g.index?g.toNonIndexed():g.clone();const E=new THREE.Euler(...r),M=new THREE.Matrix4().compose(new V3(...p),new THREE.Quaternion().setFromEuler(E),new V3(...s));g.applyMatrix4(M);g.computeVertexNormals();const a=g.attributes.position,b=g.attributes.normal,n0=this.p.length/3,pv=o.pv||[0,0,0];for(let i=0;i<a.count;i++){this.p.push(a.getX(i),a.getY(i),a.getZ(i));this.n.push(b.getX(i),b.getY(i),b.getZ(i));this.M.push(o.m??6,o.c||0,o.e??1,0);this.A.push(o.mt||0,o.ph||0,o.w??1,o.sd??1);this.P.push(...pv);this.i.push(n0+i)}return this}
  glow(c,s,o={}){this.g.push([c,s,o]);return this}
  // a predator's head: skull, hinged jaw, interlocking teeth and a lit throat. up and lo are the motions of the two halves
  head(c,[w,h,l],o,up,lo,nt=9,tl=.55){
@@ -114,7 +120,7 @@ class Kit{
   const p=[],A=[],P=[],G=[],I=[];this.g.forEach(([c,r,o],i)=>{for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(...c);A.push(o.mt||0,o.ph||0,typeof o.w=='function'?1:o.w??1,o.sd??1);P.push(...(o.pv||[0,0,0]));G.push(o.c||0,r,x,y)}const b=i*4;I.push(b,b+1,b+2,b,b+2,b+3)});
   for(const[k,a,n]of[['position',p,3],['aA',A,4],['aP',P,3],['aG',G,4]])h.setAttribute(k,f(a,n));h.setIndex(I);g.boundingSphere=h.boundingSphere=s;return[g,h]}}
 /* ---------- making and animating one ---------- */
-const cache={};
+const cache={},PALE=[new V3(.62,.50,.44),new V3(.30,.42,.50),new V3(.55,.16,.20)];
 const setHue=(v,h)=>{h=((h%360)+360)%360/60;const f=n=>{const k=(n+h)%6;return max(0,min(1,abs(k-3)-1))};v.set(f(0),f(4),f(2)).multiplyScalar(1).addScalar(.03)};
 // o: s gait speed, j [resting, gaping] jaw, u whole-body wave [size, along y, along z, speed], tilt, twitch, extra(grp,u,t,b,rage)
 function make(name,o){
@@ -130,6 +136,8 @@ function make(name,o){
   // jaws creep open, then snap shut as the beat lands
   u.uJ.value=j0+(j1-j0)*(.6+.4*sin(T*2.6))*(1-b)*(1+rage*.25);u.uI.value=.1+.32*sin(T*.9)+b*.4-rage*.15;
   setHue(u.uC0.value,hue);setHue(u.uC1.value,hue+120);setHue(u.uC2.value,hue+240);
+  // flesh: the colours pale towards bone, so that only the wet edges still shine in the light of the music
+  if(o.pale){u.uC0.value.lerp(PALE[0],o.pale);u.uC1.value.lerp(PALE[1],o.pale);u.uC2.value.lerp(PALE[2],o.pale)}
   for(let i=0;i<3;i++){const a=T*.9+i*TAU/3+b*1.1;ls[i].set(cos(a),sin(a)*.95+.12,.12+.22*sin(T*.7+i*2)).normalize()}
   const k=pow(max(0,sin(T*1.37)),24)*tw;grp.rotation.set(tl+k*sin(T*43),sin(T*.8)*.12+k*sin(T*37),sin(T*1.1)*.07+k*sin(T*51));grp.position.y=sin(T*2.2)*(o.boss?.08:.04);grp.scale.setScalar(1+b*(o.boss?.04:.07));
   if(o.extra)o.extra(grp,u,T,b,rage)}}}
@@ -141,14 +149,18 @@ const leg=(k,h,s,a,out,up,down,r,ph,o={})=>{const d=[cos(a)*s,0,sin(a)],m={mt:1,
  k.tooth(kn,add([0,r*3.2,0],d,-r*1.2),r*.75,{...m,m:0,e:0});k.tooth(mid,add([0,r*2,0],d,r*1.6),r*.5,{...m,m:0,e:0})};
 const skull=(k,c,r,o={})=>k.blob(c,r,18,24,{m:2,e:.55,L:(u,v)=>{const a=u*PI,b=v*TAU,d=[sin(a)*sin(b),cos(a),sin(a)*cos(b)];return .8*(1-min(1,1.5*max(bump(d,.44,-.02,.9,.05),bump(d,-.44,-.02,.9,.05),bump(d,0,-.42,.9,.02))))},...o},d=>1-.42*bump(d,.44,-.02,.9,.045)-.42*bump(d,-.44,-.02,.9,.045)-.24*bump(d,0,-.42,.9,.014)+.16*bump(d,.45,.36,.85,.03)+.16*bump(d,-.45,.36,.85,.03)+.16*bump(d,.7,-.4,.65,.04)+.16*bump(d,-.7,-.4,.65,.04)-(d[1]<-.45?(-.45-d[1])*.55:0)-.2*bump(d,1,-.2,.1,.08)-.2*bump(d,-1,-.2,.1,.08));
 const G={
-medusa(k){const c=[0,.34,.05];skull(k,c,[.5,.56,.52]);
- for(const s of S)k.eye([s*.2,.33,.42],.105,{c:0});
- for(let i=0;i<9;i++){const a=(i/8*2-1)*.95;k.tooth([sin(a)*.3,-.03,.08+cos(a)*.33],[0,-.2-.08*(i%2),.04],.05,{e:1.2})}
- const j={mt:2,pv:[0,.1,-.05],sd:1};k.tube([[-.36,.1,0],[-.33,-.17,.2],[0,-.27,.5],[.33,-.17,.2],[.36,.1,0]],.085,12,6,{...j,m:2,e:.7,L:()=>.8});
- for(let i=0;i<8;i++){const a=(i/7*2-1)*.85;k.tooth([sin(a)*.3,-.2,.1+cos(a)*.36],[0,.2,.02],.045,{...j,e:1.2})}
- k.blob([0,.05,0],[.24,.16,.24],5,8,{m:3,c:1,L:()=>1});k.glow([0,-.02,.35],.35,{c:1});
- k.grid((u,v)=>{const a=v*TAU,f=1+.13*sin(a*9)*u,r=(.36+.5*sin(u*1.5))*f;return[sin(a)*r,.34-u*u*.5+.05*cos(a*9)*u,cos(a)*r*.75-.18]},6,36,{m:4,c:2,e:1,mt:3,ph:0,w:u=>u*.4,L:(u,v)=>v*18});
- for(let i=0;i<11;i++){const a=i/11*TAU+.2,x=sin(a),z=cos(a),l=.95+.25*((i*7)%5)/5;k.tube([[x*.26,.0,z*.2-.1],[x*.42,-.3,z*.3-.1],[x*.36,-.65,z*.3-.1],[x*.6,-l,z*.35-.1]],u=>.075*(1-u*.85),9,4,{mt:3,ph:i*1.7,w:u=>u,c:i%3,L:u=>u*9,e:1.3})}},
+// a machine that looks like a skull: a pressure hull with two sensor slits and a grille, a fan of radiators, eight arms of steel links
+medusa(k){const B=new THREE.BoxGeometry(1,1,1),H=(p,s,r,o)=>k.hard(B,p,r,s,o),D={m:0,e:0};
+ k.hard(new THREE.IcosahedronGeometry(1,2),[0,.50,-.24],[.15,0,0],[.54,.50,.78]);H([0,.60,.30],[.52,.16,.24],[.55,0,0]);
+ for(const s of S){H([s*.23,.42,.42],[.42,.11,.30],[.25,s*.35,-s*.42]);H([s*.22,.28,.40],[.26,.15,.12],[0,s*.3,-s*.30],D);H([s*.21,.285,.475],[.21,.045,.03],[0,s*.3,-s*.34],{m:7,c:0,e:1.2});k.glow([s*.21,.285,.5],.26,{c:0});
+  H([s*.36,.08,.26],[.13,.34,.34],[0,s*.35,s*.22]);H([s*.44,.36,-.10],[.12,.30,.62],[0,0,s*.12],{e:.8});k.hard(new THREE.CylinderGeometry(.10,.13,.34,8),[s*.50,.18,-.30],[PI/2,0,0],[1,1,1],{c:1})}
+ H([0,.20,.50],[.07,.16,.08],[-.2,0,0],D);H([0,.02,.34],[.46,.28,.06],[0,0,0],{m:7,c:0,e:.6});for(let i=0;i<9;i++)H([(i-4)*.058,.02-.03*(abs(i-4)<2?1:0),.41-.010*(i-4)**2*.5],[.032,.30,.07],[0,0,0]);
+ const j={mt:2,pv:[0,.05,0],sd:.6};H([0,-.20,.36],[.50,.09,.12],[0,0,0],j);for(const s of S)H([s*.27,-.12,.16],[.07,.10,.44],[0,-s*.06,0],j);
+ const fin=new THREE.ConeGeometry(.5,1,4);for(let i=0;i<9;i++){const a=(i-4)*.36,x=sin(a),y=cos(a),l=.95-.13*abs(i-4)+.22*(i%2);k.hard(fin,[x*(.36+l/2),.46+y*(.36+l/2),-.50],[-.45,0,-a],[.13,l,.42],{c:i%3,e:.7});k.tube([[x*.42,.46+y*.42,-.34],[x*(.36+l*.95),.46+y*(.36+l*.95),-.62-l*.22]],.014,3,4,{m:7,c:i%3,e:.9})}
+ k.hard(new THREE.TorusGeometry(.40,.075,4,8),[0,-.16,-.10],[PI/2,0,0],[1,1,1],{c:1});
+ for(let i=0;i<8;i++){const a=i/8*TAU+.39,x=sin(a),z=cos(a),P=[[x*.36,-.18,z*.36-.1],[x*.74,-.30,z*.6-.1],[x*.80,-.66,z*.62-.1],[x*.52,-1.02,z*.42],[x*.60,-1.36,z*.5+.1]],m={mt:3,ph:i*1.7,c:i%3};k.tube(P,.026,14,4,{...m,w:u=>u,L:u=>u*14,e:1.6});
+  for(let q=0;q<9;q++){const u=(q+.6)/9.6,p=spline(P,u),n=norm(add(spline(P,min(1,u+.03)),p,-1));const r=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),new V3(...n))),w=.115*(1-u*.55);H(p,[w,.105,w],[r.x,r.y,r.z],{...m,w:u})}
+  for(const s of[-1,0,1])k.tooth(P[4],[x*.06+s*.08,-.20,.10+z*.05],.026,{...m,w:1})}},
 widow(k){
  k.blob([0,.3,-.42],[.44,.4,.5],14,16,{L:(u,v)=>u*7,c:0,e:1.4},d=>1+.1*sin(d[2]*14)-.15*bump(d,0,.2,1,.2));
  for(let i=0;i<9;i++){const a=i/8*PI-PI/2;k.tooth([sin(a)*.3,.3+cos(a)*.34,-.42+.12*(i%2)],[sin(a)*.3,cos(a)*.42,-.12],.07,{m:0,e:0})}
@@ -255,23 +267,19 @@ ball(k){
   for(let i=0;i<9;i++){const b=(i/8*2-1)*1.15,a=1.1*s,c=cos(b),d=[sin(b),sin(a)*c,cos(a)*c];k.tooth(add([0,0,0],d,1.8),add([0,0,0],d,.62+.35*cos(b)),.17,{mt:2,sd:-s*.55,m:0,c:i%3,e:1})}}
  for(let i=0;i<9;i++){const a=i/9*TAU+.3,x=cos(a),y=sin(a);k.tube([[x*.7,y*.7,-1.3],[x*1.7,y*1.6,-1.2],[x*2.2,y*1.9,-.5],[x*2.7,y*2.4,-.1]],u=>.25*(1-u*.9)*(1+.1*sin(u*60)),16,6,{mt:3,ph:i*1.4,w:u=>u*1.6,c:i%3,L:u=>u*14,e:1.5})}
  for(let i=0;i<8;i++){const o={mt:11,ph:i/8*TAU+.05,w:2.42,c:1+i%2};k.eye([0,0,0],i%2?.24:.33,o,[0,.15,1],8);for(let j=0;j<5;j++){const a=j/5*TAU;k.tooth([sin(a)*.2,cos(a)*.2,-.05],[sin(a)*.32,cos(a)*.32,-.12],.07,{...o,m:0,e:0})}}},
-sub(k){const box=(c,r,n,o)=>k.blob(c,r,n,n+4,o,d=>1/pow(pow(abs(d[0]),7)+pow(abs(d[1]),7)+pow(abs(d[2]),7),1/7));
- box([0,-.75,-.35],[1.5,1.32,.95],20,{c:0,L:u=>u*9,e:1.2});k.blob([0,1.15,-.4],[1.25,.85,.85],16,20,{c:1,L:u=>u*6,e:1.2},d=>(1-.22*max(0,d[1]))/pow(pow(abs(d[0]),5)+pow(abs(d[1]),5)+pow(abs(d[2]),5),1/5));
- const cone=(x,y,z,R,c,n,big)=>{const pv=[x,y,z],ringT=(r,zz,w,N,l,rt,wt)=>{for(let i=0;i<N;i++){const a=(i+.5*(big||0))/N*TAU,q=sin(a),p=cos(a),L=l*(i%2?.7:1);k.tooth([x+q*r,y+p*r,z+zz],[-q*L*.8,-p*L*.8,L*.75],rt,{mt:12,w:wt,e:1.25},[0,0,L*.2])}};
-  k.grid((u,v)=>{const a=u*TAU,b=v*TAU,r=R*(1.02+.15*cos(b));return[x+sin(a)*r,y+cos(a)*r,z+.06+R*.17*sin(b)]},n,8,{c:c+1,L:u=>u*n/2,e:2,mt:12,w:R*.12});
-  k.grid((u,v)=>{const a=v*TAU,r=R*(1-u*.88),h=.1*R+R*.05*sin(u*22)-R*.05*u;return[x+sin(a)*r,y+cos(a)*r,z+h+.03]},12,n,{m:3,c,L:u=>.12+u*.88,mt:12,w:u=>R*.42*sin(u*PI*.5)});k.glow([x,y,z+.3],R*.95,{c});
-  ringT(R*.93,.12,R*.12,big?20:9,R*.4,R*.085,0);if(big){ringT(R*.62,.1,R*.33,15,R*.3,R*.06);ringT(R*.36,.08,R*.4,10,R*.2,R*.045)}};
- cone(0,-.78,.6,1.08,0,34,1);
- k.grid((u,v)=>{const x=(u*2-1)*1.02,q=.27*pow(max(0,1-x*x*.9),.6);return[x,.78+x*x*.34+q*(v*2-1),.5+.03*(1-x*x)]},16,4,{m:3,c:1,L:(u,v)=>.55+.4*sin(u*PI)},0);k.glow([0,.85,.55],.9,{c:1});
- for(let i=0;i<15;i++){const x=(i/14*2-1)*.98,y=.78+x*x*.34,q=.27*pow(1-x*x*.9,.6),l=(i%2?.3:.46)*(1.1-x*x*.6);k.tooth([x,y+q,.5],[0,-l,.12],.085,{e:1.2},[0,0,.05]);k.tooth([x+.06,y-q,.5],[0,l*.75,.1],.075,{mt:12,w:.12,e:1.2},[0,0,.05])}
- cone(1.28,.45,.35,.42,1,16);cone(-1.3,-1.5,.35,.36,1,16);
- for(const s of S){k.eye([s*.5,1.42,.42],.2,{c:2},[0,.1,1],9);k.eye([s*.2,1.58,.42],.12,{c:2},[0,.1,1],6);k.eye([s*.84,1.52,.38],.12,{c:2},undefined,6);k.eye([s*.68,1.72,.3],.08,{c:2},undefined,5);k.tube([[s*.1,1.4,.44],[s*.45,1.62,.62],[s*.98,1.82,.5]],u=>.12*(1-u*.6),6,5,{c:0,L:u=>u*5});
-  for(let i=0;i<3;i++){const y=.35-i*.75,z=-.25;k.tube([[s*1.35,y,z],[s*2.05,y+.35,z+.2],[s*2.25,y-.25,z+.8],[s*(2.0+.15*i),y-.6,z+1.3]],u=>.17*(1-u*.72)*(1+.18*sin(u*70)),20,6,{mt:3,ph:i*2+s,w:u=>u*1.4,c:i,L:u=>u*16,e:1.6});
-   for(let j=0;j<3;j++){const a=j/3*TAU;k.tooth([s*(2.0+.15*i),y-.6,z+1.25],[sin(a)*.22,cos(a)*.2-.08,.42],.08,{mt:3,ph:i*2+s,w:1.4},[sin(a)*.14,cos(a)*.14,0])}}
-  for(let i=0;i<3;i++)k.tube([[s*(.35+i*.3),1.8,-.4],[s*(.55+i*.5),2.2-i*.12,-.4],[s*(.4+i*.75),2.8-i*.3,-.0]],u=>.2*(1-u*.96),7,5,{c:i,L:u=>u*7,e:1.5});
-  for(let i=0;i<4;i++)k.tooth([s*1.4,-.0-i*.5,.35],[s*.3,.1,.35],.13,{m:0,c:i%3,e:1});
-  leg(k,[s*1.0,-1.85,.2],s,.9,1.2,.3,.75,.2,s>0?0:PI,{c:2});leg(k,[s*1.1,-1.8,-.4],s,.1,1.4,.5,.8,.2,s>0?PI:0,{c:1})}
- },
+// a thing from under the ice of some moon: one great ribbed bladder, five wet lips that pump, one inside the other, and thin legs that feel their way round them
+sub(k){const r=rng(31),at=Math.atan2;
+ k.grid((u,v)=>{const h=lerp(1.02,PI,u),a=v*TAU,s=sin(h),q=(1+.085*pow(abs(sin(a*7)),.6)*s-.06*sin(cos(h)*17)*s+.12*exp(-pow((a-3.6)*2,2)-pow((h-1.7)*2.4,2))+.10*exp(-pow((a-5.2)*2.6,2)-pow((h-1.5)*3,2)))*s;return[sin(a)*q*1.66,cos(a)*q*1.5+.10,-1.0+cos(h)*1.55]},26,46,{c:0,L:u=>u*6,e:.35});
+ k.grid((u,v)=>{const a=v*TAU,q=1.36*pow(1-u,.62)+.10,h=1+.05*sin(a*9+u*5);return[sin(a)*q*h,cos(a)*q*.94*h+.05,.25-u*2.0]},16,30,{m:3,c:1,L:u=>.12+.35*u,mt:12,w:u=>.1+.3*u});
+ for(let j=0;j<5;j++){const R=1.42-.27*j,z=.42-.34*j,w=.15-.012*j,ph=j*1.7;k.grid((u,v)=>{const a=u*TAU,b=v*TAU,q=R*(1+.055*sin(a*3+ph)+.03*sin(a*7+ph*2)),t=w*(1+.28*sin(a*(13-j)+ph));return[sin(a)*(q+t*cos(b)),cos(a)*(q*.93+t*cos(b))+.05,z+t*1.25*sin(b)]},72,8,{m:j%2?3:0,c:j%3,L:u=>j%2?.35+.2*sin(u*60):u*16,e:.8,mt:12,w:.10+.09*j});
+  const n=30-j*4;for(let i=0;i<n;i++){const a=(i+r()*.6)/n*TAU,x=sin(a),y=cos(a),l=(.22+.36*r()*r())*(1-.1*j);k.tooth([x*R*.93,y*R*.87+.05,z+.10],[-x*l*.9,-y*l*.9,l*.55],.028+.016*r(),{mt:12,w:.10+.09*j,e:.95},[x*.03,y*.03,l*.28])}}
+ k.grid((u,v)=>{const a=v*TAU,q=.42*(1-u*.8);return[sin(a)*q,cos(a)*q+.05,-.95-u*.9]},8,18,{m:3,c:1,L:u=>.5+.5*u,mt:12,w:.4});k.glow([0,.05,-.7],.75,{c:1});
+ for(const s of S){for(let i=0;i<5;i++){const y=.85-i*.36,x=1.36-.10*abs(i-2);k.tube([[s*(x-.12),y+.16,-.10],[s*(x+.16),y+.02,-.42],[s*(x+.10),y-.14,-.86]],u=>.055*sin(PI*min(1,u+.08))+.012,8,5,{m:3,c:1,L:()=>.9,mt:5,pv:[0,0,-1],w:.12})}
+  for(let i=0;i<7;i++){const a=.55+i*.36,x=sin(a),y=cos(a),L=1+.25*((i*3)%4)/3,ph=i*1.3+(s>0?0:PI),m={mt:3,ph,c:i%3},P=[[s*x*1.35,y*1.25,-.55],[s*x*2.15*L,y*1.75*L+.45,-.35],[s*x*2.75*L+s*.2,y*1.95*L-.35,.35],[s*x*2.65*L+s*.15,y*1.75*L-1.35,1.15]];
+   k.tube(P,u=>.085*(1-u*.8)*(1+.7*exp(-pow((u-.33)*16,2))+.6*exp(-pow((u-.68)*18,2))),20,6,{...m,w:u=>u*u*.8,L:u=>u*9,e:.5});k.tooth(P[3],[-s*.05,-.34,.12],.035,{...m,w:.8,m:0,e:0})}}
+ for(let i=0;i<15;i++){const x=(i-7)*.17+.05*sin(i*5),l=1.3+1.5*r();k.tube([[x,-1.05,-.9-.3*r()],[x*1.25,-1.6,-.8],[x*1.1+.2*sin(i*3),-1.2-l*.6,-.5],[x*1.5,-1.2-l,-.25]],u=>.045*(1-u*.85),14,4,{mt:3,ph:i*1.9,w:u=>u*1.3,c:i%3,L:u=>u*14,e:.9})}
+ // a clump of eyes, all on one side, no two alike
+ for(const[a,q,R]of[[-.75,1.72,.17],[-.52,1.70,.085],[-.95,1.70,.10],[-.66,1.95,.10],[-.86,1.96,.065],[-.44,1.92,.05],[-1.12,1.74,.055],[.9,1.72,.06]])k.eye([sin(a)*q,cos(a)*q*.92,.12-(q-1.7)*1.1],R,{c:2,e:.8},[sin(a)*.5,.25,1],R>.12?9:6)},
 hydra(k){
  k.blob([0,-1.75,-.5],[1.4,.68,1],14,22,{c:0,L:u=>u*9,e:1.4},d=>1+.1*sin(d[0]*9)*sin(d[2]*8)+.14*bump(d,0,.6,.8,.1));
  k.blob([0,-1.55,.5],[.62,.34,.24],7,12,{m:3,c:1,L:()=>.95,mt:5,pv:[0,-1.55,.5],w:.2});k.glow([0,-1.5,.8],1,{c:1});for(let i=0;i<11;i++){const a=i/11*TAU;k.tooth([sin(a)*.66,-1.55+cos(a)*.36,.58],[-sin(a)*.3,-cos(a)*.26,.24],.1,{mt:8,w:.3,pv:[0,-1.55,.5],e:1.2})}
@@ -300,4 +308,4 @@ const FOES=[
  foe('wheel','Wheel of Ruin',50,2,t=>sin(t*1.2)*.4,{j:[.1,.8]})];
 const shake=(g,u,t,b,r)=>{g.position.x=sin(t*31)*.05*r;g.rotation.z+=sin(t*27)*.025*r};
 const boss=(id,o)=>(o={boss:1,twitch:.03,extra:shake,...o,geo:G[id]},()=>make(id,o));
-return{FOES,KIT3:{make:(id,geo,o)=>()=>make(id,{boss:1,twitch:.03,extra:shake,...o,geo}),leg,skull,bump,rng,spline,S},BOSS3D:{ball:boss('ball',{j:[-.42,.5]}),sub:boss('sub',{s:3,j:[.1,.8]}),hydra:boss('hydra',{s:3,j:[-.12,.75]})}}})();
+return{FOES,KIT3:{make:(id,geo,o)=>()=>make(id,{boss:1,twitch:.03,extra:shake,...o,geo}),leg,skull,bump,rng,spline,S},BOSS3D:{ball:boss('ball',{j:[-.42,.5]}),sub:boss('sub',{s:3,j:[.1,.8],pale:.62}),hydra:boss('hydra',{s:3,j:[-.12,.75]})}}})();

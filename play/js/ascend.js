@@ -1,13 +1,13 @@
 /* ---------- SECOND FORMS ----------
-   Three creatures don't stay dead: Gravemother, The Longwyrm and The Hollow God. When their red bar is empty they stop, shake, burst, and stand up
-   again as something worse, with a white bar on top of a red one. B.two: which form this is (1: the second). B.asc: the change, 0 to 1. */
-// skin: the bigger your ship, the more of each hit the new skin swallows, so that the fight stays a fight at every ship level.
-const ASC={t:3.4,skin:[1,1,1,1,1.1,1.6,2.1,2.7,3.4],mesh:{},of:{
- widow1:{name:'The Winged Grave',line:'She was only the shell',hp:1.5,hue:.62},
- wyrm:{name:'The Twin Wyrm',line:'One skin, two worms',hp:1.45,hue:.45},
- god:{name:'The Black Sun',line:'It was never hollow',hp:1.4,hue:.55}}};
+   Three creatures and one ship don't stay dead: Gravemother, The Longwyrm, The Hollow God, and The Sum, whose cubes fly apart around a small, quick
+   sphere (its body is in fleet.js). When the last bar is empty they stop, shake, burst, and stand up again as something worse, with one bar more on top. B.two: which form this is (1: the second). B.asc: the change, 0 to 1. */
+const ASC={t:3.4,mesh:{},of:{
+ widow1:{name:'The Winged Grave',line:'She was only the shell',hue:.62},
+ wyrm:{name:'The Twin Wyrm',line:'One skin, two worms',hue:.45},
+ god:{name:'The Black Sun',line:'It was never hollow',hue:.55},
+ cube:{name:'The Remainder',line:'Something small was left over',hue:.40,own:1}}};
 const ascOf=B=>B.def&&!B.def.mini&&!B.pack&&ASC.of[B.type];
-function ascend(B){const A=ascOf(B);B.two=1;B.asc=0;B.max*=A.hp;B.hp=B.max;B.stage=B.stages=3;B.mad=true;B.shift=ASC.t;B.st=[];B.busy=6;B.beat=0;B.last=null;B.stun=0;B.lwC=null;G.stop=.14;G.shake=1;say(B.name+' is dead','Is it?');for(const e of G.ents)if(!isPick(e)&&!e.f?.hard){e.dead=1;const[x,y,q]=place(e.u,e.z);burst(x,y,q*.5,4,e.hue)}}
+function ascend(B){const A=ascOf(B);B.two=1;B.asc=0;B.hp=B.max=segSum(B);B.stage=B.stages=3;B.mad=true;B.shift=ASC.t;B.st=[];B.busy=6;B.beat=0;B.last=null;B.stun=0;B.lwC=null;G.stop=.14;G.shake=1;say(B.name+' is dead','Is it?');for(const e of G.ents)if(!isPick(e)&&!e.f?.hard){e.dead=1;const[x,y,q]=place(e.u,e.z);burst(x,y,q*.5,4,e.hue)}}
 function ascStep(B,dt){if(!B.two||B.asc>=1)return;const w=B.asc,A=ascOf(B);B.asc=min(1,B.asc+dt/ASC.t);G.shake=max(G.shake,.2+.35*B.asc);
  if(floor(w*14)!=floor(B.asc*14)&&B.asc<.62){const[x,y]=place(clamp(B.u+rnd(-.5,.5),-1,1),min(.95,B.z),rnd(1,8));burst(x,y,.7,9,rnd(0,360));fxSparks(x,y,8,500*unit,rnd(0,360));flare(B.u,B.z,A.hue*360,5,.3)}
  if(w<.62&&B.asc>=.62){voidBurst(B,3);B.name=A.name+(B.wild?' Unchained':'');B.born=1;say(A.name,A.line);voidDrop(B,2);gapEdges(B)}}
@@ -15,12 +15,16 @@ function ascStep(B,dt){if(!B.two||B.asc>=1)return;const w=B.asc,A=ascOf(B);B.asc
 const ascScale=B=>{if(!B.two)return 1;const a=B.asc;return a<.62?1-.22*mgS(a/.62)+.03*sin(T*70)*a:lerp(.78,1.16,1-(1-(a-.62)/.38)**4)};
 // Attacks of their own. The usual ones of the third stage stay.
 const ASCATK={
+ // The Remainder: it carries its blows down the road itself, one after the other, or splits the road by numbers
+ cube:[{n:'CARRY THE ONE',run(B,k){const n=4+Math.round(k*2);let u=lane();for(let i=0;i<n;i++){strike(B,{u,w:.12,delay:i*1.15,warn:2.1,fly:.5,hold:.25,hue:.38,tall:1.2});u=clamp(u+(u>0?-1:1)*rnd(.28,.55),-.88,.88)}B.darts=n;return 4+n*1.15}},
+  {n:'LONG DIVISION',run(B,k){let g=clamp(G.u,-.5,.5);for(let i=0;i<3;i++){strikeWall(B,g,.25,{kind:'wave',hue:.42,tall:1.8,delay:i*2.5,warn:2.3,fly:.8,hold:.25});g=clamp(g>0?g-rnd(.45,.8):g+rnd(.45,.8),-.72,.72)}return 11}},
+  {n:'PRIME LANES',run(B,k){const d=flip();[-.8,-.45,.1,.62].forEach((u,i)=>strike(B,{u:d*u,w:.10,delay:i*.8,warn:2.2,fly:.5,hold:.3,hue:.33+.03*i}));strike(B,{u:-d*.95,u1:d*.2,w:.12,delay:4.6,warn:2.5,fly:.6,hold:1.8,hue:.46});return 10}}],
  widow1:[{n:'WINGBEAT',run(B,k){const d=G.u>0?1:-1;for(let i=0;i<2;i++){const s=i%2?-d:d;strike(B,{u:s*.95,u1:-s*.05,w:.17,kind:'wave',hue:.75,tall:2.4,delay:i*3.4,warn:2.8,hold:1.8})}return 9}},
   {n:'STORM OF LEGS',run(B,k){for(let i=0;i<4;i++)GM_leg(B,i%2?lead(.35):lane(),{delay:i*1.5});return 9.5}}],
  wyrm:[{n:'BOTH AT ONCE',run(B,k){const u=clamp(lane(),-.5,.5),s=u>0?-1:1;LWs(B,'sub',{u,w:.18,warn:2.5});LWs(B,'sub',{u:u+s*.5,w:.18,delay:1.2,warn:2.5});LWs(B,'sub',{u:u-s*.3,w:.18,delay:2.6,warn:2.5});LWs(B,'main',{u:clamp(u+s*.45,-.55,.55),w:.44,delay:4.4,warn:2.8,fly:1.2,hold:.5});return 9.5}}],
  god:[{n:'ECLIPSE',run(B,k){let g=clamp(G.u,-.6,.6);for(let i=0;i<3;i++){g=clamp(g+(g>0?-1:1)*rnd(.45,.7),-.7,.7);strikeWall(B,g,.24,{kind:'wave',hue:.6,tall:2.4,delay:i*2.7,warn:2.4,hold:.35})}return 12}},
   {n:'BLACK RAYS',run(B,k){const d=flip();for(let i=0;i<5;i++)strike(B,{u:d*(-.84+.42*i),w:.13,kind:'beam',hue:.58,delay:i*.95,warn:2.6,hold:.3});return 9.5}}]};
-const atksOf=B=>B.two&&B.born?[...B.def.atk,...ASCATK[B.type],...ASCATK[B.type]]:B.def.atk;
+const atksOf=B=>B.two&&B.born?ASC.of[B.type].own?ASCATK[B.type]:[...B.def.atk,...ASCATK[B.type],...ASCATK[B.type]]:B.def.atk;
 
 /* What grows out of them: wings, a second worm, a black sun. */
 function ascMake(type){const G0={transparent:true,premultipliedAlpha:true,depthWrite:false,side:THREE.DoubleSide};
@@ -40,5 +44,5 @@ function ascMake(type){const G0={transparent:true,premultipliedAlpha:true,depthW
    float hole=sin(x*17.+vI*3.)*sin(y*9.+x*5.);if(hole>.86&&x>.25)discard;float bd=uBands[int(clamp(x,0.,.96)*31.)];vec3 h=hue2(uHue+x*.45+t*.2+vI*.13-uT*.08);
    vec3 c=vec3(.015,.012,.022)+h*v*(.45+2.2*bd*bd+.7*uBeat)+h*edge*(1.1+1.2*uBeat)+mix(vec3(.25,.22,.3),h,.5)*rib*.8;c+=vec3(.6,.04,.16)*(1.-t)*.6*(.6+uBeat);float a=.80+.2*max(rib,edge);gl_FragColor=vec4(c*a,a)*min(1.,uK*1.5);}`}));
  o.frustumCulled=false;o.renderOrder=-.6;return{obj:o,par:0,up(B,k,b,h){u.uK.value=k;const f=G.ph/2;u.uFl.value=.55*sin(f*PI)+.35*b*(B.st.some(s=>s.kind=='wave'&&s.p>.5&&s.p<2)?1.6:1);u.uHue.value=h/360+T*.02}}}
-function ascDraw(obj,B,b,hue,hurt){const M=ASC.mesh[B.type],on=B.two&&B.asc>=.62;if(!on){if(M)M.obj.visible=false;return}
+function ascDraw(obj,B,b,hue,hurt){if(ASC.of[B.type].own)return;const M=ASC.mesh[B.type],on=B.two&&B.asc>=.62;if(!on){if(M)M.obj.visible=false;return}
  const m=M||(ASC.mesh[B.type]=ascMake(B.type)),p=m.par?obj.children[0]:obj;if(m.obj.parent!==p)p.add(m.obj);m.obj.visible=true;const q=(B.asc-.62)/.38,k=1-(1-q)**3;m.up(B,max(.01,k*(1-clamp((B.dying||0)*1.6))),b,hue,hurt)}

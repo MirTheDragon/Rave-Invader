@@ -30,7 +30,7 @@ mixAt=w=>{const M=G.mix;while(M.length<w){const n=M.length+1,P=M.map(m=>m.r),nea
   const ok=k=>k=='orbit'?!(near.at(-1)=='orbit'&&near.at(-2)=='orbit'):!near.includes(k)&&!(HOLE3[k]&&P.slice(-3).some(r=>HOLE3[r[0]]))&&!(n<5&&(k=='hole'||k=='kerr'))&&!(n<6&&k=='relay')&&!(n==1&&(k=='quarry'||k=='deep'));
   const L=Object.keys(MIXW).filter(ok),W=L.map(k=>MIXW[k]/(.6+P.filter(r=>r[0]==k).length/MIXW[k])**1.5);let x=random()*W.reduce((a,b)=>a+b),q=0;while(q<L.length-1&&(x-=W[q])>0)q++;
   const k=L[q],r=k=='orbit'?['orbit',pick(WORLDNAMES.map((_,i)=>i).filter(i=>!worlds.includes(i)))]:[k];
-  const used=M.map(m=>m.b);let b='';if(k=='hole')b='void';else if(k=='relay'){const c=b=>used.filter(x=>x==b).length;b=WPBIG[c(WPBIG[0])==c(WPBIG[1])?+(random()<.5):+(c(WPBIG[0])>c(WPBIG[1]))]}else if(k=='kerr')b='vesper';else if(n>1){const big=n>3&&random()<.68&&!(used.at(-1) in BOSSRANK&&used.at(-2) in BOSSRANK),S=big?Object.keys(BOSSRANK).filter(b=>BOSSRANK[b]<=n):SMALLB,c=b=>used.filter(x=>x==b).length,m=min(...S.map(c));b=pick(S.filter(b=>c(b)==m))}
+  const used=M.map(m=>m.b);let b='';if(k=='hole')b='void';else if(k=='relay'){const c=b=>used.filter(x=>x==b).length;b=random()<DR.rare&&!used.includes(WPRARE)?WPRARE:WPBIG[c(WPBIG[0])==c(WPBIG[1])?+(random()<.5):+(c(WPBIG[0])>c(WPBIG[1]))]}else if(k=='kerr')b='vesper';else if(n>=EA.from&&random()<EA.rare&&!used.slice(-12).includes('eater'))b='eater';else if(n>1){const big=n>3&&random()<.68&&!(used.at(-1) in BOSSRANK&&used.at(-2) in BOSSRANK),S=big?Object.keys(BOSSRANK).filter(b=>BOSSRANK[b]<=n):SMALLB,c=b=>used.filter(x=>x==b).length,m=min(...S.map(c));b=pick(S.filter(b=>c(b)==m))}
   M.push({r,b})}return M[w-1]},
 routeOf=w=>{if(G.mix){const r=mixAt(w).r;return G.world!=null&&r[0]=='orbit'?['orbit',G.world]:r}const r=ROUTE[(w-1)%ROUTE.length];return r[0]!='orbit'?G.world!=null?['orbit',G.world]:r:['orbit',G.world??(r[1]+floor((w-1)/ROUTE.length)*4)%NW]};
 const PLC={now:'deep',next:null,n:0,nn:0,warp:0,q:0,w:{orbit:0,battle:0,star:0,dyson:0,pulsar:0,unmaker:0,ring:0,quarry:0,warworlds:0,kerr:0,relay:0,hole:0,inside:0,deep:1},warned:0,wave:0,old:null,bg:.6};
@@ -74,7 +74,7 @@ function warnPlace(w){if(PLC.warned==w)return;PLC.warned=w;const p=PLACES[routeO
 function runWarn(dt){if(G.mode!='play'){if(G.mode!='pause'&&!$('warn').hidden)$('warn').hidden=true;return}
  if(G.voy){const w=$('warn'),V=G.voy,[a,b]=voyageClock(V);w.hidden=false;w.className='time';shieldBar(V.hp);if($('w1').textContent!=a)$('w1').textContent=a;if($('w2').textContent!=b)$('w2').textContent=b;WARN.t=.1;return}
  if(G.fall){const w=$('warn'),s=G.fall.s;w.hidden=false;w.className='time';shieldBar(100);$('w1').textContent=s<2.3?'Time shield deployed':'Past the horizon';$('w2').textContent=s<2.3?`1 second here is ${Math.round(7*10**(s*1.6))} years outside`:'Something is in here';WARN.t=1.2;return}
- if(G.sling?G.sling.t<2.4:G.boss?.def?.drive&&G.boss.t>1.5){WARN.t=0;return driveBar(G.sling?1:G.boss.drive||0,G.sling?0:G.boss.sips||0)}
+ if(G.sling?G.sling.t<2.4:(G.boss?.def?.drive||G.boss?.def?.survive)&&G.boss.t>1.5&&!G.boss.dying){WARN.t=0;return driveBar(G.sling?1:G.boss.drive||0,G.sling?0:G.boss.sips||0)}
  if((WARN.t-=dt)<=0)$('warn').hidden=true}
 
 // The time shield has its own bar. Empty means the ship freezes in time, and that is the end of the run.

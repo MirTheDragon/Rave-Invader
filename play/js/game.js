@@ -247,14 +247,13 @@ function over(why){G.mode='over';G.shots=[];G.mis=[];G.rail=null;G.railC=0;G.q=[
  menu(`${G.score} points, wave ${G.wave}`,(why?why+' ':'')+(nb?'Your deepest run yet. They will remember.':`Your best is ${G.best}. They are still hungry.`),'Go back in')}
 function menu(stat,msg,go){$('stat').textContent=stat;$('msg').textContent=msg;$('got').textContent=go;srcPaint();{const q=$('qr');$('go').after(q);q.hidden=G.mode!='pause';$('more').hidden=!q.hidden} // friends can scan it while the game waits
  $('menu').hidden=false;$('hud').hidden=$('pads').hidden=true}
-const livesHud=()=>{const l=$('lives'),k=G.lives<REGEN.to&&G.lives>0?floor(G.regen*20)*5:-1,s=G.lives+'/'+k;if(l.k==s)return;l.k=s;l.textContent='♥'.repeat(max(0,G.lives));if(k>=0){const i=document.createElement('i');i.textContent='♥';i.style.setProperty('--k',k+'%');l.append(i)}};
 function pause(){if(G.mode!='play')return;G.mode='pause';IN.fire=false;IN.x=IN.l=IN.r=0;if(G.lab)return labOpen(`${G.lab.n}: paused`);menu(`${G.score} points`,'Paused. They are waiting.','Continue')}
-function hud(){$('score').textContent=G.score;$('combo').textContent=G.combo>=6?`Combo x${min(8,1+floor(G.combo/6))}`:'';livesHud();$('lives').setAttribute('aria-label',`${G.lives} lives`);$('tier').dataset.t=G.tier;[...$('arm').children].forEach((e,i)=>{e.hidden=i>=ARMOR[G.tier];e.className=i<G.armor?'on':''});[...$('tier').children].forEach((e,i)=>{e.classList.toggle('on',i<G.tier);e.classList.toggle('part',i==G.tier&&G.pw>0);e.style.setProperty('--p',`${100-100*G.pw/max(1,pcost())}%`)});$('tier').setAttribute('aria-label',`Gun tier ${G.tier}, ${TIERS[G.tier].n}`)}
+function hud(){$('score').textContent=G.score;$('combo').textContent=G.combo>=6?`Combo x${min(8,1+floor(G.combo/6))}`:'';}
 // The magazine: one bullet for each shot, stacked beside the gun stick. Fired ones jump out, and a reload stacks them up again.
 let magK='';const MAGE=[];function magHud(){const n=clip(),k=G.rel>0?floor(n*(1-G.rel/G.relT)):G.ammo,key=n+'/'+k;if(key==magK)return;magK=key;const m=$('mag');
  while(MAGE.length<CLIPS[MAXT]){const e=document.createElement('i');m.append(e);MAGE.push(e)}
  MAGE.forEach((e,i)=>{const w=i>=n?'no':i<k?'':'out';if(e.className!=w)e.className=w});const e=G.rel>0?0:clamp((.62-k/n)/.5);m.style.setProperty('--mk',Math.round(e*100)+'%');m.classList.toggle('low',G.rel<=0&&k<=max(2,n*.2));m.setAttribute('aria-label',`${k} of ${n} bullets`)}
-let pill='';function hudLive(){railHud();magHud();livesHud();
+let pill='';function hudLive(){railHud();escHud();magHud();
  const s=M.mic?(n=>M.silent?`${n} hears silence`:M.conf>.2?`${n} ${Math.round(M.bpm)} BPM`:`${n} listening`)({mic:'Mic',sys:'System',file:'Music'}[M.kind]):TUNE.live()?(TUNE.mute?'Music off':TUNE.name()):M.taps.length>2?`${Math.round(M.bpm)} BPM, tap to sync`:SRC=='game'?'Music on':'Tap the beat';if(s!=pill)$('tap').textContent=pill=s;
  const need=!auto&&G.ammo<=0&&G.rel<=0;if(need!=MAGE.need){MAGE.need=need;$('rtap').hidden=!need;$('mag').classList.toggle('empty',need);$('reload').classList.toggle('need',need);gunLabel()}$('reload').firstElementChild.style.transform=`scaleX(${G.rel>0?1-G.rel/G.relT:0})`}
 const HITW=.038; // the ship's half width on the arch, a little kinder than it looks

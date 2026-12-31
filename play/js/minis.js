@@ -30,14 +30,26 @@ mini({type:'ripjaw',name:'Ripjaw',line:'It throws itself at you. Step aside, the
 
 /* THE TANDEM: two heads on one spine. Only the head inside the ring can be hurt, and they trade places every eight beats. */
 mini({type:'twins',name:'The Tandem',K:1.65,line:'Two heads. Only one is awake',wave:5,hw:1,hp:.61,h:4,size:1,
- parts:[...MNs.map(e=>['mn-twin'+e,k=>{const up={mt:2,sd:-.45,pv:[0,.1,-.5]},lo={mt:2,sd:.95,pv:[0,0,-.5]};k.head([0,0,0],[.95,.85,1.25],{c:e>0?0:1,e:1.7},up,lo,15,.75);
-   for(const s of MNs){for(let i=0;i<4;i++)k.eye([s*(.42+.13*i),.55-.1*i,.72-.24*i],.19-.03*i,{...up,c:e>0?1:2},[s*.4,.25,1],7);k.tube([[s*.4,.7,.1],[s*.9,1.3,-.3],[s*(e*s>0?1.9:1.2),1.7,.2],[s*(e*s>0?2.3:1.3),2.4,.5]],u=>.2*(1-u*.95),12,6,{c:2,L:u=>u*10,e:1.8});k.tube([[s*.7,-.4,-.2],[s*1.2,-1,.3],[s*.8,-1.7,.7]],u=>.13*(1-u*.9),8,5,{mt:3,ph:s,w:u=>u,c:1})}
-   for(let i=0;i<7;i++)k.tooth([0,.75-.05*i,.4-.28*i],[0,.5-.03*i,-.2],.14,{m:0,c:i%3,e:1.3})},{j:[.02,.75]},[e*2.35,0,0]]),
-  ['mn-link',k=>{const P=[[-2.1,-.1,-.7],[-1.2,-.7,-1.1],[0,-1.05,-1.2],[1.2,-.7,-1.1],[2.1,-.1,-.7]];k.tube(P,u=>.34*(1+.35*abs(sin(u*TAU*4.5))),44,8,{c:2,L:u=>u*18,e:1.7});
-   for(let i=0;i<13;i++){const p=KIT3.spline(P,(i+.5)/13);for(const q of MNs)k.tube([p,[p[0]*1.05,p[1]+q*.2,p[2]+.65],[p[0]*.9,p[1]-.75,p[2]+1.0]],u=>.075*(1-u*.8),6,4,{m:2,e:.7,L:()=>.75,mt:7,sd:q*.4,pv:p})}},{}]],
+ // two heads of a deep-water hunter, all jaw and needles, grown together at the tail. What they share hangs open: a spine, ribs, and three sacs with something in them
+ parts:[...MNs.map(e=>['mn-twin'+e,k=>{const S=KIT3.rng(e>0?5:12),up={mt:2,sd:-.55,pv:[0,.05,-.8]},lo={mt:2,sd:.95,pv:[0,-.05,-.8]},c=e>0?0:1;
+   k.blob([0,.20,-.30],[.46,.44,1.25],20,20,{c,...up,L:u=>u*6,e:.35},d=>(d[1]<-.1?.55:1)*(1-.30*MNb(d,.8,.15,.55,.06)-.30*MNb(d,-.8,.15,.55,.06)+.30*MNb(d,0,.9,-.1,.05)+.07*sin(d[2]*23)));
+   const uj=[[-.50,.0,-.75],[-.50,.06,.25],[-.30,.12,.95],[0,.16,1.22],[.30,.12,.95],[.50,.06,.25],[.50,.0,-.75]],lj=[[-.52,-.10,-.80],[-.56,-.40,.25],[-.34,-.44,1.15],[0,-.38,1.52],[.34,-.44,1.15],[.56,-.40,.25],[.52,-.10,-.80]];
+   k.tube(uj,u=>.085+.05*abs(u-.5),36,7,{...up,c,L:u=>u*15,e:.4});k.tube(lj,u=>.075+.09*abs(u-.5),40,7,{...lo,c,L:u=>u*17,e:.4});
+   k.grid((u,v)=>{const p=KIT3.spline(lj,.08+u*.84),q=1-v;return[p[0]*q,p[1]-.20*sin(v*PI*.5)-.10*sin(u*PI)*v,p[2]*q-.25*v]},22,6,{m:3,c:c+1,...lo,L:(u,v)=>.15+.25*v},0);
+   k.blob([0,-.10,-.45],[.30,.18,.55],7,12,{m:3,c:c+1,...up,L:()=>.42});k.glow([0,-.12,.1],.7,{c:c+1,...up});
+   for(let i=0;i<19;i++){const u=.10+.80*i/18,a=1-abs(u-.5)*1.5,l=(.35+.85*S()*S())*(.45+.75*a),p=KIT3.spline(uj,u),b=KIT3.spline(lj,.08+.84*(i+.5)/19);k.tooth(p,[p[0]*.16,-l,.06+l*.12],.036,{...up,e:1.9},[p[0]*.12,0,l*.16]);if(i<18)k.tooth(b,[b[0]*.14,l*1.12,-l*.05],.040,{...lo,e:1.9},[b[0]*.14,0,l*.20])}
+   for(let i=0;i<8;i++)k.tooth([0,.58-.012*i*i,.35-.24*i],[0,.30-.02*i,-.30],.06,{...up,m:0,c:i%3,e:.4});
+   for(const s of MNs){k.blob([s*.36,.40,.42],e*s>0?[.085,.085,.085]:[.05,.05,.05],7,9,{...up,m:7,c:2,e:.75});k.blob([s*.33,.50,.20],[.035,.035,.035],5,7,{...up,m:7,c:2,e:.6});
+    for(let i=0;i<4;i++)k.tube([[s*.50,.20-.02*i,-.45-.18*i],[s*(.74+.04*i),-.12,-.50-.20*i],[s*.46,-.50,-.42-.22*i]],u=>.050*(1.1-u*.6),9,5,{m:i%2?3:0,c,L:()=>.8,mt:5,pv:[0,0,-.8],w:.12});
+    k.tube([[s*.3,-.52,.2],[s*.62,-1.15,.35],[s*.42,-1.85,.55]],u=>.045*(1-u*.85),10,5,{mt:3,ph:s,w:u=>u,c:2,e:.7,L:u=>u*9})}
+   k.tube([[0,.58,-.1],[e*.12,1.25,.15],[e*.35,1.45,.95],[e*.25,1.0,1.65]],u=>.04*(1-u*.55),16,5,{mt:3,ph:e,w:u=>u*u*.7,c:2,e:.8,L:u=>u*9});k.glow([e*.25,.98,1.68],.55,{c:2,mt:3,ph:e,w:.7});k.blob([e*.25,.98,1.68],[.10,.13,.10],6,8,{m:7,c:2,e:1,mt:3,ph:e,w:.7})},{j:[.05,.62],pale:.55},[e*2.35,0,0]]),
+  ['mn-link',k=>{const P=[[-2.1,0,-.9],[-1.3,.35,-1.3],[0,.55,-1.5],[1.3,.35,-1.3],[2.1,0,-.9]],S=KIT3.rng(8);k.tube(P,u=>.13*(1+.75*abs(sin(u*PI*17))),102,8,{m:2,e:.55,L:()=>.7});
+   for(let i=0;i<17;i++){const p=KIT3.spline(P,(i+.5)/17),x=(i-8)/8,l=1.65*(1-x*x*.55);k.tooth([p[0],p[1]+.12,p[2]],[p[0]*.05,.34+.10*S(),-.22],.055,{e:.6});for(const q of MNs)k.tube([p,[p[0]*1.02+q*.05,p[1]-.25*l,p[2]+q*.62*l],[p[0]*.97,p[1]-.85*l,p[2]+q*.70*l],[p[0]*.93+.05*sin(i*4),p[1]-1.18*l,p[2]+q*.26*l]],u=>.042*(1-u*.75),11,4,{m:2,e:.6,L:()=>.72,mt:5,pv:[p[0],p[1]-.6,p[2]],w:.10})}
+   for(const[x,y,r]of[[-1.0,-.18,.40],[.08,-.12,.56],[1.05,-.2,.37]]){k.blob([x,y,-1.42],[r*1.1,r*1.25,r],16,18,{c:x>0?2:1,L:u=>u*4,e:1.1,mt:5,pv:[x,y,-1.42],w:.22},d=>1+.06*sin(d[0]*9)*sin(d[1]*8));k.glow([x,y,-1.0],r*1.5,{c:1});for(let q=0;q<7;q++){const a=q*.9+x;k.tube([[x+sin(a)*r*.3,y+r*1.2,-1.42+cos(a)*r*.2],[x+sin(a)*r*1.1,y+.2*r,-1.42+cos(a)*r*1.03],[x+sin(a+.5)*r*.9,y-r*.75,-1.42+cos(a+.5)*r*.82]],u=>.022*(1-u*.5),10,4,{c:2,e:.7,L:u=>u*5,mt:5,pv:[x,y,-1.42],w:.24})}}
+   for(let i=0;i<20;i++){const x=(i-9.5)*.2,p=KIT3.spline(P,(i+.5)/20);k.tube([[x,p[1]-.3,p[2]],[x*1.05,-1.2,-1.3],[x*1.1+.15*sin(i*4),-1.7-.9*S(),-1]],u=>.024*(1-u*.8),10,4,{mt:3,ph:i,w:u=>u,c:i%3,e:.9,L:u=>u*8})}},{pale:.55}]],
  step(B,dt,ph){const n=floor(ph/8),e=(n+(B.stage>1?n>>1:0))%2?1:-1;if(B.awake!=e){B.awake=e;B.swap=0}B.swap=(B.swap||0)+dt},move:(B,ph)=>sin(ph*PI/16)*.22,
  armor:(B,u)=>Math.sign(u-B.u||1)==B.awake?1:0,ring:B=>[B.awake*2.35,.1,1.4,1.75],
- on:(P,B,t,b,s,dt)=>{P.forEach((p,i)=>{if(i>1)return;const e=i?1:-1,a=B.awake==e?1:0;p.a=lerp(p.a??0,a,1-Math.exp(-dt*5));p.w.position.y=lerp(-.9,.35,p.a)+sin(t*2+i*3)*.15;p.w.position.z=lerp(-1.1,.8,p.a);p.w.scale.multiplyScalar(lerp(.78,1.1,p.a));p.w.rotation.set(lerp(.5,0,p.a),-e*lerp(.5,.12,p.a),0)})},
+ on:(P,B,t,b,s,dt)=>{P.forEach((p,i)=>{if(i>1)return;const e=i?1:-1,a=B.awake==e?1:0;p.a=lerp(p.a??0,a,1-Math.exp(-dt*5));p.w.position.y=lerp(-.9,.35,p.a)+sin(t*2+i*3)*.15;p.w.position.z=lerp(-1.1,.8,p.a);p.w.scale.multiplyScalar(lerp(1.05,1.5,p.a));p.w.rotation.set(lerp(.05,-.42,p.a),-e*lerp(.7,.25,p.a),e*.12)})},
  atk:[{n:'SHEARS',run(B,k){for(const e of MNs)strike(B,{u:e*.95,u1:e*(.30-k*.05),w:.2,warn:3,fly:.8,hold:2.2,hue:e>0?.0:.6,tall:1.4});return 8}},
   {n:'IT SPITS',run(B,k){const n=4+Math.round(k*2);for(let i=0;i<n;i++)strike(B,{u:i%2?lane():clamp(G.u+B.awake*.35,-.9,.9),w:.13,delay:i,warn:2.6,fly:.8,hold:.3,hue:B.awake>0?0:.33});return n+3}},
   {n:'CROSSOVER',from:2,run(B,k){strike(B,{u:-.9,u1:.35,w:.16,warn:3.2,fly:.8,hold:2.4,hue:.6});strike(B,{u:.9,u1:-.35,w:.16,delay:4,warn:3.2,fly:.8,hold:2.4,hue:0});return 11}}]});
@@ -54,16 +66,7 @@ mini({type:'shell',name:'Shellback',line:'Shoot through the gap in its armour',w
  atk:[{n:'ROLLING SHELL',run(B,k){const e=flip();strike(B,{kind:'wave',u:e*.55,w:.42,warn:3,fly:1.6,hold:.3,hue:.55,tall:2});strike(B,{kind:'wave',u:-e*.55,w:.42,delay:3.2-k*.4,warn:3,fly:1.6,hold:.3,hue:.05,tall:2});return 9}},
   {n:'SPINES',run(B,k){const g=clamp(G.u+rnd(-.4,.4),-.7,.7);MNshards(B,COLS.filter(u=>abs(u-g)>.28));if(k>.4||B.stage>1){const g2=clamp(g+flip()*.45,-.7,.7);strikeWall(B,g2,.22,{warn:4,fly:.7,hold:.25,hue:.55,tall:.8,delay:1.5})}return 7}}]});
 
-/* THE METRONOME: a skull on a spine that swings across the road in time. The lane it swings to is the lane that burns. */
-mini({type:'metronome',name:'The Metronome',line:'It swings on the beat. So must you',wave:9,hw:.38,hp:.58,h:4.4,size:1,steady:0,
- parts:[['mn-metro',k=>{MNskull(k,[0,0,0],[1.35,1.5,1.4]);for(const s of MNs){k.eye([s*.52,-.03,1.06],.2,{c:0},[0,.15,1],9);k.tube([[s*.9,.9,.2],[s*1.7,1.5,.1],[s*2.3,1.1,.6],[s*2.1,.3,1.1]],u=>.3*(1-u*.94)*(1+.1*sin(u*60)),16,7,{c:1,L:u=>u*14,e:1.9})}
-   for(let i=0;i<11;i++){const a=(i/10*2-1)*.95;k.tooth([sin(a)*.85,-.95,.25+cos(a)*.9],[0,-.6-.25*(i%2),.1],.13,{e:1.3})}
-   const j={mt:2,pv:[0,-.4,-.2],sd:1};k.tube([[-1,-.4,.1],[-.9,-1.2,.6],[0,-1.55,1.35],[.9,-1.2,.6],[1,-.4,.1]],.22,16,7,{...j,m:2,e:.7,L:()=>.8});for(let i=0;i<10;i++){const a=(i/9*2-1)*.85;k.tooth([sin(a)*.85,-1.35,.3+cos(a)*1],[0,.55,.05],.11,{...j,e:1.3})}
-   const N=15;for(let i=0;i<N;i++){const y=1.5+i*.62;k.blob([0,y,-.2],[.34-.008*i,.24,.34],6,9,{c:i%3,L:u=>u*3,e:1.7});for(const s of MNs)k.tooth([s*.2,y,-.2],[s*(.95-.03*i),.12,.25],.1,{m:2,e:.8},[0,.16,.05]);k.tooth([0,y,-.4],[0,.3,-.6],.12,{m:0,c:i%3})}k.glow([0,-.6,.9],1.4,{c:2})},{j:[0,.5]}]],
- move:(B,ph)=>.86*sin(ph*PI/(B.stage>1?3:4)),armor:B=>abs(B.u)<.5?1.4:.8,ring:B=>abs(B.u)<.5?[0,0,1.6,2.2]:null,
- on:(P,B,t,b,s)=>{P[0].w.rotation.z=(B.u||0)*.75;P[0].w.position.y=(B.u||0)**2*.9},
- atk:[{n:'TICK',run(B,k){const p=B.stage>1?3:4,ph=B.t*M.bpm/60,n=3+Math.round(k*2);for(let i=0;i<n;i++){const hit=Math.ceil((ph+4)/p)*p+i*p/2*2-p/2,u=.86*sin(hit*PI/p);strike(B,{u:clamp(u,-.86,.86),w:.27,delay:max(0,hit-ph-4),warn:3.2,fly:.8,hold:.35,hue:i%2?.0:.6,tall:1.8})}return n*p+2}},
-  {n:'TOCK',run(B,k){strike(B,{u:-.95,u1:.95,w:.13,warn:3.4,fly:.7,hold:3.2-k*.6,hue:.13,tall:.9});if(B.stage>1)strike(B,{u:.95,u1:-.95,w:.13,delay:5,warn:3.4,fly:.7,hold:3-k*.6,hue:.8,tall:.9});return B.stage>1?13:8}}]});
+/* THE LAST DROP: the comet that ended the dinosaurs, and it is still angry. A burning rock with a molten face, drawn in comet.js. */
 
 /* ECHO: three rays, and two of them are only its echo. The ring shows the real one for a moment, then they change places. */
 const MNray=k=>{for(const s of MNs){const pv=[s*.15,0,0],m={mt:4,sd:s,pv};k.grid((u,v)=>{const x=.15+u*2.35,ch=(1.35-u*1.2)*(1+.1*sin(u*18));return[s*x,.12*sin(v*PI)*(1-u)+u*u*.35,.75-u*.55-v*ch*1.35]},18,9,{...m,m:4,c:0,e:2,w:u=>u,L:(u,v)=>u*6},0);k.tube([0,.3,.6,1].map(u=>[s*(.15+u*2.35),u*u*.35+.05,.75-u*.55]),u=>.15*(1-u*.8),12,6,{...m,w:u=>u,c:1,L:u=>u*11,e:1.9});
@@ -91,11 +94,17 @@ mini({type:'brood',name:'The Broodclock',line:'Kill the guards, then the heart',
 
 /* THE CONDUCTOR: it plays the road like an instrument. Lightning falls on the lanes where the music is loudest. */
 mini({type:'conductor',name:'The Conductor',line:'Lightning follows the loudest notes',wave:15,hw:.42,hp:.68,h:5.2,size:1.0,
- parts:[['mn-cond',k=>{k.tube([[0,1.1,.1],[0,.3,0],[0,-.7,-.1],[0,-1.8,-.3],[0,-3,-.1]],u=>.52*(1-u*.8)*(1+.14*sin(u*46)),26,10,{c:0,L:u=>u*15,e:1.8});MNskull(k,[0,1.55,.25],[.56,.66,.6]);for(const s of MNs){k.eye([s*.22,1.54,.72],.15,{c:0},[0,.1,1],7);
-    const A=[[s*.4,1.95,.1],[s*1.1,2.5,-.1],[s*1.5,3.2,.1],[s*1.1,4.0,.3]];k.tube(A,u=>.17*(1-u*.85),14,6,{c:2,L:u=>u*12,e:2});for(const[u,x,y]of[[.3,.75,.35],[.5,-.55,.75],[.68,.8,.3],[.85,-.4,.6]]){const p=KIT3.spline(A,u);k.tube([p,[p[0]+s*x*.6,p[1]+y*.4,p[2]+.1],[p[0]+s*x,p[1]+y,p[2]+.3]],v=>.1*(1-v*.92),6,5,{c:1,L:v=>v*5,e:1.9})}
-    for(let i=0;i<3;i++){const y=.7-i*.6,pv=[s*.35,y,0],m={mt:3,ph:i*2.1+s,w:u=>u*u*.9};k.tube([pv,[s*1.5,y+.7-i*.2,-.1],[s*2.3,y-.1+.5*(1-i),.6],[s*(2.9-.2*i),y+1.3-i*.7,1.2]],u=>.2*(1-u*.7),15,6,{...m,c:i,L:u=>u*13,e:1.7});for(let f=-1;f<3;f++)k.tooth([s*(2.88-.2*i),y+1.25-i*.7,1.15],[s*f*.16+s*.1,.5-.08*abs(f),.2],.06,{...m,w:.9,m:2,e:1.1})}
-    for(let i=0;i<6;i++){const y=.5-i*.3;k.tube([[s*.2,y,.1],[s*(.7-.05*i),y+.05,.3],[s*.15,y-.14,.62]],u=>.06*(1.1-u*.7),7,4,{m:2,e:.7,L:()=>.75})}}
-   k.grid((u,v)=>{const a=v*TAU,r=.35+u*1.4+.12*sin(a*8)*u;return[sin(a)*r,-.9-u*2.2*(1+.12*sin(a*5)),cos(a)*r*.5-.2]},11,34,{m:4,c:2,e:1.2,mt:3,ph:1,w:u=>u*.8,L:(u,v)=>v*12});k.glow([0,.2,.5],1.1,{c:1});for(let i=0;i<7;i++)k.tooth([(i-3)*.12,1.08,.72-abs(i-3)*.04],[0,-.3,.06],.055,{e:1.3})},{j:[0,.5]}]],
+ // a brittle star with a spine: no face, a split chest full of light, and fourteen thin arms, all elbows, that move like the hands of one who hears music
+ parts:[['mn-cond',k=>{const S=KIT3.rng(21),P=[[0,1.55,-.15],[0,.9,-.35],[0,.1,-.30],[0,-.8,.05],[0,-1.7,-.15],[0,-2.6,-.6],[.25,-3.5,-.4]];k.tube(P,u=>.17*(1-u*.72)*(1+.8*abs(sin(u*PI*21))),110,8,{m:2,e:.5,L:()=>.7});
+   for(let i=0;i<9;i++){const p=KIT3.spline(P,.10+i*.055),l=1-.07*abs(i-3);for(const s of MNs)k.tube([p,[s*.62*l,p[1]+.06,p[2]+.22],[s*.70*l,p[1]-.12,p[2]+.72],[s*(.16+.05*(i%2)),p[1]-.26,p[2]+1.02*l]],u=>.052*(1-u*.7),12,5,{m:2,e:.65,L:()=>.74,mt:7,sd:s*.32,pv:p})}
+   k.blob([0,.32,.08],[.36,.80,.34],24,20,{m:3,c:1,L:(u,v)=>.30+.35*abs(sin(u*21+3*sin(v*TAU*2))),mt:5,pv:[0,.3,.05],w:.4},d=>1+.12*sin(d[1]*16+3*d[0]));k.glow([0,.35,.4],.95,{c:1});
+   k.blob([0,2.06,.10],[.44,.46,1.12],22,22,{c:0,L:u=>u*8,e:.5},d=>(1-.10*abs(sin(d[2]*13)))*(d[2]>.3?1-.45*(d[2]-.3):1)*(1+.14*MNb(d,0,.8,-.3,.1)));for(let i=0;i<4;i++){const a=PI/4+i*PI/2,x=sin(a),y=cos(a);k.tube([[x*.20,2.0+y*.20,.80],[x*.62,1.98+y*.64,1.15],[x*.20,1.92+y*.22,1.85]],u=>.075*(1-u*.9),9,5,{mt:3,ph:i,w:u=>u*.35,m:2,e:.8,L:u=>.5+u*.5})}
+   k.blob([0,2.0,.98],[.17,.20,.10],6,10,{m:3,c:2,L:u=>.45});for(let i=0;i<14;i++){const a=i/14*TAU,x=sin(a),y=cos(a);k.tooth([x*.20,2+y*.23,1.0],[-x*.13,-y*.15,.20],.022,{e:1.4,mt:8,w:.12,pv:[0,2,1]})}
+   for(const s of MNs)for(let i=0;i<7;i++){const y=1.35-i*.20,o=1.35+.12*sin(i*2.3),up=1.55-i*.62,m={mt:3,ph:i*.9+(s>0?0:.45),c:i%3},A=[[s*.12,y,-.25],[s*o*.62,y+.30+up*.55,-.55],[s*o*1.15,y+up*1.05+.35,.05],[s*(o*1.85+.10*i),y+up*1.30-.15,.75],[s*(o*1.75+.12*i),y+up*1.25-.95,1.45]];
+    k.tube(A,u=>.062*(1-u*.72)*(1+.9*Math.exp(-Math.pow((u-.27)*20,2))+.8*Math.exp(-Math.pow((u-.52)*22,2))+.7*Math.exp(-Math.pow((u-.76)*24,2))),30,5,{...m,w:u=>u*u*.95,L:u=>u*11,e:.55});for(let f=0;f<3;f++)k.tooth(A[4],[s*(f-1)*.13+s*.03,-.55+.08*abs(f-1),.16+.06*f],.022,{...m,w:.95,e:.9},[s*(f-1)*.06,0,.05]);
+    if(i%2)k.tooth(A[2],[s*.10,.30,-.12],.04,{...m,w:.27,m:0,e:0})}
+   for(let i=0;i<4;i++)k.eye([[-.17,.13,-.10,.20][i],[2.22,2.27,2.34,2.12][i],[.50,.30,.05,.12][i]],[.055,.04,.05,.035][i],{c:2,e:.9},[[-.6,.5,-.4,.8][i],.4,1],6);
+   for(let i=0;i<22;i++){const p=KIT3.spline(P,.55+.44*i/22),a=i*2.4;k.tube([p,[p[0]+cos(a)*.35,p[1]-.5,p[2]+sin(a)*.3],[p[0]+cos(a)*.55,p[1]-1.2-.6*S(),p[2]+sin(a)*.45+.2]],u=>.024*(1-u*.8),9,4,{mt:3,ph:i,w:u=>u,c:i%3,e:1,L:u=>u*8})}},{j:[0,.5],pale:.5}]],
  loud(){const r=HIST.row*HIST.w,D=HIST.data;let b=0,bu=0;for(const u of COLS){let v=0;const k=clamp(1-abs(u*SPAN)/(1.3*WK))*122|0;for(let i=max(0,k-6);i<=k+6;i++)v+=D[r+i];v*=rnd(.75,1.25);if(v>b){b=v;bu=u}}return bu},
  move:(B,ph)=>sin(ph*PI/12)*.4,armor:B=>B.st.some(s=>s.p>=0&&s.p<2)?1:1.6,ring:B=>B.st.some(s=>s.p>=0&&s.p<2)?null:[0,.2,1.2,1.5],
  beat(B,b){if(b>3&&b%(B.stage>1?2:3)==0&&B.st.length<6)strike(B,{u:B.def.loud(),w:.13,warn:2.2,fly:.4,hold:.25,hue:.55+.2*random(),tall:3.4})},

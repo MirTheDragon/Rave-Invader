@@ -52,24 +52,62 @@ function dogBeat(){if(G.mode!='play'||G.voy||G.fall)return;const B=G.boss,fl=B?.
  SQUADS[k]()}
 
 /* Bodies. All look at +z, towards the ship. */
-const DFG={},DFC={fighter:{a:[.34,.36,.42],b:[.62,.10,.08],l:[1,.16,.10],e:[1,.45,.12],t:[.42,.44,.5],sc:3.2,win:.02,seam:.5},ace:{a:[.12,.12,.17],b:[.85,.62,.18],l:[1,.72,.18],e:[.7,.3,1],t:[.8,.62,.25],sc:3.2,win:0,seam:.8},
- seeker:{a:[.26,.26,.30],b:[.75,.28,.05],l:[1,.30,.05],e:[1,.3,.05],t:[.5,.45,.42],sc:3,win:0,seam:.6},layer:{a:[.36,.36,.34],b:[.75,.55,.12],l:[1,.55,.10],e:[1,.4,.1],t:[.45,.42,.36],sc:2.2,win:.1},bolt:{a:[1,.2,.1],b:[1,.2,.1],l:[1,.25,.12],sc:1,win:0}};
+const DFG={},DFC={fighter:{a:[.12,.122,.14],b:[.34,.022,.022],l:[1,.14,.08],e:[1,.32,.10],t:[.40,.41,.46],sc:2.4,win:0,lw:0,seam:.45},ace:{a:[.075,.075,.10],b:[.30,.018,.028],l:[1,.66,.16],e:[1,.25,.12],t:[.52,.39,.17],sc:2.4,win:0,lw:0,seam:.5},
+ seeker:{a:[.26,.26,.30],b:[.75,.28,.05],l:[1,.30,.05],e:[1,.3,.05],t:[.5,.45,.42],sc:3,win:0,seam:.6},layer:{a:[.19,.20,.20],b:[.46,.32,.08],l:[1,.55,.10],e:[1,.4,.1],t:[.45,.42,.36],sc:2.2,win:.1},bolt:{a:[1,.2,.1],b:[1,.2,.1],l:[1,.25,.12],sc:1,win:0}};
+const DFsh=(a,g,[x,y,z=0])=>(P,h,k)=>{const q=FLplate(P,-h,h,h*.35);q.rotateZ(g);a(q,[x,y,z],AR0,AR1,k)},
+ DFeng=(a,x,y,r,v)=>{const{cyl,tor,sph,box}=FL3;a(cyl,[x,y,-.72],[PI/2,0,0],[r,1.15,r*.82],0);a(tor(r,r*.20,22),[x,y,-.13],AR0,AR1,4);a(tor(r*.72,r*.10,20),[x,y,-.12],AR0,AR1,2);a(cyl,[x,y,-.16],[PI/2,0,0],[r*.70,.06,r*.70],1);for(let i=0;i<4;i++)a(box,[x,y,-.10],[0,0,i*PI/4],[r*1.4,r*.09,.04],4);a(cyl,[x,y,-1.42],[PI/2,0,0],[r*.70,.35,r*.86],1);a(sph,[x,y,-1.60],AR0,[r*.72,r*.72,.10],3);a(box,[x,y+v*r*.95,-.75],AR0,[r*.8,r*.35,.8],1)},
+ DFgun=(a,A,x0,y0,R,s,v,k)=>{const{cyl,tor,sph,box,cone}=FL3,x=x0+cos(A)*R,y=y0+sin(A)*R;a(cyl,[x,y,-.25*k],[PI/2,0,0],[.105*k,1.5*k,.085*k],0);a(cyl,[x,y,1.05*k],[PI/2,0,0],[.036*k,1.5*k,.05*k],4);for(const z of[.35,.62,.89])a(tor(.062*k,.020*k,10),[x,y,z*k],AR0,AR1,4);a(tor(.052*k,.018*k,12),[x,y,1.78*k],AR0,AR1,4);a(sph,[x,y,1.77*k],AR0,[.036*k,.036*k,.036*k],2);a(sph,[x,y,-1.0*k],AR0,[.08*k,.08*k,.05*k],3);
+  const q=FLplate([[-.04,-.75],[.04,-.75],[.015,.55],[-.015,.55]].map(([p,z])=>[p*k,z*k]),0,.26*k,.015);q.rotateZ(v>0?0:PI);a(q,[x,y,-.2*k],[0,0,-s*v*.42],AR1,1)},
+ // the body, seen from the front a six-sided wedge: nose, scowling cockpit, back
+ DFhull=(a,k,big)=>{const{box,cyl,sph,cone,tor}=FL3,S=[[-1.5,.26,.24,0],[-1.1,.40,.34,.02],[-.1,.42,.36,.03],[.7,.32,.27,0],[1.7,.19,.15,-.06],[2.25,.09,.06,-.09]].map(r=>r.map(x=>x*k)),at=u=>{const f=u*(S.length-1),i=min(S.length-2,floor(f)),q=f-i;return S[i].map((x,j)=>lerp(x,S[i+1][j],q))},hx=[[1,0],[.62,.86],[-.62,.86],[-1,0],[-.55,-.8],[.55,-.8]];
+  a(FLskin((u,v)=>{const[z,w,h,y]=at(u),e=v*6,i=floor(e)%6,q=e-floor(e),A=hx[i],B=hx[(i+1)%6],c=u<.002||u>.998?0:1;return[lerp(A[0],B[0],q)*w*c,y+lerp(A[1],B[1],q)*h*c,z]},40,24),AR0,AR0,AR1,0);
+  for(const s of[-1,1]){ // the scowl: two slanted windows under heavy brows, cheeks and chin guns
+   a(box,[s*.150*k,.205*k,1.02*k],[.30,s*.35,s*.45],[.26*k,.075*k,.12*k],2);a(box,[s*.165*k,.285*k,.90*k],[.30,s*.35,s*.45],[.36*k,.05*k,.30*k],1);a(box,[s*.27*k,.02*k,1.05*k],[0,s*-.14,0],[.05*k,.13*k,1.1*k],1);a(box,[s*.20*k,-.01*k,1.55*k],[0,s*-.14,0],[.03*k,.03*k,.9*k],2);
+   a(cyl,[s*.13*k,-.20*k,1.7*k],[PI/2,0,0],[.028*k,1.1*k,.045*k],4);a(sph,[s*.13*k,-.20*k,2.26*k],AR0,[.035*k,.035*k,.035*k],2);a(box,[s*.34*k,.20*k,-.45*k],[0,0,s*-.5],[.24*k,.10*k,.95*k],1);a(cyl,[s*.17*k,.10*k,-1.6*k],[PI/2,0,0],[.10*k,.3*k,.13*k],1);a(sph,[s*.17*k,.10*k,-1.76*k],AR0,[.11*k,.11*k,.05*k],3)}
+  a(box,[0,.335*k,-.30*k],[.02,0,0],[.12*k,.10*k,1.5*k],1);for(let i=0;i<6;i++)a(box,[0,.40*k,(-.95+.24*i)*k],AR0,[.20*k,.05*k,.09*k],i%3?4:2);a(cone,[0,-.09*k,2.5*k],[PI/2,0,0],[.05*k,.6*k,.05*k],4);a(sph,[0,.46*k,-.85*k],AR0,[.13*k,.10*k,.16*k],4);a(sph,[0,.50*k,-.74*k],AR0,[.05*k,.04*k,.06*k],2)};
 const DFM={
- fighter:a=>{const{box,cone,cyl,oct,sph}=FL3;a(oct,[0,0,.1],[0,0,0],[.30,.22,1.15]);a(sph,[0,.16,.25],[0,0,0],[.14,.12,.34],2);
-  for(const s of[-1,1]){a(FLplate([[.18,-.6],[.18,.25],[1.25,.95],[1.42,.75],[.95,-.55]].map(([x,z])=>[s*x,z]),-.05,.05,.02),[0,0,0],[0,0,s*.22]);a(FLplate([[.5,-.45],[.62,.42],[1.05,.68],[.9,-.42]].map(([x,z])=>[s*x,z]),.05,.09,.015),[0,.01,0],[0,0,s*.22],[1,1,1],1);
-   a(cyl,[s*1.2,.27,1.1],[PI/2,0,0],[.05,1.1,.05],4);a(sph,[s*1.2,.27,1.68],[0,0,0],[.075,.075,.075],2);a(cyl,[s*.33,0,-.75],[PI/2,0,0],[.17,.55,.13]);a(sph,[s*.33,0,-1.03],[0,0,0],[.13,.13,.1],3);a(FLplate([[0,-.5],[0,.1],[.06,.1],[.06,-.7]],-.02,.55,.01),[s*.42,.08,-.5],[0,0,-s*.3],[1,1,1],1)}},
- ace:a=>{const{oct,sph,cyl,tor}=FL3;a(oct,[0,0,.2],[0,0,0],[.26,.2,1.6]);a(sph,[0,.15,.3],[0,0,0],[.11,.1,.42],2);a(tor(.42,.045,18),[0,0,-.8],[0,0,0],[1,1,1],2);a(sph,[0,0,-.95],[0,0,0],[.24,.24,.12],3);
-  for(const s of[-1,1])for(const y of[-1,1]){a(FLplate([[.12,-.7],[.12,.1],[1.55,1.25],[1.2,-.1]].map(([x,z])=>[s*x,z]),-.04,.04,.015),[0,0,0],[0,0,s*y*.42]);a(FLplate([[.9,.35],[1.5,1.2],[1.3,.25]].map(([x,z])=>[s*x,z]),.04,.07,.01),[0,0,0],[0,0,s*y*.42],[1,1,1],1);a(cyl,[s*1.4,y*.62,1.15],[PI/2,0,0],[.04,.9,.04],4)}},
+ // The fighter and the ace are one family: a long nose, foils crossed like an X, a gun on every tip. DFsh: a flat shape [[out, forward]...] on a foil that stands at angle g.
+ // The fighter: four foils like sword blades, black with a blood red stripe, four open engines at their roots, and a cockpit with a scowl.
+ fighter:a=>{const{box,cyl,sph,cone,tor}=FL3;DFhull(a,1);
+  for(const s of[-1,1])for(const v of[-1,1]){const g=v*.46,A=s>0?g:PI-g,f=DFsh(a,A,[s*.20,v*.10,-.55]);
+   f([[.05,-1.15],[.55,-1.25],[2.05,-.95],[2.18,-.10],[2.02,.18],[1.15,.10],[.05,.62]],.050,0);f([[.62,-1.10],[.98,-1.06],[1.02,.02],[.66,.22]],.075,1);f([[1.18,-.98],[1.30,-.96],[1.33,-.02],[1.21,.0]],.072,1);f([[1.45,-.80],[1.92,-.72],[1.98,-.22],[1.50,-.14]],.070,4);f([[2.00,.16],[2.16,-.10],[2.175,-.08],[2.02,.195],[1.15,.115],[1.15,.09]],.022,2);
+   DFgun(a,A,s*.20,v*.10,2.14,s,v,1);DFeng(a,s*.50,v*.36,.23,v)}},
+ // The ace: the same ship grown up. Longer and twice as heavy, with every foil split in two, six engines, a second pair of guns, a cannon under the nose and gold on the edges.
+ ace:a=>{const{box,cyl,sph,cone,tor}=FL3;DFhull(a,1.32,1);
+  for(const s of[-1,1])for(const v of[-1,1]){const g=v*.50,A=s>0?g:PI-g,f=DFsh(a,A,[s*.26,v*.14,-.85]),h=DFsh(a,s>0?g-v*.24:PI-g+v*.24,[s*.26,v*.08,-.75]);
+   f([[.05,-1.7],[.7,-1.9],[2.5,-1.75],[3.0,-.70],[2.92,.20],[2.70,.62],[2.55,.05],[1.35,.12],[.05,.95]],.060,0);f([[.72,-1.72],[1.14,-1.72],[1.18,.10],[.78,.34]],.090,1);f([[1.36,-1.62],[1.52,-1.60],[1.54,.02],[1.40,.04]],.086,1);f([[1.75,-1.45],[2.38,-1.42],[2.66,-.62],[2.46,-.14],[1.80,-.10]],.082,4);f([[2.92,.18],[3.0,-.68],[3.025,-.66],[2.945,.21],[2.70,.67],[2.53,.08],[1.35,.145],[1.35,.11],[2.55,.05],[2.70,.62]],.026,2);
+   // the second, shorter foil of the pair, swept forward like a sickle
+   h([[.2,-1.0],[1.0,-1.15],[1.85,-.55],[2.12,.35],[1.95,1.15],[1.72,.30],[1.2,.02],[.2,.45]],.045,1);h([[1.95,1.15],[2.12,.35],[2.14,.37],[1.965,1.21],[1.71,.33],[1.72,.30]],.020,2);
+   DFgun(a,A,s*.26,v*.14,2.98,s,v,1.35);const x=s*.26+cos(A)*1.62,y=v*.14+sin(A)*1.62;a(cyl,[x,y,.55],[PI/2,0,0],[.055,1.5,.075],4);a(tor(.065,.02,12),[x,y,1.32],AR0,AR1,2);a(box,[x,y,-.15],[0,0,A],[.30,.17,.8],0);
+   DFeng(a,s*.66,v*.46,.31,v);for(let i=0;i<3;i++)a(cone,[s*(.98+.42*i),v*(.52+.22*i),-1.85],[-PI/2,0,0],[.035,.7-.1*i,.05],4);
+   // missiles in the gap between the foils
+   if(v>0)for(let i=0;i<3;i++){const X=s*(.92+.24*i);a(cyl,[X,0,-.2],[PI/2,0,0],[.075,.9,.075],i%2?4:0);a(cone,[X,0,.36],[PI/2,0,0],[.075,.24,.075],2)}}
+  for(const s of[-1,1]){a(cyl,[s*1.18,0,-1.0],[PI/2,0,0],[.20,1.2,.26],1);a(tor(.20,.045,18),[s*1.18,0,-.40],AR0,AR1,2);a(sph,[s*1.18,0,-1.62],AR0,[.20,.20,.08],3)}
+  // the cannon under the nose, and a fin on the back and under the tail
+  a(cyl,[0,-.46,1.0],[PI/2,0,0],[.12,2.3,.17],1);a(tor(.15,.05,16),[0,-.46,2.15],AR0,AR1,4);a(sph,[0,-.46,2.13],AR0,[.10,.10,.08],2);for(let i=0;i<4;i++)a(tor(.17,.03,14),[0,-.46,.6+.35*i],AR0,AR1,i%2?2:4);
+  for(const v of[1,-1]){const F=DFsh(a,v*PI/2,[0,0]);F([[.3,-1.9],[1.45*(v>0?1:.75),-2.2],[1.5*(v>0?1:.75),-1.75],[.3,.15]],.05,0);F([[.55,-1.7],[1.05,-1.9],[1.0,-1.35],[.55,-.55]],.07,1);F([[1.47*(v>0?1:.75),-1.76],[1.52*(v>0?1:.75),-1.72],[.3,.19],[.3,.15]],.022,2)}},
  seeker:a=>{const{sph,cone,cyl,tor}=FL3;a(new THREE.IcosahedronGeometry(.52,1),[0,0,0],[0,0,0]);a(tor(.56,.07,20),[0,0,0],[PI/2,0,0],[1,1,1],1);a(sph,[0,0,.42],[0,0,0],[.24,.24,.18],2);a(tor(.27,.05,16),[0,0,.46],[0,0,0],[1,1,1],4);
   const g=(1+Math.sqrt(5))/2;for(const[x,y,z]of[[-1,g,0],[1,g,0],[-1,-g,0],[1,-g,0],[0,-1,g],[0,1,g],[0,-1,-g],[0,1,-g],[g,0,-1],[g,0,1],[-g,0,-1],[-g,0,1]]){const v=V3(x,y,z).normalize(),q=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),v));a(cone,[v.x*.66,v.y*.66,v.z*.66],[q.x,q.y,q.z],[.085,.42,.085],4);a(sph,[v.x*.87,v.y*.87,v.z*.87],[0,0,0],[.055,.055,.055],2)}},
- layer:a=>{const{box,cyl,sph,cone}=FL3;a(box,[0,0,0],[0,0,0],[3.1,.55,.95]);a(box,[0,.36,-.05],[0,0,0],[1.5,.3,.6],1);a(sph,[0,.42,.3],[0,0,0],[.34,.16,.14],2);for(let i=0;i<5;i++){a(sph,[-1.24+i*.62,-.36,.1],[0,0,0],[.24,.24,.24],4);a(sph,[-1.24+i*.62,-.38,.31],[0,0,0],[.09,.09,.06],2)}
-  for(const s of[-1,1]){a(cyl,[s*1.75,0,-.1],[PI/2,0,0],[.33,1.5,.27],1);a(sph,[s*1.75,0,-.86],[0,0,0],[.27,.27,.14],3);a(cone,[s*1.75,0,.85],[PI/2,0,0],[.3,.45,.3],4);a(box,[s*1.1,.5,-.3],[0,0,-s*.5],[.06,.7,.5],1)}},
+ // The minelayer: a scorpion. A flat armoured barge on six bent clamps, its brood of mines under the belly, and a jointed tail that lifts the next one over its head.
+ layer:a=>{const{box,cyl,sph,cone,tor}=FL3,ico=new THREE.IcosahedronGeometry(1,1),mine=(x,y,z,r)=>{a(ico,[x,y,z],[x,y,0],[r,r,r],4);a(sph,[x,y,z+r*.72],AR0,[r*.36,r*.36,r*.36],2);for(let i=0;i<8;i++){const g=i/8*TAU;a(cone,[x+cos(g)*r*1.2,y+sin(g)*r*1.2,z],[0,0,g-PI/2],[r*.13,r*.55,r*.13],4)}};
+  for(let i=0;i<5;i++){const w=[.62,.95,1.10,.96,.66][i];a(FLplate([[-w,-.26],[-w*.8,.24],[w*.8,.24],[w,-.26],[w*.5,-.40],[-w*.5,-.40]],-.05,.24-.02*i,.05),[0,.10+.05*sin(i*.8),.85-i*.44],[-.12,0,0],AR1,i%2);a(box,[0,.34+.05*sin(i*.8),.85-i*.44],AR0,[w*1.1,.05,.07],i%2?2:4)}
+  a(FLplate([[-.52,-.2],[-.30,.55],[.30,.55],[.52,-.2]],-.10,.16,.05),[0,.04,1.25],[.18,0,0]);for(const s of[-1,1])for(let i=0;i<3;i++)a(sph,[s*(.12+.13*i),.15-.02*i,1.72-.10*i],AR0,[.05,.04,.05],2);
+  // claws in front
+  for(const s of[-1,1]){a(FLtube([[s*.55,.0,.95],[s*1.15,.12,1.25],[s*1.55,-.08,1.65]],()=>.09,10,5),AR0,AR0,AR1,4);for(const q of[-1,1]){const g=FLplate([[0,-.10],[.26,.18],[.20,.62],[.02,.92],[.08,.50],[-.02,.16]].map(([x,z])=>[x*q,z]),-.07,.07,.02);a(g,[s*1.55,-.08,1.62],[0,s*-.25,.0],AR1,q>0?0:1)}a(sph,[s*1.55,-.08,1.68],AR0,[.10,.10,.10],2)}
+  // six legs, each with a knee above the back
+  for(const s of[-1,1])for(let i=0;i<3;i++){const z=.45-i*.55,e=(i-1)*.35;a(FLtube([[s*.8,.05,z],[s*1.32,.62,z-e*.4],[s*1.66,.50,z-e*.7]],u=>.09-.02*u,8,5),AR0);a(sph,[s*1.60,.56,z-e*.65],AR0,[.10,.10,.10],2);a(FLtube([[s*1.62,.55,z-e*.66],[s*1.95,-.25,z-e],[s*1.86,-1.05,z-e*1.2]],u=>.085*(1-.85*u),10,5),AR0,AR0,AR1,1);a(box,[s*1.90,-.10,z-e*.9],[0,0,s*.35],[.16,.55,.12],i%2?0:4)}
+  // the brood under the belly
+  for(let r=0;r<2;r++)for(let i=0;i<4-r;i++)mine((i-(3-r)/2)*.52,-.34-.42*r,.30-.3*r,.20);
+  // the tail
+  const S=new THREE.CatmullRomCurve3([[0,.2,-1.0],[0,.75,-1.65],[0,1.55,-1.75],[0,2.15,-1.1],[0,2.25,-.25],[0,1.98,.35]].map(p=>V3(...p)));for(let i=0;i<9;i++){const u=.03+i*.115,o=S.getPointAt(u),d=S.getTangentAt(u),x=-Math.atan2(d.y,d.z)+0,w=.40-.025*i;a(box,[0,o.y,o.z],[x,0,0],[w*1.35,w*.8,.27],i%2);a(box,[0,o.y+d.z*w*.45,o.z-d.y*w*.45],[x,0,0],[w*.35,w*.5,.12],4);for(const s of[-1,1])a(box,[s*w*.70,o.y,o.z],[x,0,0],[.03,w*.3,.24],2)}
+  for(let i=0;i<3;i++){const g=i*2.094+PI/2;a(FLtube([[0,1.98,.35],[cos(g)*.36,1.86+sin(g)*.36,.52],[cos(g)*.30,1.80+sin(g)*.30,.86]],u=>.05*(1-.7*u),8,4),AR0,AR0,AR1,4)}mine(0,1.84,.66,.27);
+  for(const s of[-1,1]){a(cyl,[s*.42,.12,-1.25],[PI/2,0,0],[.20,.6,.26],1);a(sph,[s*.42,.12,-1.56],AR0,[.19,.19,.08],3)}},
  bolt:a=>{a(FL3.oct,[0,0,0],[0,0,0],[.12,.12,1.1],2)}};
-function dfBuild(k){const g=DFG[k]??=dyKit(DFM[k]),[m,u]=flMat(DFC[k]),o=new THREE.Mesh(g,m),out=new THREE.Group(),l0=DFC[k].l;out.add(o);o.scale.setScalar({fighter:1.85,ace:1.85,seeker:1.6,layer:1.7,bolt:2}[k]);let kk=0;
- return{obj:out,update(t,b,h,hurt,e){u.uFl.value=hurt*.45+(k=='bolt'?0:.10+.10*b);const L=e?.tint||l0;let g=1;
+function dfBuild(k){const g=DFG[k]??=dyKit(DFM[k]),[m,u]=flMat(DFC[k]),o=new THREE.Mesh(g,m),out=new THREE.Group(),l0=DFC[k].l;out.add(o);o.scale.setScalar({fighter:1.45,ace:1.45,seeker:1.6,layer:1.7,bolt:2}[k]);let kk=0;
+ return{obj:out,update(t,b,h,hurt,e){u.uFl.value=hurt*.45+(k=='bolt'?0:.02+.08*b);const L=e?.tint||l0;let g=1;
   if(k=='seeker'){o.rotation.set(sin(t*1.7)*.25,sin(t*1.3)*.3,t*1.4);g=e?(sin(e.t*lerp(26,7,clamp(e.z/.7)))>0?1.7:.35):1;if(e)o.scale.setScalar(1.6+.2*b)}
   else if(k=='bolt')o.rotation.z=t*9;
-  else if(e){kk=lerp(kk,(e.st==4?sin(t*3)*.3:0)-(e.vx||0)*.95,.18);o.rotation.set(k=='layer'?0:.10+(e.kick||0)*.2,(e.vx||0)*.25,kk+(e.jt>0?e.jd*-(.3-e.jt)/.3*TAU:0));o.position.y=.55+.15*sin(t*2.1);g=e.st==2||e.st==4?1+.9*(sin(e.t*22)>0):1}
+  else if(e){kk=lerp(kk,(e.st==4?sin(t*3)*.3:0)-(e.vx||0)*.95,.18);o.rotation.set(k=='layer'?0:.24+(e.kick||0)*.2,(e.vx||0)*.25,kk+(e.jt>0?e.jd*-(.3-e.jt)/.3*TAU:0));o.position.y=.55+.15*sin(t*2.1);g=e.st==2||e.st==4?1+.9*(sin(e.t*22)>0):1}
   u.uL1.value.set(L[0]*g,L[1]*g,L[2]*g);if(k=='bolt')u.uL1.value.set(1,.3,.15)}}}
 
 /* Over the picture: the line a fighter is taking, and a bracket round everything that hunts. */

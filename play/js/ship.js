@@ -34,9 +34,9 @@ function makeShip(){
  for(const s of[1,-1])for(let i=0;i<=HX;i++)for(let j=0;j<=HV;j++)uv.push(abs(i/HX*2-1)**1.25,j/HV,s);
  for(const o of[0,n])for(let i=0;i<HX;i++)for(let j=0;j<HV;j++){const a=o+i*(HV+1)+j,b=a+HV+1;o?idx.push(a,b,a+1,a+1,b,b+1):idx.push(a,a+1,b,b,a+1,b+1)}
  g.setAttribute('position',new THREE.BufferAttribute(shapes[1].slice(),3));g.setAttribute('aS',new THREE.Float32BufferAttribute(uv,3));g.setIndex(idx);
- SH.m=mat({side:THREE.DoubleSide,uniforms:{...common(),uL:{value:1},uGrow:{value:0},uArm:{value:0},uIce:{value:0}},
+ SH.m=mat({side:THREE.DoubleSide,uniforms:{...common(),uL:{value:1},uGrow:{value:0},uArm:{value:0},uIce:{value:0},uDm:{value:0}},
  vertexShader:`attribute vec3 aS;uniform float uL,uT,uBeat;varying vec3 vP,vS;void main(){vS=aS;vec3 p=position;p.y+=sin(uT*3.2-aS.x*2.6)*aS.x*aS.x*.06*min(uL,4.)*(uL>2.5?1.6:.6);vec4 m=modelViewMatrix*vec4(p,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}`,
- fragmentShader:`uniform float uL,uGrow,uArm,uIce;varying vec3 vP,vS;${GLSL_LIT}
+ fragmentShader:`uniform float uL,uGrow,uArm,uIce,uDm;varying vec3 vP,vS;${GLSL_LIT}
  float ln(float x,float w){float f=abs(fract(x)-.5);return 1.-smoothstep(w,w+fwidth(x)*1.3,.5-f);}
  void main(){${FACE}if(!gl_FrontFacing)n=-n;float x=vS.x,z=vS.y,o=min(uL,4.)-1.,hi=max(0.,uL-4.);
   vec3 steel=uL<2.?mix(vec3(.50,.54,.64),vec3(.34,.38,.50),o):uL<3.?mix(vec3(.34,.38,.50),vec3(.16,.17,.26),o-1.):mix(vec3(.16,.17,.26),vec3(.06,.05,.11),o-2.);
@@ -60,6 +60,8 @@ function makeShip(){
   if(hi>0.){vec2 q=vec2(fract(x*5.)-.5,(z-.5-.12*sin(floor(x*5.)*2.4))*2.6);float r=length(q),lid=clamp(hi,0.,1.)*(1.-asc)*step(.2,x)*step(0.,vS.z);c=mix(c,g*(1.+.6*uBeat),lid*smoothstep(.24,.2,r));c=mix(c,vec3(0.),lid*smoothstep(.05,.03,abs(q.x))*smoothstep(.19,.16,r));}
   if(hi>2.){vec2 sc=vec2(x*46.,z*30.+uT*1.5),id=floor(sc);float s=fract(sin(dot(id,vec2(12.99,78.23)))*43758.5),d=length(fract(sc)-.5);c+=(hue2(s*3.)*.5+.7)*step(.86,s)*smoothstep(.32,.05,d)*min(1.,hi-2.)*(1.-asc)*(.5+.5*sin(uT*5.+s*40.)+uBeat*.5);}
   float tip=smoothstep(.965,1.,x);c+=g*tip*1.2;
+  // how badly it is hurt, now that no numbers say so: burnt holes in the hull with embers round them, few with two lives left, many on the last one
+  if(uDm>0.){vec2 q=vS.xy*vec2(1.,1.15)+vec2(0.,step(0.,vS.z)*3.);float w=0.;for(int i=0;i<3;i++){float f=pow(2.,float(i));w+=(sin(q.x*7.3*f+sin(q.y*5.1*f+float(i))*1.9)*sin(q.y*6.7*f+sin(q.x*4.3*f)*1.7))/f;}w=.5+.28*w+.10*chip;float b=smoothstep(1.02-.52*uDm,.90-.52*uDm,1.-w)*0.+smoothstep(.98-.46*uDm,1.04-.46*uDm,w),em=smoothstep(.10,.0,abs(w-(1.-.46*uDm)));c=mix(c,vec3(.012,.010,.012)*(.6+.8*chip),b*.94);c+=vec3(1.,.30,.05)*em*min(1.,uDm*1.6)*(.55+.45*sin(uT*9.+x*13.)*sin(uT*5.3+z*9.))*1.5;}
   c=mix(c,vec3(1.)+g*.5,uGrow*(.55+.45*sin(x*14.-uT*22.)));c+=uHurt*.7;c=mix(c,vec3(.50,.72,.88)*(.35+.65*max(0.,n.y))+.30*step(.55,fract(sin(dot(floor(vS.xy*vec2(26.,18.)),vec2(12.99,78.23)))*43758.5)),smoothstep(0.,.35,uIce*1.35-vS.x));gl_FragColor=vec4(c,1.);}`});
  const put=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.frustumCulled=false;ship.add(o);return o};put(g,SH.m);
  const fl=new THREE.ConeGeometry(.15,1,8);fl.rotateX(PI/2);fl.translate(0,0,.5);const fm=litMat(`c=mix(vec3(1.),hue2(uHue+vO.z*.5),smoothstep(0.,.5,vO.z));`);
@@ -81,6 +83,6 @@ function drawShip3(dt,I){
  const t=clamp(G.tier||1,1,MAXT);
  if(t!=SH.form){SH.from=SH.g.attributes.position.array.slice();SH.to=shapes[t];SH.k=SH.form?0:1;SH.old=SH.form||t;SH.form=t;if(SH.k){SH.g.attributes.position.array.set(SH.to);SH.g.attributes.position.needsUpdate=true}}
  if(SH.k<1){SH.k=min(1,SH.k+dt/.75);const e=1-(1-SH.k)**3*cos(SH.k*9),a=SH.g.attributes.position.array;for(let i=0;i<a.length;i++)a[i]=lerp(SH.from[i],SH.to[i],e);SH.g.attributes.position.needsUpdate=true}
- const u=SH.m.uniforms,l=lerp(SH.old||t,t,SH.k);u.uL.value=l;u.uGrow.value=(1-SH.k)*.9;u.uArm.value=lerp(u.uArm.value,G.mode=='play'||G.mode=='pause'?G.armor:0,min(1,dt*8));u.uIce.value=iceK();u.uHurt.value=0;u.uHue.value=T*.04+t*.21;{const k=t==MAXT?SH.k*SH.k*(3-2*SH.k):0,C=ship.crown;C.visible=k>.01;C.material.uniforms.uL.value=k;C.material.uniforms.uHue.value=u.uHue.value}
+ const u=SH.m.uniforms,l=lerp(SH.old||t,t,SH.k);u.uL.value=l;u.uGrow.value=(1-SH.k)*.9;u.uArm.value=lerp(u.uArm.value,G.mode=='play'||G.mode=='pause'?G.armor:0,min(1,dt*8));u.uIce.value=iceK();{const d=G.mode!='play'&&G.mode!='pause'?0:G.lives<2?1:G.lives<3?.55:0;u.uDm.value=lerp(u.uDm.value,d,min(1,dt*3));if(d==1&&G.mode=='play'&&random()<dt*2.6){const[x,y]=arch(clamp(G.u+rnd(-.09,.09),-1,1),18*unit);fxSparks(x,y,4,260*unit,22)}}u.uHurt.value=0;u.uHue.value=T*.04+t*.21;{const k=t==MAXT?SH.k*SH.k*(3-2*SH.k):0,C=ship.crown;C.visible=k>.01;C.material.uniforms.uL.value=k;C.material.uniforms.uHue.value=u.uHue.value}
  const J=FORMS[t].flame;ship.jets.forEach((j,i)=>{const q=J[i],on=!!q;j.f.visible=j.n.visible=on;if(!on)return;const x=abs(q[0])/FORMS[t].span,z=lerp(FORMS[t].lead(x**1),FORMS[t].tail(x),.93),y=FORMS[t].y(x),s=q[1]*SH.k;
   j.n.position.set(q[0],y,z);j.n.scale.setScalar(max(.01,s));j.f.position.set(q[0],y,z+.1);j.f.scale.set(max(.01,s),max(.01,s),max(.01,s*(.5+HA.oct[1]*.5+HA.hit[0]*.5+random()*.15)));j.f.material.uniforms.uHue.value=u.uHue.value;j.n.material.uniforms.uHue.value=u.uHue.value})}

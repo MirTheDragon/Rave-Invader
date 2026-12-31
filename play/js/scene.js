@@ -14,8 +14,8 @@ vec3 windows(vec2 p,float sd,vec3 la,float bt){vec3 s=vec3(0.);for(int j=0;j<2;j
  float lv=.16+.85*uOct[o]*uOct[o]+.9*uHit[o]+.45*bt*step(.5,dk),on=step(.40,dk)*step(j==0?.60:.68,h),sh=smoothstep(.40,.24,f.x)*smoothstep(.32,.16,f.y),av=.30*(.16+.85*uOct[3]*uOct[3]+.6*uHit[2]+.45*bt)*step(.40,dk);
  vec3 c=mix(vec3(1.,.72,.38),mix(la,vec3(.75,.9,1.),.4),step(.55,fract(h*91.)));s+=c*mix(on*sh*lv,av*.34,smoothstep(.45,1.2,px))*(j==0?1.:.8);}return s;}`;
 const GLSL_LIT=SHOTL+GOO+`
-uniform float uSing,uT,uBeat,uHue,uHurt,uBass;
-vec3 hue2(float h){return clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.);}
+uniform float uSing,uT,uBeat,uHue,uHurt,uBass,uGrey; // uGrey 1: no rainbow yet, plain cold light (the launch, until the warp)
+vec3 hue2(float h){return mix(clamp(abs(fract(h+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.),vec3(.50,.62,.78),uGrey);}
 // a rainbow that leans on its warm end: red, orange, gold, only a thread of green and blue, then violet and magenta
 vec3 warm(float k){k=clamp(k,0.,1.);float h=.14*smoothstep(0.,.50,k)+.30*smoothstep(.50,.60,k)+.30*smoothstep(.60,.70,k)+.23*smoothstep(.70,1.,k);return hue2(h)*(1.-.5*smoothstep(.48,.56,k)*(1.-smoothstep(.68,.78,k)));}
 vec3 gP=vec3(0.,0.,-999.);vec3 rgbLit(vec3 n,vec3 v,float h,vec3 base){float a=uT*.7;vec3 c=base*(.35+.65*max(0.,n.y));
@@ -29,7 +29,7 @@ function mat(o){const m=new THREE.ShaderMaterial(o);
  // light adds to the picture without making this canvas opaque, so the world on the canvas behind stays visible
  if(o.blending==THREE.AdditiveBlending&&!o.premultipliedAlpha)Object.assign(m,{blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor});
  mats.push(m);return m}
-const common=()=>({uSing:U3.uSing,uT:U3.uT,uBeat:U3.uBeat,uBass:U3.uBass,uBands:U3.uBands,uPh:U3.uPh,uAmp:U3.uAmp,uSP:LIT.sp,uSC:LIT.sc,uGo:U3.uGo,...HU,uHue:{value:0},uHurt:{value:0}});
+const common=()=>({uGrey:U3.uGrey,uSing:U3.uSing,uT:U3.uT,uBeat:U3.uBeat,uBass:U3.uBass,uBands:U3.uBands,uPh:U3.uPh,uAmp:U3.uAmp,uSP:LIT.sp,uSC:LIT.sc,uGo:U3.uGo,...HU,uHue:{value:0},uHurt:{value:0}});
 function litMat(body,extra={},opt={}){return mat({uniforms:{...common(),...extra},vertexShader:VS_LIT,fragmentShader:`varying vec3 vP;varying vec3 vO;${GLSL_LIT}
 ${Object.entries(extra).map(([k,u])=>`uniform ${typeof u.value=='number'?'float':'vec3'} ${k};`).join('')}
 void main(){${FACE}vec3 c;${body}c+=uHurt*.7;gl_FragColor=vec4(c,1.);}`,...opt})}
@@ -38,7 +38,7 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
- U3={uSing:{value:0},uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
+ U3={uGrey:{value:0},uSing:{value:0},uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
  makeHist();makeRoad();makeTowers();makeGaps();makeCells();makeBars();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
 function resize3(){if(!R3)return;
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);

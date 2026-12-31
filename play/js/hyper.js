@@ -98,7 +98,7 @@ function relayBeat(){
 
 /* Relay guardians. st 0 flying in, 1 waiting, 2 marking a lane, 3 letting go of a hoop of lightning. */
 const GUARDIAN={n:'guardian',pts:300,hp:30,tough:1,fly:1,sway:()=>0,ai:guardianAI,down:()=>{HY.kills=(HY.kills||0)+1},build:buildGuardian},
- HOOP={n:'hoop',pts:15,hp:2,fly:1,tough:0,sway:()=>0,build:()=>hyBody('hoop')},
+ HOOP={n:'hoop',pts:15,hp:2,fly:1,tough:0,sway:()=>0,build:()=>wpBody('salps')},
  RAY={n:'ray',pts:90,hp:8,tough:1,fly:1,hy:1,sway:()=>0,ai:rayAI,build:()=>hyBody('ray')},
  LASH={n:'lash',pts:120,hp:12,tough:1,fly:1,hy:1,sway:()=>0,ai:lashAI,build:()=>hyBody('lash')},
  NOVA={n:'nova',pts:140,hp:14,tough:1,fly:1,hy:1,sway:()=>0,ai:novaAI,down:novaDown,build:()=>hyBody('nova')};
@@ -118,12 +118,8 @@ function lashAI(e,dt,sp){e.z-=dt*sp*.80;const g=clamp(e.mid+e.sd*.34*sin(G.ph*PI
 function novaAI(e,dt,sp){e.z-=dt*sp*.56;if(e.h0!=null&&e.hp<e.h0)e.gr=max(.55,e.gr-(e.h0-e.hp)/e.max*1.1);e.h0=e.hp;e.gr=min(1.9,e.gr+dt*(e.z<.75?.30:.08));e.r=.055+.095*e.gr}
 function novaDown(m){const[x,y]=place(m.u,m.z);fxRing(x,y,150*unit*m.gr,35,.5,8);flare(m.u,m.z,30,6,.35);for(const e of G.ents)if(e!==m&&!e.dead&&!isPick(e)&&!e.f?.hard&&hypot((e.u-m.u)/.42,(e.z-m.z)/.14)<1){const[a,b,q]=place(e.u,e.z);hitFoe(e,12+G.tier*4,false,a,b,q)}}
 
-function buildGuardian(){const g=HY.gg??=dyKit(a=>{a(FL3.tor(1.05,.13,36),[0,0,0]);a(FL3.tor(.80,.05,36),[0,0,.12],[0,0,0],[1,1,1],2);a(FL3.oct,[0,0,0],[0,0,0],[.40,.40,1.05]);a(FL3.oct,[0,0,.55],[0,0,0],[.17,.17,.62],2);
-  for(let i=0;i<3;i++){const t=i/3*TAU+PI/2,C=cos(t),S=sin(t);a(FL3.box,[C*.62,S*.62,0],[0,0,t],[.7,.12,.22]);
-   for(let j=0;j<5;j++){const w=t+j*.17,R=1.25+j*.27;a(FL3.box,[cos(w)*R,sin(w)*R,.10*j*j*.5],[0,-.25*j*.4,w+.5],[.46-.05*j,.36-.05*j,.20-.025*j])}
-   a(FL3.spk,[cos(t+.95)*2.55,sin(t+.95)*2.55,.95],[PI/2-.5,0,t+.6],[.12,1.1,.12]);a(FL3.oct,[C*1.18,S*1.18,.22],[0,0,t],[.13,.13,.2],2)}}),
-  [m,u]=flMat({a:[.17,.18,.21],b:[.05,.055,.07],l:[1,.42,.12],sc:2.2,win:.05,seam:.5}),o=new THREE.Mesh(g,m),out=new THREE.Group();out.add(o);let r=0,l=T;
- return{obj:out,update(t,b,h,hurt,e){const d=clamp(T-l,0,.1);l=T;const c=e?.st==2?clamp(e.tk/AIM):e?.st==3?1:0;r+=d*(1.1+c*9);o.rotation.set(.12*sin(t*1.1),.35*clamp(e?.vx||0,-1,1),r);o.scale.setScalar(1.6*(1+.05*HA.hit[2]+.18*(e?.kick||0)));o.position.y=1.0+.12*sin(t*1.7);u.uFl.value=hurt*.45+.10;const f=.8+.6*b+c*1.4;u.uL1.value.set(lerp(1,.45,c)*f,lerp(.42,.8,c)*f,lerp(.12,1,c)*f)}}}
+// The guardian is a crown jelly: when it takes aim, its alarm lights run round faster and faster and the bell closes
+function buildGuardian(){const b=wpBody('crown'),o=b.obj.children[0],u=o.material.u;let r=0,l=T,op=0;return{obj:b.obj,update(t,bt_,h,hurt,e){const d=clamp(T-l,0,.1);l=T;const c=e?.st==2?clamp(e.tk/AIM):e?.st==3?1:0;op=lerp(op,c,.12);r+=d*(.25+c*2.4);o.material.uniforms.uHurt.value=hurt;o.material.uniforms.uHue.value=.98;u.uOp.value=op*.35;const s=1.34*(1+.05*HA.hit[2]+.18*(e?.kick||0));o.scale.set(s*(1-.10*op),s*(1-.10*op),s*(1+.25*op));o.rotation.set(-.22+.14*sin(t*1.1),.35*clamp(e?.vx||0,-1,1),r);o.position.y=1.0+.16*sin(t*1.7)}}}
 
 /* Things made of energy only. One material: light at the rim, veins inside, darkness in the middle. aK.x: the part, aK.y: along it. */
 const HYG={

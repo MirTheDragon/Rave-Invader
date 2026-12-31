@@ -4,7 +4,7 @@
    covers the light, by a thin cold edge, and by its needle teeth. Six insect legs carry it. It hunts by sound: rings go out from its
    mouth on the beat.
    Draw calls: the haze behind the body, the shade on the road, the body with head and teeth, the neck, the legs, the wings (2,
-   later 4), the small bats round it, the rings. */
+   later 4), the small bats round it, the rings, and in the third form an eye in each of the three mouths. */
 const VDS=5.0,VDH=[0,.2,-9]; // how big the hole is, and where it hangs
 const VDN=`float vdh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vdn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(vdh(i),vdh(i+vec2(1.,0.)),f.x),mix(vdh(i+vec2(0.,1.)),vdh(i+1.),f.x),f.y);}`;
@@ -105,7 +105,7 @@ void main(){vec3 n=normalize(vN),v=normalize(-vP);float in2=step(1.5,vM.z)*step(
  vec3 c=vec3(.003,.003,.004)+COLD*key*(a+.5*b)*uL+edge(n,v,rw)*rk*uL+shotL(vP,n)*.010+COLD*uHurt*.2*pow(1.-max(dot(n,v),0.),2.);
  c*=(1.-vM.y)*(1.-in2);c*=mix(1.,.55,step(4.5,K));
  // changed: the skin has torn, and the light it swallowed shows through
- if(uEv>.01&&K<5.){vec2 q=K<1.5?vO.xy*vec2(.9,.7):vO.xy*vec2(5.,4.);float a2=abs(vdn(q*1.7+3.)-.5)+.35*abs(vdn(q*4.6)-.5),cr=1.-smoothstep(.0,.085,a2),gl=1.-smoothstep(.0,.26,a2);c+=uEv*(vec3(1.,.97,.92)*cr*(.8+.8*uBeat)+vec3(.55,.45,.85)*gl*gl*.30)*(.35+.65*max(dot(n,v),0.));c+=uEv*vec3(1.,.95,.9)*(vM.y*.35+in2*.25)*(.6+.6*uBeat);}
+ if(uEv>.01&&K<5.){vec2 q=K<1.5?vO.xy*vec2(.9,.7):vO.xy*vec2(5.,4.);float a2=abs(vdn(q*1.7+3.)-.5)+.35*abs(vdn(q*4.6)-.5),cr=1.-smoothstep(.0,.085,a2),gl=1.-smoothstep(.0,.26,a2);c+=uEv*(vec3(1.,.97,.92)*cr*(.8+.8*uBeat)+vec3(.55,.45,.85)*gl*gl*.30)*(.35+.65*max(dot(n,v),0.));c+=uEv*vec3(1.,.95,.9)*(vM.y*.35+in2*.25)*(.6+.6*uBeat)*(1.-.88*smoothstep(.75,1.1,uJ.x));}
  gl_FragColor=vec4(c,1.);}`;
 // the head: a point of the skull for an azimuth and a height, with what the mouth does to it
 const VDG=(x,y,a,b,c,d)=>Math.exp(-(((x-a)/c)**2)-((y-b)/d)**2);
@@ -197,6 +197,11 @@ const VDpose=(()=>{const S=[1.6,.2,-.6],mk=(E,W,tips,er,br,th,bow)=>{const o=[],
   F:mk([4.3,-3.4,.4],[3.0,2.6,2.6],[[1.2,-6.0,4.2],[-.3,-7.4,4.0],[1.9,-6.8,3.8],[3.0,-6.2,2.8]],[3.2,-5.8,1.2],[1.5,-6.0,-.4],hook,[[.9,.3,.8],[1.2,.3,.9],[1.3,0,.9],[1.2,0,.6]]),
   C:mk([8,.8,3],[11.5,6.4,7],[[13.5,6,13],[15.5,1.5,17],[14.5,-3.6,14],[12.5,-5.6,9]],[9,-5.6,4],[1.9,-6.2,0],hook,[[1,1.5,0],[2.4,1.6,0],[2.2,.8,0],[1.5,.2,0]])}})();
 
+/* What looks back: a few red points of light, deep in a mouth and at no regular place, other ones in every head. They burn brighter before they fire. */
+const VDdots=[[[-.52,.30,.20],[.16,.46,.12],[.44,-.06,.26],[-.12,-.34,.10],[.02,.10,.08]],[[.40,.34,.24],[-.30,.12,.13],[-.46,-.30,.18],[.24,-.40,.09]],[[-.20,.44,.16],[-.50,-.04,.11],[.30,.14,.27],[.10,-.36,.15],[.56,-.30,.08]]];
+function VDeye(uM,uJ,i){const D=VDdots[i],u={uM,uJ,uK:{value:0},uFi:{value:0},uLk:{value:new THREE.Vector4()}};const m=VDmesh(new THREE.PlaneGeometry(2,2),mat({...VDglass,uniforms:{...common(),...u},vertexShader:`uniform mat4 uM;uniform vec4 uJ;uniform float uK;varying vec2 q;void main(){q=position.xy*1.5;float o=clamp(uJ.x,.2,1.8);vec4 e=modelViewMatrix*(uM*vec4(q.x*(.40+.06*o),-.24-.44*o+q.y*(.10+.40*o),.62-.05*o,1.));e.z+=.35;gl_Position=projectionMatrix*e;if(uK*uJ.y<.02)gl_Position=vec4(2.,2.,2.,1.);}`,
+ fragmentShader:`varying vec2 q;uniform vec4 uLk;uniform float uK,uFi,uT,uBeat;void main(){vec3 c=vec3(0.);float A=0.;${D.map(([x,y,s],k)=>`{vec2 e=(q-vec2(${x.toFixed(2)},${y.toFixed(2)})-uLk.xy*${(.05+s*.2).toFixed(3)});float r=length(e)/${(s*.66).toFixed(3)},b=step(.05,fract(uT*${(.13+.05*k).toFixed(2)}+${(k*.37).toFixed(2)}))*(.8+.25*uBeat+1.2*uFi);float d=1.-smoothstep(.62,1.,r);c+=(vec3(1.,.02,.01)*d*1.4+vec3(1.,.55,.40)*(1.-smoothstep(.0,.55,r))*(.55+.6*uFi)+vec3(1.,.02,.01)*exp(-r*.95)*.9)*b;A=max(A,d*min(1.,b));}`).join('')}
+  float f=(1.-smoothstep(1.,1.5,length(q)))*min(1.,uK);gl_FragColor=vec4(min(c,vec3(1.4))*f,min(1.,A)*f*.6);}`}),2.6);m.u=u;return m}
 function buildVoid(){VDmake();
  const obj=new THREE.Group(),body=new THREE.Group(),hole={obj:new THREE.Group()},hu={uN:{value:0},uD:{value:0},uSt:{value:1}},card=new THREE.PlaneGeometry(2,2),cv2=`varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
  hole.obj.position.set(VDH[0],VDH[1]-1.8*VDS,VDH[2]);hole.obj.scale.setScalar(VDS);
@@ -221,10 +226,11 @@ function buildVoid(){VDmake();
  const wings=[1,-1,1,-1].map((e,i)=>{const w=VDwing(e*(.31+i*.17),i>1?.3:.5);w.e=e;w.b=i>1;w.g=0;w.t=V3(9*e,4,0);w.dl=0;body.add(w.obj);return w});
  // changed, it has three heads. The two others have a neck and a will of their own
  const more=[1,-1].map((e,i)=>{const u={uM:{value:new THREE.Matrix4()},uJ:{value:new THREE.Vector4(0,1,1,0)},uE:{value:new THREE.Vector4(0,0,1,0)}},m=VDmesh(VDg.body,mat({side:THREE.DoubleSide,uniforms:{...common(),...VDu,...u},vertexShader:VDBV,fragmentShader:VDBF}));body.add(m);return{e,i,u,m,rx:0,ry:0,rz:0,tz:0,ty:0,o:0,x:0,y:0,z:0}});
+ const eyes=[VDeye(uM,uJ,0),...more.map((H,i)=>VDeye(H.u.uM,H.u.uJ,i+1))];let eyeK=0,big3=0;body.add(...eyes);
  body.add(lm,lg,bm,sl,rings);obj.add(haze,shade,body);
  const h={x:0,y:-1,z:3.4,rx:0,ry:0,rz:0,tx:0,ty:0,tz:0,o:0,er:0,el:0,ar:0,al:0},Q=new THREE.Quaternion(),Eu=new THREE.Euler(),p1=V3(0,0,0),s1=V3(1,1,1),W3=V3(0,0,0);
  let was=-1,lt=T,near=0,rec=0,st=1,gap=0,cry=0,lunge=0,call=0,ringK=0,sore=0,calm=0,fl0=0;
- return{obj,update(t,b,hue,hurt,B){B??={near:0,st:[],stage:1,dying:0,shift:0,t:9};const dt=clamp(T-lt,0,.1),ph=G.ph||T*2,n=floor(ph),f=ph-n,dy=clamp(B.dying||0),ST=B.st||[];lt=T;const ez=k=>1-Math.exp(-dt*k),port=W<H,ev=!!B.ev;VDu.uEv.value=ev?1:0;
+ return{obj,update(t,b,hue,hurt,B){B??={near:0,st:[],stage:1,dying:0,shift:0,t:9};const dt=clamp(T-lt,0,.1),ph=G.ph||T*2,n=floor(ph),f=ph-n,dy=clamp(B.dying||0),ST=B.st||[];lt=T;const ez=k=>1-Math.exp(-dt*k),port=W<H,ev=!!B.ev,e3=B.ev>1;VDu.uEv.value=ev?1:0;big3=lerp(big3,e3?1:0,ez(e3?1.1:9));eyeK=lerp(eyeK,e3?1-BHss(.3,.6,dy):0,ez(3));
   if(B.t<.2){near=0;st=1;for(const w of wings)w.dl=w.g=0}
   st=lerp(st,B.stage||1,min(1,dt*1.5));if(B.flash>.3){sore+=dt;if(sore>1.1&&T>calm){sore=0;calm=T+3.2;fl0=T+.55}}else sore=max(0,sore-dt*.4);if(calm>T+9)calm=0;rec=lerp(rec,fl0>T&&fl0<T+1?1:B.flash>.3?.10:0,ez(fl0>T?11:2.4)); // fire makes it flinch: now and then it shuts its wings and turns its face away
   near=lerp(near,1-(1-(B.near||0))*(1-.38*clamp(1-(B.left??72)/72)),min(1,dt*6)); // fire holds it back, but every beat it has come a little closer
@@ -234,7 +240,7 @@ function buildVoid(){VDmake();
   const bite=clamp(B.bite||0),nk=near*near*(3-2*near),pull=BHss(.10,.80,dy),sh=B.shift>0?sin(B.shift*41)*.25:0;
   hu.uN.value=nk;hu.uD.value=max(dy,1-born);hu.uSt.value=st;VDu.uL.value=(1+.12*(st-1))*(1-dy*.3);
   const hk=(dy>.88?max(.02,1-((dy-.88)/.12)**2):1+dy*.12)*max(.02,born),hs=VDS*hk*(1+.05*nk);hole.obj.scale.setScalar(hs);hole.obj.position.y=VDH[1]-1.8*hs;
-  const bs=(ev?1.16:1)*(1+.10*nk+.05*(st-1))*(1+M.bass*.012);body.position.set(sin(ph*PI/16)*.6+sh,.3-1.0*nk+hang*1.6+sin(ph*PI/4)*.25*(1-dy),nk*15*(1-pull)-rec*1.6);body.rotation.z=hang*PI+sin(ph*PI/16)*.03;body.scale.setScalar(bs);
+  const bs=(ev?1.16+.26*big3:1)*(1+.10*nk+.05*(st-1))*(1+M.bass*.012);body.position.set(sin(ph*PI/16)*.6+sh,.3-1.0*nk+hang*1.6+sin(ph*PI/4)*.25*(1-dy),nk*15*(1-pull)-rec*1.6);body.rotation.z=hang*PI+sin(ph*PI/16)*.03;body.scale.setScalar(bs);
   VDu.uC.value.copy(hole.obj.position).multiplyScalar(big).add(obj.position);VDu.uC.value.y+=1.8*hs*big;BHin.x=VDu.uC.value.x;BHin.y=VDu.uC.value.y;BHin.z=VDu.uC.value.z;BHin.r=10.5*big*hk*(1+.05*nk);BHin.k=1-BHss(.55,1,dy);VDu.uC.value.applyMatrix4(cam.matrixWorldInverse);
   for(const w of wings)w.m.uniforms.uHurt.value=hurt*.4;bm.material.uniforms.uHurt.value=lm.material.uniforms.uHurt.value=lg.material.uniforms.uHurt.value=hurt*.4;
   // what it is doing
@@ -267,10 +273,10 @@ function buildVoid(){VDmake();
   call=max(0,call-dt*2.6);const fk=max(clamp(cry),lunge),e2=ez(13),hx=lerp(clamp(G.u,-1,1)*.45,0,dy);
   h.rx=lerp(h.rx,(h.tx-.05)*(1-fk)+cry*-.10+rec*.35+lunge*.15,e2);h.ry=lerp(h.ry,(h.ty*.6+hx)*(1-fk*.7)+rec*.55*(n%4<2?1:-1),e2);h.rz=lerp(h.rz,h.tz*(1-fk*.8)+rec*.2,e2);
   h.x=lerp(h.x,sin(h.rz)*-1.1+rec*-.4,e2);h.y=lerp(h.y,(port?1.5:.8)-.7*nk-lunge*1.2-rec*.9+hang*.6,e2);h.z=lerp(h.z,3.5+cry*2.0+lunge*5-rec*1.3,e2);
-  h.o=lerp(h.o,clamp((B.stage-1)*.09+call*.22+(wh?.30:0)+cry*.92+lunge+rec*.4+B.shift*.5,0,1.2),ez(15));h.er=lerp(h.er,h.ar-rec*.5-cry*.18,ez(17));h.el=lerp(h.el,h.al-rec*.5-cry*.18,ez(17));
+  h.o=lerp(h.o,clamp((B.stage-1)*.09+call*.22+(wh?.30:0)+cry*.92+lunge+rec*.4+B.shift*.5+(e3?1.05+.18*sin(ph*PI*.5):0),0,e3?1.75:1.2),ez(15));h.er=lerp(h.er,h.ar-rec*.5-cry*.18,ez(17));h.el=lerp(h.el,h.al-rec*.5-cry*.18,ez(17));
   // dying: the trunk goes, then the head backwards into the hole with its mouth open, and the ears last
   const go=BHss(.42,.76,dy),sk=1-BHss(.62,.84,dy),er=1-BHss(.86,.97,dy);const ty=VDH[1]-body.position.y;
-  p1.set(lerp(h.x,0,go)+sin(dy*70)*.18*(dy>0?1-go:0),lerp(h.y,ty-.6,go),lerp(h.z,-3.2,go));Eu.set(h.rx-go*.3,h.ry*(1-go),h.rz+sin(dy*31)*.25*(dy>0?1-go:0));uM.value.compose(p1,Q.setFromEuler(Eu),s1.setScalar(3.25*(1+.05*lunge)));
+  p1.set(lerp(h.x,0,go)+sin(dy*70)*.18*(dy>0?1-go:0),lerp(h.y,ty-.6,go),lerp(h.z,-3.2,go));Eu.set(h.rx-go*.3,h.ry*(1-go),h.rz+sin(dy*31)*.25*(dy>0?1-go:0));uM.value.compose(p1,Q.setFromEuler(Eu),s1.setScalar(3.25*(1+.05*lunge)*(1+.22*big3)));
   uJ.value.set(dy?lerp(h.o,1.15,BHss(.05,.3,dy)):h.o,max(.001,sk),0,0);uE.value.set(h.er,h.el,max(.001,er),-.10+rec*-.55-cry*.12);
   // the trunk is drawn in after the wings: only its own mesh knows how, so the legs and the neck go with it
   const tk=1-BHss(.36,.62,dy);uJ.value.z=1-tk;uJ.value.w=ty;
@@ -285,11 +291,12 @@ function buildVoid(){VDmake();
     const e=H.e,turn=n%2==H.i;if(H.was!=n){H.was=n;if(turn){H.tz=rnd(-.75,.75);H.ty=rnd(-.5,.5);H.snap=1}}H.snap=max(0,(H.snap||0)-dt*2.2);
     const sw=sin(ph*PI/8+H.i*2.4),rch=.5+.5*sin(ph*PI/4+H.i*PI),near2=1-hang*.7;
     H.x=e*((port?4.6:7.6)+sw*.9)*near2-rec*e*1.5;H.y=3.6+cos(ph*PI/8+H.i)*1.1-.7*nk-hang*3-rec*1.4;H.z=2.4+rch*2.6+clamp(cry)*2+lunge*3;
-    H.rx=lerp(H.rx,.12-clamp(cry)*.15+rec*.4,ez(9));H.ry=lerp(H.ry,-e*.38+H.ty*.6+hx*.8,ez(12));H.rz=lerp(H.rz,H.tz*(1-clamp(cry))-e*.18,ez(14));H.o=lerp(H.o,clamp(.22+(turn?sin(f*PI)*.75:0)+cry*.8+lunge*.6+rec*.4,0,1.2),ez(15));
-    const X=lerp(H.x,0,go),Y=lerp(H.y,ty-.6,go),Z=lerp(H.z,-3.2,go);p1.set(X,Y,Z);Eu.set(H.rx,H.ry*(1-go),H.rz+sin(dy*31+j)*.25*(dy>0?1-go:0));H.u.uM.value.compose(p1,Q.setFromEuler(Eu),s1.setScalar(2.55));
+    H.rx=lerp(H.rx,.12-clamp(cry)*.15+rec*.4,ez(9));H.ry=lerp(H.ry,-e*.38+H.ty*.6+hx*.8,ez(12));H.rz=lerp(H.rz,H.tz*(1-clamp(cry))-e*.18,ez(14));H.o=lerp(H.o,clamp(.22+(turn?sin(f*PI)*.75:0)+cry*.8+lunge*.6+rec*.4+(e3?1.0:0),0,e3?1.75:1.2),ez(15));
+    const X=lerp(H.x,0,go),Y=lerp(H.y,ty-.6,go),Z=lerp(H.z,-3.2,go);p1.set(X,Y,Z);Eu.set(H.rx,H.ry*(1-go),H.rz+sin(dy*31+j)*.25*(dy>0?1-go:0));H.u.uM.value.compose(p1,Q.setFromEuler(Eu),s1.setScalar(2.55*(1+.30*big3)));
     H.u.uJ.value.set(H.o,max(.001,sk),1,ty);H.u.uE.value.set(sin(ph*1.3+j)*.25,-sin(ph*1.7+j)*.25,max(.001,er),-.10-cry*.12);
     VDset(L,j,'aA',e*.9*k,lerp(ty,.2,k),lerp(-6,-.2,k),1.25*k);VDset(L,j,'aB',X*.42,lerp(Y,2.6,.45)+1.4,Z*.25,0);VDset(L,j,'aC',X*.86,Y+1.5,Z-2.4,0);VDset(L,j,'aD',X,Y,Z-.4,.3*j);VDset(L,j,'aE',X,Y,Z,0)}
    p1.set(uM.value.elements[12],uM.value.elements[13],uM.value.elements[14])}VDup(L);
+  eyes.forEach((e,i)=>{e.visible=eyeK>.02;const L=e.u.uLk.value,x=i?more[i-1].x:h.x;e.u.uK.value=eyeK;L.x=lerp(L.x,clamp(G.u*1.3-x*.07,-1,1),ez(7));L.y=lerp(L.y,-.55+.12*sin(ph*PI*.25+i),ez(5));L.z=b||0;const s=ST.find(s=>s.dot===i&&s.p>=0&&s.p<2.2);e.u.uFi.value=lerp(e.u.uFi.value,s?s.p<1?s.p:1.4:0,ez(12))});
   // it calls on every beat, and louder when it hunts by sound
   ringK=lerp(ringK,dy?0:(.38+.10*st+(wh?.35:0)+clamp(cry)*.8)*wake,ez(6));rings.position.set(p1.x+sin(h.ry)*2.6,p1.y-.9-h.o*.6,p1.z+3.0);rings.rotation.set(h.rx*.5,h.ry*.5,0);rings.scale.setScalar(17+5*clamp(cry));uQ.value.set(f,ringK,0,0);rings.visible=ringK>.02;
  }}}
@@ -303,5 +310,7 @@ titan({type:'void',name:'That Which Waits',line:'Keep firing to hold it back. It
  {n:'THE LIGHT GOES OUT',run(B,k){const g=clamp(G.u+(G.u>0?-1:1)*rnd(.35,.7),-.7,.7),w=.27-k*.05;VDdark({B,g,w});if(k>.45||B.stage>1){VDdark({B,g:clamp(g+(g>0?-1:1)*rnd(.5,.8),-.7,.7),w,d:4.4});return 11}return 7}},
  {n:'THE SMALL ONES',run(B,k){const n=5+Math.round(k*3);for(let i=0;i<n;i++)strike(B,{ghost:1+(i%2)*.3,kind:'claw',head:VDswarm,u:lane(),w:.085,delay:i*(1.05-k*.2),warn:2.4,fly:.9,hold:.35,hue:.6});return 4+n}},
  {n:'IT HEARS YOU',from:2,run(B,k){const u=clamp(G.u,-.55,.55),d=u>0?-1:1;strike(B,{cry:1,kind:'none',head:VDshriek,u,u1:clamp(u+d*(.15+k*.2),-.6,.6),w:.32,warn:3.6,fly:.5,hold:1.5,hue:.6});if(k>.4)for(const i of[0,1])strike(B,{hand:1,kind:'claw',head:VDclaw,u:u-d*.62,w:.15,delay:4.5+i*3,warn:2.5,fly:1.6,hold:.4,hue:.6});return 8}},
+ // only once it has eyes: thin red beams, one after the other, from the dots in its three mouths
+ {n:'IT LOOKS AT YOU',ev:2,run(B,k){const n=6+Math.round(k*2);for(let i=0;i<n;i++)strike(B,{dot:i%3,kind:'beam',tall:.8,hue:0,u:i%3==0?lane():clamp((i%3==1?1:-1)*rnd(.25,.85),-.92,.92),w:.07,delay:i*1.0,warn:2.8,fly:.5,hold:.3});const c=G.u>0?1:-1;strike(B,{dot:0,kind:'beam',tall:.9,hue:0,u:c*.95,u1:-c*.10,w:.08,delay:n+1.2,warn:3.2,fly:.5,hold:2.2});return n+6}},
  {n:'IT COMES FOR YOU',from:3,run(B,k){for(const u of[-.86,-.5,.5,.86])strike(B,{hand:1,kind:'claw',head:VDclaw,u,w:.16,warn:3.2,fly:1.6,hold:.4,hue:.6});strike(B,{cry:1,kind:'none',head:VDshriek,u:0,w:.34,delay:3.4,warn:3.2,fly:.6,hold:.7,hue:.6});for(let i=0;i<2+k*2;i++)strike(B,{ghost:1,kind:'claw',head:VDswarm,u:lane(),w:.085,delay:7.2+i*1.1,warn:2.4,fly:.9,hold:.3,hue:.6});return 13}},
  ]});

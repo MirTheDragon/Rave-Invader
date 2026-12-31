@@ -7,7 +7,7 @@ const LANEW=6.5*SPAN; // world units per unit of u at the ship
 const muzzles=t=>GUNS[t].map(x=>({du:x*SHS/LANEW,z:max(.004,tipZ(t,x)*SHS/DEPTH)}));
 const ARMS={mis:[0,0,0,2,3,3,4,5,6],misT:[0,0,0,2.8,2.6,2.4,2.3,2.2,2],charge:.4};
 function hitFoe(e,dmg,hot,x,y,q){if(warded(e,dmg))return bounce(e,x,y,q);if(e.f?.hard){e.flash=.6;return burst(x,y,q*.35,2,200)}e.hp-=dmg;e.flash=1;if(e.hp<=0){e.dead=1;kill(e,x,y,q,hot)}else burst(x,y,q*.5,5,e.hue)}
-function hitBoss(B,dmg,u,h){if(B.shift>0||B.dying)return;if(B.pack)return packHit(B,dmg,u,h);if(B.two)dmg/=ASC.skin[G.tier]||1;else if(B.def?.warp)dmg/=1+max(0,G.tier-6)*.4;if(B.def?.armor){let k=B.def.armor(B,u);if(B.stun>0)k=max(k,1.25);if(!k){const[x,y,q]=place(u,B.vz??B.z,1.5);B.ping=1;burst(x,y,q*.5,2,210);return}dmg*=k}if(B.def?.survive){dmg*=VOIDEQ[G.tier]||1;B.near=max(0,B.near-dmg*.0018);voidHit(B,dmg);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,3,h);return}B.hp-=dmg;const st=B.stage||1,n=B.stages||3;if(st<n)B.hp=max(B.hp,B.max*(1-st/n)-.001);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,5,h);if(B.hp<=0&&!B.def)bossDown(B);else hud()}
+function hitBoss(B,dmg,u,h){if(B.shift>0||B.dying)return;if(B.pack)return packHit(B,dmg,u,h);if(B.def?.armor){let k=B.def.armor(B,u);if(B.stun>0)k=max(k,1.25);if(!k){const[x,y,q]=place(u,B.vz??B.z,1.5);B.ping=1;burst(x,y,q*.5,2,210);return}dmg*=k}if(B.def?.survive){dmg*=VOIDEQ[G.tier]||1;B.near=max(0,B.near-dmg*.0018);voidHit(B,dmg/VOIDEQ[G.tier]/SEGD[G.tier]);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,3,h);return}{const l=layerNow(B);if(l=='shields')h=175;else if(l=='pdcs'||l=='warp')h=265}B.hp-=B.def?dmg/SEGD[G.tier]:dmg;const st=B.stage||1,n=B.stages||3;if(st<n)B.hp=max(B.hp,B.max*(1-st/n)-.001);B.flash=1;G.score+=Math.round(5*dmg);const[x,y]=place(u,B.z);burst(x,y,.4,5,h);if(B.hp<=0&&!B.def)bossDown(B);else hud()}
 function arms(dt){
  const t=G.tier,on=IN.fire&&G.mode=='play';
  G.misT=max(0,G.misT-dt);
@@ -20,6 +20,8 @@ function arms(dt){
   let hit=null;for(const e of G.ents)if(!e.dead&&!isPick(e)&&z0<=e.z+.02&&m.z>=e.z-.02&&abs(m.u-e.u)<e.r+.065){hit=e;break}
   if(hit){m.dead=1;boom(hit.u,hit.z,hit)}
   else if(B&&z0<=B.z&&m.z>=B.z-.03&&bossD(B,m.u)<bossW(B,.36)){m.dead=1;boom(m.u,B.z-.02);hitBoss(B,1.6,m.u,m.h)}
+  // point defence: while that bar stands, the boss shoots missiles down before they arrive
+  if(!m.dead&&B&&!B.dying&&m.t>.25&&m.z>min(.9,B.z)-.30&&layerNow(B)=='pdcs'){m.dead=1;const[x,y,q]=place(m.u,m.z);fxSparks(x,y,9,300*unit,50);fxRing(x,y,60*q*unit,200,.3,3);flare(m.u,m.z,200,2.5,.25);if(!(T-B.pdT<4)){B.pdT=T;pop(x,y,'SHOT DOWN',200)}}
   if(m.z>1.05||m.t>2.6)m.dead=1}
  G.mis=G.mis.filter(m=>!m.dead);
  if(G.rail){for(const r of G.rail)r.t+=dt;G.rail=G.rail.filter(r=>r.t<.9);if(!G.rail.length)G.rail=null}}

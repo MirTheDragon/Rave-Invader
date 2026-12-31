@@ -4,7 +4,9 @@ const M={mic:false,kind:'mic',lag:+(store.get('ri-lag')||0),silent:true,bass:0,m
  ctx:null,an:null,stream:null,fft:null,prev:null,env:new Float32Array(NENV),envI:0,flux:0,range:[],bandHi:new Float32Array(NB).fill(-60),
  est:0,vote:0,voteBpm:0,fast:0,quiet:0,drop:false,onset:0,taps:[]};
 // The context is made inside the tap so that phones let it run.
-const wakeCtx=()=>{const AC=window.AudioContext||window.webkitAudioContext;M.ctx=M.ctx||new AC();M.ctx.resume();return M.ctx};
+// A roomy sound buffer. With the smallest one a phone that draws hard runs dry now and then, and every gap is a crackle. The delay is known (outLag), so the picture still fits
+const newCtx=AC=>{try{return new AC({latencyHint:.1})}catch{return new AC()}};
+const wakeCtx=()=>{const AC=window.AudioContext||window.webkitAudioContext;M.ctx=M.ctx||newCtx(AC);M.ctx.resume();return M.ctx};
 async function micOn(){
  if(!navigator.mediaDevices?.getUserMedia)throw new Error('no mic');wakeCtx();
  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
