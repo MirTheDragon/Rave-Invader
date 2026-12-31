@@ -47,7 +47,7 @@ const ARvisitor=a=>{const{oct,spk,sph}=FL3;a(oct,[0,0,0],AR0,[1.5,3.6,1.5]);a(oc
   for(let i=0;i<3;i++)a(FL3.tor(2.6+i*.8,.05,48,TAU*.8),[0,0,-.4*i],[.3*i,.25,i*2],AR1,4);for(let i=0;i<14;i++){const t=i*2.4,r=4+(i%5)*.8;a(oct,[cos(t)*r,sin(t)*r,-2+(i%4)],[t,t,0],[.18,.42,.18],i%2?0:2)}for(const s of[-1,1])a(spk,[0,s*5.3,0],[s>0?0:PI,0,0],[.4,3.6,.4])};
 flagship({type:'uninvited',name:'The Uninvited',line:'Three of it. Only the bright one is real',wave:11,h:8.6,hp:1.5,hw:1.05,mat:ARghost,col:{a:[.1,.05,.2],b:[.1,.1,.3],l:[.62,.25,1]},
  parts:[ARvisitor,ARvisitor,ARvisitor],
- pose(g,P,t,b,B,dt){const r=B.real??1;g.k??=[.3,1,.3];g.position.set(0,.4*sin(t*.5),0);P.forEach((o,i)=>{const x=(i-1)*12.5,k=g.k[i]=lerp(g.k[i],i==r?1.05:.17,1-Math.exp(-dt*6));o.position.set(x*(H>W?.72:1)+.5*sin(t*.7+i*2),.8*sin(t*.6+i*2.1)+(i==1?.8:0),i==1?0:-3);o.rotation.set(.18*sin(t*.4+i),.35*sin(t*.33+i*2),t*(i%2?-.13:.11)+i);o.scale.setScalar((.78+.14*k)*(1+.05*b*k));o.material.uniforms.uk.value=k*(B.shift>0?.6+.4*sin(T*40+i*2):1)})},
+ pose(g,P,t,b,B,dt){const r=B.real??1;g.k??=[.3,1,.3];g.position.set(0,.4*sin(t*.5),0);P.forEach((o,i)=>{const x=(i-1)*12.5,k=g.k[i]=lerp(g.k[i],i==r?1.05:.17,1-Math.exp(-dt*6));o.position.set(x*(!FLAT?.72:1)+.5*sin(t*.7+i*2),.8*sin(t*.6+i*2.1)+(i==1?.8:0),i==1?0:-3);o.rotation.set(.18*sin(t*.4+i),.35*sin(t*.33+i*2),t*(i%2?-.13:.11)+i);o.scale.setScalar((.78+.14*k)*(1+.05*b*k));o.material.uniforms.uk.value=k*(B.shift>0?.6+.4*sin(T*40+i*2):1)})},
  move:()=>0,armor:(B,u)=>abs(u-((B.real??1)-1)*.62)<.33?1.5:.06,
  step(B,dt,ph){const n=floor(ph/[12,12,9,7][B.stage]);if(n!=B.sw){B.sw=n;if(n){B.real=((B.real??1)+(random()<.5?1:2))%3;flare((B.real-1)*.62,B.z,275,5,.5)}}},
  atk:[{n:'IT REACHES THROUGH',run(B,k){const n=3+Math.round(k*2);for(let i=0;i<n;i++)strike(B,{u:clamp((i%3-1)*.62+rnd(-.12,.12),-.9,.9),w:.18,delay:i*1.4,warn:2.8,fly:.6,hold:.4,hue:.76,tall:2.2});return 4+n*1.4}},
@@ -97,7 +97,7 @@ flagship({type:'queen',name:'Mother of Mercy',line:'When her swarm closes, hold 
   ...[0,1].map(()=>a=>{const{sph,tor,box}=FL3;a(sph,AR0,AR0,[.84,.84,.84],3);for(let i=0;i<6;i++)a(tor(.98,.055,26),AR0,[i*1.05,i*1.9,0],AR1,i%2?1:4);for(let i=0;i<26;i++){const y=1-2*(i+.5)/26,r=Math.sqrt(1-y*y),q=i*2.4;a(box,[cos(q)*r*.95,y*.95,sin(q)*r*.95],[-Math.asin(y),Math.atan2(cos(q),sin(q)),0],[.30,.10,.10],1)}})],
  pose(g,P,t,b,B,dt,L){const c=g.c=lerp(g.c||0,B.veil?1:0,1-Math.exp(-dt*2.6)),st=B.stage||1,S=(B.st||[]).filter(s=>!s.dead&&s.p>.2&&s.p<2.3),s=S[0];if(!g.sw){g.sw=buildNanites();g.add(g.sw)}
   const u=g.sw.u;u.uV.value=c;u.uDy.value=clamp(B.dying||0);u.uA.value=lerp(u.uA.value,s&&!B.veil?1:0,1-Math.exp(-dt*1.6));u.uAx.value=lerp(u.uAx.value,s?clamp((s.x??s.u)-(B.u||0),-1,1):0,1-Math.exp(-dt*1.6));
-  g.scale.setScalar(H>W?1.12:1.25);g.position.y=.3*sin(t*.45)+.2;g.rotation.set(.12+.05*sin(t*.3),.24*sin(t*.21),.05*sin(t*.25)-(B.u||0)*.12);
+  g.scale.setScalar(!FLAT?1.12:1.25);g.position.y=.3*sin(t*.45)+.2;g.rotation.set(.12+.05*sin(t*.3),.24*sin(t*.21),.05*sin(t*.25)-(B.u||0)*.12);
   const sp=.22+.16*(st-1)+.5*c,A=g.a=(g.a||0)+dt*sp;for(const[i,k,y,z]of[[1,1,-1.35,.1],[2,-1.7,-1.35,.3],[3,2.4,-1.45,.35]]){P[i].rotation.set(-1.02,0,A*k);P[i].position.set(0,y,z)}
   for(const i of[0,1]){P[4+i].position.set(i?3.5:-3.5,2.5+.06*sin(t*1.3+i),.9);P[4+i].rotation.set(A*1.6,A*(i?-2.3:2.3),0);P[4+i].scale.setScalar(1+.05*b)}for(const l of L)l.material.uniforms.uk.value=.5+.4*b+.5*c},
  move:(B,ph)=>sin(ph*PI/20)*.26,

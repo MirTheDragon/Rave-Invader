@@ -71,7 +71,7 @@ function alShot(g,st){const F=ALGUN.form,mz=.075,W=((st%16)+16)%16,bar=((floor(s
 // Where a point of the screen lies in the world, z ahead of the ship: the sums of place() turned round.
 function alWorld(X,Y,z){const s=persp(z),C=cos(VW.tilt),S=sin(VW.tilt),a=X-vx-VW.ox,b=Y-VW.ay,p=VW.p*s;return[VW.cx+(a*C+b*S)/p,VW.hc-(VW.ay-a*S+b*C-VW.vy)/p,p]}
 function drawAlly3(dt){const A=G.al,o=AL.o,on=!!A&&(G.mode=='play'||G.mode=='pause');o.visible=on;if(!on)return;
- const wide=W>H*1.05,w=wide?clamp(W*.11,96,150):clamp(W*.235,78,120),[sx,sy]=arch(G.u,22*unit),hx=vx+A.sd*(wide?min(W*.36,PW*.5):W/2-w*.60),near=clamp(1-(abs(sx-hx)-w)/(w*.6)); // it climbs out of the way when the ship comes to its side
+ const wide=FLAT,w=wide?clamp(W*.11,96,150):clamp(COLW*.235,78,120),[sx,sy]=arch(G.u,22*unit),hx=vx+A.sd*(wide?min(W*.36,PW*.5):COLW/2-w*.60),near=clamp(1-(abs(sx-hx)-w)/(w*.6)); // it climbs out of the way when the ship comes to its side
  let x=hx+sin(T*1.3)*w*.05,y=min(sy,H-(wide?150:285))-w*(.30+.75*(A.up=lerp(A.up||0,near,1-Math.exp(-dt*5))))+sin(T*1.9)*w*.05,k=1,roll=sin(T*1.3+1.2)*.10,pitch=.16;
  // It flies with the ship: leans into its turns a moment later, dances on the bass, rolls out of the way of a blow.
  A.lean=lerp(A.lean||0,clamp(G.v,-2,2),1-Math.exp(-dt*4.5));A.dx=lerp(A.dx||0,-A.sd*(G.boss?.st?.some(s=>s.p>.3&&s.p<2.2&&max(s.u,s.u1)*A.sd>.35)?-.35:0),1-Math.exp(-dt*5));x+=A.lean*w*.09+A.dx*w;y-=w*.05*M.pulse+abs(A.lean)*w*.03;roll-=A.lean*.22;if(A.spin>0){const q=1-A.spin;roll+=-A.sd*TAU*q*q*(3-2*q);y-=sin(PI*q)*w*.22}
@@ -81,7 +81,7 @@ function drawAlly3(dt){const A=G.al,o=AL.o,on=!!A&&(G.mode=='play'||G.mode=='pau
  AL.m.uniforms.uHue.value=.08;for(const[f,s]of AL.f)f.scale.set(s,s,s*(A.st=='on'?.7+.4*M.pulse+random()*.15:1.7))}
 // Radio talk: one small bubble over the wingman, kept to the edge of the screen.
 function drawTalk(dt){const b=AL.bub,A=G.al;if(!b)return;if(!A||G.mode!='play'&&G.mode!='pause'){AL.bub=null;return}if(G.mode=='play')b.t+=dt;if(b.t>b.l){AL.bub=null;return}
- const wide=W>H*1.05,fs=wide?14:12.5,mw=wide?170:116;c.font=`600 ${fs}px Rajdhani,system-ui,sans-serif`;c.textAlign='left';c.textBaseline='middle';
+ const wide=FLAT,fs=wide?14:12.5,mw=wide?170:116;c.font=`600 ${fs}px Rajdhani,system-ui,sans-serif`;c.textAlign='left';c.textBaseline='middle';
  if(!b.ln){b.ln=[''];for(const w of b.s.split(' ')){const i=b.ln.length-1,n=b.ln[i]?b.ln[i]+' '+w:w;if(c.measureText(n).width>mw&&b.ln[i])b.ln.push(w);else b.ln[i]=n}}
  const lh=fs*1.15,w=max(...b.ln.map(l=>c.measureText(l).width))+16,h=b.ln.length*lh+9,k=min(1,b.t*7),ax=clamp(AL.x,16,W-16),x=clamp(ax-w/2,6,W-w-6),y=max(70,AL.y-AL.w*.34-h),tx=clamp(ax,x+12,x+w-12);
  c.save();c.globalAlpha=.94*min(k,clamp((b.l-b.t)*4));c.translate(tx,y+h);c.scale(.7+.3*k,.7+.3*k);c.translate(-tx,-y-h);rr(x,y,w,h,8);c.fillStyle='#0a0c16e0';c.fill();c.lineWidth=1.5;c.strokeStyle='#ffb45e';c.stroke();P();c.moveTo(tx-5,y+h);c.lineTo(tx,y+h+7);c.lineTo(tx+5,y+h);c.fillStyle='#ffb45e';c.fill();

@@ -179,6 +179,6 @@ function drawPlanet(dt,v,I,w,n){
  if(!PL.o)return;w=clamp(w);n=(floor(n)%PLW.length+PLW.length)%PLW.length;
  if(n!=PL.n&&(PL.k*w<.004||PL.n<0)){PL.n=n;const p=PLW[n],u=PL.u;u.uN.value=n;u.uAir.value.fromArray(p.air);u.uSun.value.fromArray(p.sun);u.uM1.value.fromArray(p.m1);u.uM2.value.fromArray(p.m2);u.uRing.value.fromArray(p.ring)}
  PL.k=w<=0?1:clamp(PL.k+(n==PL.n?dt:-dt)*.9);
- PL.s=(PL.s+v*dt)%PLL;const k=w*PL.k,e=k*k*(3-2*k),[a,b,c]=PL.o;PL.u.uS.value=PL.s;PL.u.uNar.value=H>W?.62:1;PL.t=PL.t+dt*(.4+.6*I);
+ PL.s=(PL.s+v*dt)%PLL;const k=w*PL.k,e=k*k*(3-2*k),[a,b,c]=PL.o;PL.u.uS.value=PL.s;PL.u.uNar.value=!FLAT?.62:1;PL.t=PL.t+dt*(.4+.6*I);
  PLe.set(-.19,0,(n%2?1:-1)*.1+.09*sin(PL.t*.11)+(PLC.sd||1)*(1.15*mgS(PL.kk||0)+1.25*mgS((PL.l||0)*1.5)));PLe.x+=.10*mgS(PL.l||0);PL.u.uTip.value.setFromMatrix4(PLm.makeRotationFromEuler(PLe));PL.u.uW.value=min(1,e*1.6);{const l=PLC.lv||0,k=w>0&&PLC.now=='orbit'?1-arK():0;PL.u.uSink.value=max(190*(1-e)**2,700*k**2+900*l**3);PL.kk=k;PL.l=l}
  a.visible=k>.002;b.visible=a.visible&&PL.n!=3;c.visible=a.visible&&[0,1,3,4,7].includes(PL.n)}

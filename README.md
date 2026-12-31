@@ -62,9 +62,9 @@ The rarest ones wait far out. The rest are yours to find.
 <p><img src="media/headers/versions.jpg" width="100%" alt="Versions"></p>
 
 <!-- versions: newest first, only three -->
+- **5.6.2** full width on desktop, a new start screen with install and a Phone or Desktop switch, no hitches between places, a new flight round the ring singularity, streaming warning lines
 - **5.6.1** On a computer the game keeps the upright phone format, with smaller keyboard keys on screen
 - **5.6** New ringworld flight, fiercer Vespers, wingman mid-fight, rainbow bullets, laptop controls, easier on the battery
-- **5.5.1** Every boss falls twice as fast
 
 [All versions](https://mirthedragon.github.io/Rave-Invader/#versions)
 

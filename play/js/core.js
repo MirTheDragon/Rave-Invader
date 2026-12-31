@@ -1,18 +1,20 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.1'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.2'+(n?'.'+n:''))})();
 const $=i=>document.getElementById(i),TAU=Math.PI*2,{sin,cos,abs,min,max,floor,random,PI,hypot}=Math;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
 /* ---------- LAYOUT: the arch and its perspective ---------- */
-const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,vx=0,vy=0,ay=0,Ra=0,PW=0,unit=0,T=0;
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,COLW=0,COLX=0,FLAT=false,vx=0,vy=0,ay=0,Ra=0,PW=0,unit=0,T=0;
 const SPAN=1.09,WK=SPAN/.86,KU=.66/SPAN; // WK: how much wider the road is than the one its drawing was tuned for
 // SPAN: half the field's width in lane units, and the factor that keeps things their own size on a wider field
 let SHS=.8; // the ship's size, set in resize()
 function resize(){
  const r=$('game').getBoundingClientRect(),d=min(devicePixelRatio||1,1.75);W=max(1,r.width);H=max(1,r.height);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  bg.width=max(1,W*d*bgScale|0);bg.height=max(1,H*d*bgScale|0);
- const land=W>H*1.05;PW=land?min(max(W-420,W*.4),H*1.15):W;Ra=PW*(land?.58:.5);SHS=land?.8:.88;vx=W/2;
+ // The picture is always composed like a phone held upright: COLW is the width of that column, COLX its left edge. A wider window shows more of
+ // the world on both sides of it. Only a phone held sideways, too low for a column, has a layout of its own: FLAT.
+ FLAT=W>H*1.05&&H<500;const land=FLAT;COLW=land?W:min(W,max(H*.5625,360));COLX=(W-COLW)/2;$('ui').style.width=COLW+'px';PW=land?min(max(W-420,W*.4),H*1.15):COLW;Ra=PW*(land?.58:.5);SHS=land?.8:.88;vx=W/2;
  const a0=land?H-92:H-256;ay=a0+H*(land?.055:.10);vy=max(82,a0*.3)+H*.10;unit=clamp(PW*.00185,.5,1.15);view(0);if(window.THREE&&typeof resize3=='function')resize3();
 }
 
@@ -27,16 +29,16 @@ function view(dt){
  // Real speed, 0 to 1. Getting faster pulls the camera in behind the ship and stretches the view. VW.av is what the eye got used to in the
  // last seconds: when the speed stays, the camera goes back out.
  {const s=G.mode!='play'?0:clamp((pace()-.27)/.36+(G.boost>0?.45:0)+warpK()*.6+(G.voy?.25:0));VW.av=lerp(VW.av||0,s,1-Math.exp(-dt/2.6));const k=clamp(s-.72*VW.av);VW.spd=lerp(VW.spd,k,1-Math.exp(-dt*(k>VW.spd?2.2:1.5)))}const q=clamp(VW.spd*1.4)**1.3*(TR[trip].v<.5?.5:1);
- VW.f=lerp(VW.f,go*(TR[trip].v<.5?.5:1),1-Math.exp(-dt*.9));const f=VW.f*VW.f*(3-2*VW.f),P0=Ra/6*(1-(W>H?.06:.24)*abs(sin(VW.tilt)));
- VW.d=lerp(lerp(12,7.6,f),5.2,q);VW.p=P0*lerp(lerp(1,1.14,f),1.3,q)*(1+.025*q*M.pulse+.014*(HA.r4+HA.r16)*TR[trip].v);{VW.ti=lerp(VW.ti,G.boss?.def?.mini?.35:G.boss?.def||G.fall?.t>2?1:0,1-Math.exp(-dt*1.1));const v=lerp(vy,max(vy,ay*(W>H?.47:.42)),VW.ti);VW.vy=lerp(v,lerp(v,ay,lerp(.26,.36,q)*(1-.45*VW.ti)),max(f,q))} // a titan needs sky, so the horizon sinks
+ VW.f=lerp(VW.f,go*(TR[trip].v<.5?.5:1),1-Math.exp(-dt*.9));const f=VW.f*VW.f*(3-2*VW.f),P0=Ra/6*(1-(FLAT?.06:.24)*abs(sin(VW.tilt)));
+ VW.d=lerp(lerp(12,7.6,f),5.2,q);VW.p=P0*lerp(lerp(1,1.14,f),1.3,q)*(1+.025*q*M.pulse+.014*(HA.r4+HA.r16)*TR[trip].v);{VW.ti=lerp(VW.ti,G.boss?.def?.mini?.35:G.boss?.def||G.fall?.t>2?1:0,1-Math.exp(-dt*1.1));const v=lerp(vy,max(vy,ay*(FLAT?.47:.42)),VW.ti);VW.vy=lerp(v,lerp(v,ay,lerp(.26,.36,q)*(1-.45*VW.ti)),max(f,q))} // a titan needs sky, so the horizon sinks
  VW.ay=ay+16*unit*f;VW.hc=(VW.ay-VW.vy)/VW.p;
- {const e=W>H?.38:.68;VW.cx=surf(G.u*SPAN,0)[0]*lerp(e,.8,f)+.35*f} // the view slides along with the ship, more on a narrow screen
+ {const e=FLAT?.38:.68;VW.cx=surf(G.u*SPAN,0)[0]*lerp(e,.8,f)+.35*f} // the view slides along with the ship, more on a narrow screen
  // In a steep bank the low side of the road would sink under the buttons, so the view rides up with the ship.
- {const J=slK();VW.vy-=H*(W>H?.075:.05)*J.dive*(1-J.out)*(TR[trip].v<.5?.4:1);VW.hc=(VW.ay-VW.vy)/VW.p} // looking down in the dive
- const lift=max(0,sin(VW.tilt)*VW.p*(surf(G.u*SPAN,0)[0]-VW.cx))*(W>H?.95:1);VW.ay-=lift;VW.vy-=lift*.8;VW.hc=(VW.ay-VW.vy)/VW.p;
+ {const J=slK();VW.vy-=H*(FLAT?.08:.085)*J.dive*(1-J.out)*(TR[trip].v<.5?.4:1);VW.hc=(VW.ay-VW.vy)/VW.p} // looking down in the dive
+ const lift=max(0,sin(VW.tilt)*VW.p*(surf(G.u*SPAN,0)[0]-VW.cx))*(FLAT?.95:1);VW.ay-=lift;VW.vy-=lift*.8;VW.hc=(VW.ay-VW.vy)/VW.p;
  // The turn is about a point between the ship and the horizon, and leans after the ship, so that both stay in the picture.
- const S=sin(VW.tilt);VW.ox=-.52*(VW.ay-VW.vy)*S-abs(S)*(W>H?.2:.62)*VW.p*(surf(G.u*SPAN,0)[0]-VW.cx);
- {const X=arch(G.u)[0],m=W*(W>H?.10:.20);VW.ox+=max(0,m-X)-max(0,X-W+m)}} // the ship never leaves the picture
+ const S=sin(VW.tilt);VW.ox=-.52*(VW.ay-VW.vy)*S-abs(S)*(FLAT?.2:.62)*VW.p*(surf(G.u*SPAN,0)[0]-VW.cx);
+ {const X=arch(G.u)[0],m=COLX+COLW*(FLAT?.10:.20);VW.ox+=max(0,m-X)-max(0,X-W+m)}} // the ship never leaves the picture
 // The road is a shallow trough. a is the lane coordinate (6 a = distance along the surface), h the height above it.
 // RK is the radius of the curve: bigger is flatter. surf in scene.js is the same sum.
 const RK=16,LEAN=6/RK;

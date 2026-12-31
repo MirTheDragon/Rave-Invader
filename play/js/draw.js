@@ -46,14 +46,33 @@ function drawFlash(){for(const f of FXV.flash){for(const m of f.ms){const k=f.t/
 function drawZip(){if(!(G.zip>0)||G.mode=='over')return;const[x,y]=arch(G.u,24*unit),k=G.zip/ZIP.t,w=SHS*VW.p*1.15;c.lineCap='round';c.lineJoin='round';
  for(let i=0;i<4;i++){const a=(floor(T*14+i*.7)*2.4+i*1.57)%TAU,n=5;P();for(let j=0;j<=n;j++){const b=a+j*.2,r=w*(.8+.3*random()),X=x+cos(b)*r,Y=y+sin(b)*r*.5;j?c.lineTo(X,Y):c.moveTo(X,Y)}c.globalAlpha=.55*min(1,G.zip*2);c.lineWidth=5*unit;c.strokeStyle='#ffd21f';c.stroke();c.globalAlpha=min(1,G.zip*2);c.lineWidth=1.8*unit;c.strokeStyle='#fffbe0';c.stroke()}
  c.globalAlpha=.9;P();c.arc(x,y-w*.15,w*1.05,-PI/2-.75*k,-PI/2+.75*k);c.lineWidth=3.5*unit;c.strokeStyle=G.zip<1.5&&T*8%2<1?'#fff':'#ffd21f';c.stroke();c.globalAlpha=1}
-// Danger ahead: your own shots can hide what is coming down your lane, so red embers run down the road towards you beneath them.
+// Warning lines: whatever really comes down the road draws a thin red line from itself to the row of the ship. Only the ship's own lane and the one on
+// each side show them (LNW is a lane), so the warning never covers more than three lanes, arrows included. Arrows run along it towards the ship, as wide as the thing itself. In the lanes beside
+// the ship the line is fainter: do not go there now. The closest thing in a lane speaks for the lane.
+// It is all pixels: a grid that lies on the road, WLZ holds its rows. Colors run through the reds, rows slip sideways on the beat, and loose pixels flicker
+// beside the line. It dives under the ship and ends a little behind it.
+const WLR=[0,0,0],LNW=.28,WLU=.025,WLZ=Array.from({length:88},(_,j)=>-.115+.0032*j+.000125*j*j),WLC=['#8c0020','#d6002c','#ff1433','#f02a24','#b8164a','#e8303a'],
+ wlh=(a,b,s)=>{const v=sin(a*127.1+b*311.7+s*74.7)*43758.5453;return v-floor(v)};
 function drawWarn(){
- if(G.mode!='play')return;const sp=pace(),low=-19*unit*6/Ra,near=[];
- for(const e of G.ents){if(isPick(e)||e.dead||e.under||e.touched||e.hold||e.z<.05)continue;const d=abs(e.u-G.u)-e.r-HITW,t=e.z/(sp*e.spd),w=clamp((2-t)*1.6)*clamp(1-d/.08);if(w>.05)near.push([t,w,e])}
- near.sort((a,b)=>a[0]-b[0]);c.lineCap='round';c.lineJoin='round';
- for(const[t,w,e]of near.slice(0,3)){const n=near.length>1?9:14,to=.035,hot=clamp(1.3-t);
-  for(let i=0;i<n;i++){const s=i*7.13%1,k=(i/n+T*(.9+hot*.8))%1,z=lerp(e.z,to,k),u=clamp(e.u+(s-.5)*(e.r*2.8),-1,1),[x,y,q]=place(u,z,low),[x2,y2]=place(u,z+.03+.02*hot,low),r=(2.2+2.2*s+2.4*hot)*unit*(.4+q);
-   c.globalAlpha=w*min(1,k*5,(1-k)*5);P();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=r*2.4;c.strokeStyle='#ff102855';c.stroke();c.lineWidth=r;c.strokeStyle=i%3?'#ff2436':'#ff8a3c';c.stroke();P();c.arc(x,y,r*.5,0,TAU);c.fillStyle='#ffa060';c.fill()}}
+ if(G.mode!='play')return;const sp=pace(),low=-19*unit*6/Ra,to=.05,best=new Map(),I=TR[trip].v;
+ for(const e of G.ents){if(isPick(e)||e.dead||e.under||e.touched||e.hold||e.z<to+.05)continue;const du=e.u-G.u,d=abs(du)-e.r-HITW,t=e.z/(sp*e.spd),own=d<.03,n=own?0:Math.sign(du)*max(1,Math.round(abs(du)/LNW));
+  if(abs(du)>1.5*LNW||t>(own?1.65:1.35))continue;const o=best.get(n);if(!o||t<o.t)best.set(n,{t,e,own,w:clamp(((own?1.65:1.35)-t)*4)})}
+ // The arrows stream towards the ship one after another, faster the closer the danger. Their way adds up, so that a change of speed never makes them jump.
+ {const o=best.get(0),dt=clamp(T-WLR[2],0,.05);WLR[2]=T;WLR[0]=(WLR[0]+dt*(46+(o?clamp(1.3-o.t)*22:0)))%5040;WLR[1]=(WLR[1]+dt*36)%5040}
+ if(!best.size)return;const[sx,sy]=arch(G.u,22*unit),sr=SHS*VW.p*1.05,tick=floor(T*11);
+ for(const[n,{t,e,own,w}]of best){const hot=clamp(1.3-t),far=own?1:.75,half=max(1,Math.round(clamp(e.r*.95,.03,.115)/WLU)),thick=half>3?2:1,gap=half+(own?13:16),run=WLR[own?0:1]|0,B=WLC.map(()=>[]);
+  let p0=null,q0=null;for(let j=0;j<WLZ.length&&WLZ[j]<min(e.z,.44);j++){const p=place(e.u,WLZ[j],low),q=place(e.u+WLU,WLZ[j],low);
+   if(p0){const slip=wlh(j>>1,n,tick)<(.03+.18*M.pulse)*I?(wlh(j>>1,n+9,tick)<.5?-1:1):0,arrow=i=>((j-abs(i)+run)%gap+gap)%gap<thick;
+    for(let i=-half-2;i<=half+2;i++){if(abs(e.u+i*WLU-G.u)>1.5*LNW)continue; // never wider than three lanes
+     const core=i==0,ar=abs(i)<=half&&arrow(i),loose=!core&&!ar&&wlh(j,i,tick)<(abs(i)<3?.045:.014)*(.4+.6*I);if(!core&&!ar&&!loose||wlh(j,i,3)<(WLZ[j]-.34)*9)continue; // far out it dissolves into pixels
+    
+     const g=.07,l=i+slip-.5+g,r=i+slip+.5-g,X=(a,b,k)=>a[0]+(b[0]-a[0])*k,Y=(a,b,k)=>a[1]+(b[1]-a[1])*k,cx=X(p0,q0,i),cy=Y(p0,q0,i);
+     if(((cx-sx)/sr)**2+((cy-sy)/(sr*(cy>sy?.5:.62)))**2<1)continue; // under the ship
+     // waves of red run towards the ship, with a hot pixel here and there
+     const v=.5+.5*sin(j*.3+T*(9+5*hot)+abs(i)*.8),k=loose?(wlh(i,j,tick)<.5?0:4):wlh(j,i,tick+3)<.06*I?5:ar?abs(i)<2?5:2+floor(v*2.99):floor(v*1.99);
+     B[k].push(X(p0,q0,l),Y(p0,q0,l),X(p0,q0,r),Y(p0,q0,r),X(p,q,r),Y(p,q,r),X(p,q,l),Y(p,q,l))}}
+   p0=p;q0=q}
+  B.forEach((b,k)=>{if(!b.length)return;P();for(let i=0;i<b.length;i+=8){c.moveTo(b[i],b[i+1]);c.lineTo(b[i+2],b[i+3]);c.lineTo(b[i+4],b[i+5]);c.lineTo(b[i+6],b[i+7]);c.closePath()}c.globalAlpha=w*far*[.6,.62,1,.95,.6,.72][k];c.fillStyle=WLC[k];c.fill()})}
  c.globalAlpha=1}
 function draw(){
  const I=TR[trip].v,dt=clamp(T-FXV.t,0,.05);FXV.t=T;watchFx(dt);draw3(dt);warmStep(dt);
@@ -68,12 +87,12 @@ function draw(){
  drawFx();drawLens(dt);
  for(const p of G.parts){c.globalAlpha=1-p.t/p.l;c.fillStyle=hs(p.h+p.t*200,100,65);const r=p.r;c.save();c.translate(p.x,p.y);c.rotate(p.t*8);P();p.k==0?c.arc(0,0,r,0,TAU):p.k==1?c.rect(-r,-r*.4,r*2,r*.8):(c.moveTo(0,-r),c.lineTo(r,r),c.lineTo(-r,r));c.fill();c.restore()}c.globalAlpha=1;
  // Every word of the game stands in one column at the very top, the newest first. Nothing is written over the road.
- {const b0=banner.t>0&&WARN.t<=0,y0=G.mode!='play'?60:B?.def?.drive||B?.def?.survive||G.sling?b0?(W<600?126:116):82:B?b0?(W<600?92:82):50:WARN.t>0?66:b0?(W<600?62:50):20;G.wy=lerp(G.wy??y0,y0,min(1,dt*12));G.texts.slice(-3).reverse().forEach((p,i)=>{const k=min(1,p.t*8);c.save();c.globalAlpha=clamp((p.l-p.t)*3)*(1-i*.3);c.translate(W/2,G.wy+(B&&G.mode=='play'?HBAR.dy:0)+i*16);c.scale(k,k);txt(p.s,0,0,i?10.5:12.5,hs(p.h,90,80));c.restore()})}
+ {const b0=banner.t>0&&WARN.t<=0,y0=G.mode!='play'?60:B?.def?.drive||B?.def?.survive||G.sling?b0?(COLW<600?126:116):82:B?b0?(COLW<600?92:82):50:WARN.t>0?66:b0?(COLW<600?62:50):20;G.wy=lerp(G.wy??y0,y0,min(1,dt*12));G.texts.slice(-3).reverse().forEach((p,i)=>{const k=min(1,p.t*8);c.save();c.globalAlpha=clamp((p.l-p.t)*3)*(1-i*.3);c.translate(W/2,G.wy+(B&&G.mode=='play'?HBAR.dy:0)+i*16);c.scale(k,k);txt(p.s,0,0,i?10.5:12.5,hs(p.h,90,80));c.restore()})}
  if(G.mode=='play'){
-  {const w=162,x=min(W*.28,150)-w/2,y=H-140-(KEYS.on?22:0),k=1-G.dodge/DODGE.rest;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*k),4,2);c.fillStyle=k<1?'#4a6f9c':'#7ff0ff';c.fill()} // the dodge, charging
+  {const w=162,x=COLX+min(COLW*.28,150)-w/2,y=H-140-(KEYS.on?22:0),k=1-G.dodge/DODGE.rest;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*k),4,2);c.fillStyle=k<1?'#4a6f9c':'#7ff0ff';c.fill()} // the dodge, charging
   drawDefences(dt);
   // One quiet line under the score. The middle of the screen belongs to the game.
-  if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=(B?.def?.drive||B?.def?.survive||G.sling?80:B?46:18)+(B?HBAR.dy:0);txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
+  if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=(B?.def?.drive||B?.def?.survive||G.sling?80:B?46:18)+(B?HBAR.dy:0);txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=COLW<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}
  drawTalk(dt);lnFlash(dt);
  if(G.voy?.ice)drawIce();
  c.restore()}

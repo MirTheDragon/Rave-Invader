@@ -134,7 +134,7 @@ function drawDefences(dt){
   for(let i=0;i<5;i++){const a=(k*1.6+i*.2)%1,b=min(1,a+.14);P();c.moveTo(lerp(sx,p.x,a),lerp(sy,p.y,a));c.lineTo(lerp(sx,p.x,b),lerp(sy,p.y,b));c.lineWidth=3.5*unit;c.strokeStyle='#ffc56b';c.stroke()}}
  c.globalAlpha=1;for(let i=TRACE.length;i--;)if(TRACE[i].t>.4)TRACE.splice(i,1);
  // One short bar for each defence the ship has, above the dodge bar.
- const x0=min(W*.28,150)-81,w=50;Object.keys(DEF).forEach((k,i)=>{const D=DEF[k];if(G.tier<D.tier)return;const q=1-G.def[k]/D.rest,x=x0+i*(w+6),y=H-152-(KEYS.on?22:0);rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*q),4,2);c.globalAlpha=q<1?.5:1;c.fillStyle=D.c;c.fill();c.globalAlpha=1})}
+ const x0=COLX+min(COLW*.28,150)-81,w=50;Object.keys(DEF).forEach((k,i)=>{const D=DEF[k];if(G.tier<D.tier)return;const q=1-G.def[k]/D.rest,x=x0+i*(w+6),y=H-152-(KEYS.on?22:0);rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*q),4,2);c.globalAlpha=q<1?.5:1;c.fillStyle=D.c;c.fill();c.globalAlpha=1})}
 
 /* Shortcuts for testing: a row of places in the menu, and keys 1 to 9 and 0 on a computer. */
 const JUMP=[['Planet',1],['Fleet battle',2],['Star',10],['Mothership',2,21],['Dyson swarm',5],['Black hole',8,9],['New universe',8,0],['Big bang',8,0],['Galactic relay',6],['Neutron star',9],['Stellar deconstructor',11],['Ringworld',4],['Black hole quarry',3],['War worlds',7],['Spinning black hole',13],['Open dark',32],...WORLDNAMES.slice(1).map((n,i)=>[n,1,null,i+1])];

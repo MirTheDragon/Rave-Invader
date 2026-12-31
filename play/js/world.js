@@ -28,7 +28,8 @@ void main(){vec2 p=(gl_FragCoord.xy-V)/min(R.x,R.y);float r=length(p)+.004,a=ata
  // A calm glow hides the point where everything meets.
  c=mix(c,pal(T*.05+.1)*.8+.15,.75*exp(-r*r*260.));
  c=max(c,0.);c=c/(1.+.13*c*c);
- c*=.88-.1*ss(.5,1.3,r);c*=1.+.42*max(0.,min(c.r,c.g)-c.b); // yellow stays lemon, not mustard
+ c*=.88-.1*ss(.5,1.3,r);c*=1.-.6*ss(.62,1.15,abs(p.x)); // big shapes far out to the sides of a wide window stay faint, the stars fill that sky
+ c*=1.+.42*max(0.,min(c.r,c.g)-c.b); // yellow stays lemon, not mustard
  if(X<1.)c+=hue(C.x+.4)*(1.-ss(0.,.3,abs(open-.35)))*.45;
  c=mix(vec3(dot(c,vec3(.3,.5,.2)))*vec3(.8,.85,1.15),c,.2)*.6; // the world stays near black and white, so that monsters, blood and guns own the colour
  gl_FragColor=vec4(c,A);}`;
@@ -132,7 +133,7 @@ initGL();bg.addEventListener('webglcontextlost',e=>{e.preventDefault();U=null});
 // Smoothed music for everything on screen: beats swell instead of strobing, and rings never start more than 3 times a second.
 const VIBE={b:0,m:0,h:0,d:.5,w:0,t:0,z:0,ring:9,now:0,next:1,open:1,n:0};let bgScale=.42; // soft patterns: more pixels don't show
 function drawWorld(i,x){const g=PROGS[i]||PROGS[0],u=g.u,v=VIBE,I=TR[trip].v,h=WORLDS[i].hue;
- gl.useProgram(g.pr);gl.uniform2f(u.R,bg.width,bg.height);gl.uniform2f(u.V,vx/W*bg.width,(1-VW.vy/H)*bg.height);gl.uniform2f(u.C,h[0]+sin(v.t*.07)*.05,h[1]);
+ gl.useProgram(g.pr);gl.uniform2f(u.R,bg.width*COLW/W,bg.height);gl.uniform2f(u.V,vx/W*bg.width,(1-VW.vy/H)*bg.height);gl.uniform2f(u.C,h[0]+sin(v.t*.07)*.05,h[1]);
  const a=.35+.65*I;for(const[k,n]of[['T',v.t],['Z',v.z],['B',v.b*a],['M',v.m*a],['H',v.h*a],['D',v.d-.5],['I',I],['W',v.w*a],['K',v.ring*2.1],['Q',v.ring<1?min(1,v.ring*7)*(1-v.ring)*a:0],['X',x]])gl.uniform1f(u[k],n);
  if(x<1)gl.enable(gl.BLEND);else gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,3)}
 function drawBg(dt){

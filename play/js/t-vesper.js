@@ -106,7 +106,7 @@ function buildVesper(tint){VSmake();const uTi={value:new THREE.Vector4(...(tint|
   ray(W3,[12.8,15.2,.8],[-.2,1.0,0]);ray(W3,[19.2,7.4,1.6],[.6,2.0,0]);ray(W3,[17.4,-3.6,1.0],[1.9,1.4,.5]);ray(W3,[11.4,-11.2,.4],[1.6,.4,.6]);ray(E,[5.8,-11.4,-.4],[1.0,0,0]);ray(S,[1.3,-6.6,-1.0],[.8,0,0]);
   o.push(W3,[6.0,10.5,.3],[5.2,11.0,1.3],[4.5,10.0,2.0]);o.push(S,[3.4,1.5,-1.6],E,W3);return o})();
  const h={x:0,y:0,rx:0,ry:0,rz:0,tz:0,ty:0,o:0},Q=new THREE.Quaternion(),Eu=new THREE.Euler(),p1=V3(0,0,0),s1=V3(1,1,1);let lt=T,was=-1,fold=1,rec=0,birth=0;
- return{obj,update(t,b,hue,hurt,B){B??={st:[],t:9,stage:1};const dt=clamp(T-lt,0,.1),ez=k=>1-Math.exp(-dt*k),ph=G.ph||T*2,n=floor(ph),f=ph-n,dy=clamp(B.dying||0),ST=B.st||[],port=W<H,st=B.stage||1;lt=T;
+ return{obj,update(t,b,hue,hurt,B){B??={st:[],t:9,stage:1};const dt=clamp(T-lt,0,.1),ez=k=>1-Math.exp(-dt*k),ph=G.ph||T*2,n=floor(ph),f=ph-n,dy=clamp(B.dying||0),ST=B.st||[],port=!FLAT,st=B.stage||1;lt=T;
   if(B.t<.2)fold=1;const born=mgS((B.t??9)/1.6),open=mgS(((B.t??9)-1.2)/1.6);
   obj.scale.multiplyScalar(port?1.08:1.04);VS.u.uC.value.set(KR.pos?.x??0,KR.pos?.y??18,KR.pos?.z??-90).applyMatrix4(cam.matrixWorldInverse);
   const cry=ST.find(s=>s.cry&&s.p>=0),tail=ST.find(s=>s.tail&&s.p>=0&&s.p<1.2),wall=ST.some(s=>s.wid&&s.p>=0&&s.p<2);
@@ -143,7 +143,7 @@ function VSbarb(){VSmake();const m=mat({side:THREE.DoubleSide,uniforms:{...commo
 function VSdive(){VSmake();const C=VDinst(VS.g.kid,4,['aA','aB']),m=VSyoungMat(1);m.uniforms.uH.value=.25;m.uniforms.uD.value=1;[[0,1.0,0,1.9],[-.7,1.5,-2.4,1.3],[.7,.9,-3.6,1.3],[0,1.7,-5.4,1.2]].forEach((q,i)=>{VDset(C,i,'aA',...q);VDset(C,i,'aB',i*.31,0,0,0)});VDup(C);return{obj:VDmesh(C.g,m,2),update(){}}}
 
 /* THE TIME DRIVE. It charges by itself while the ship circles the ring, slower for each of the young that drinks from it. Full, it is ready to throw the ship out: see THE WAY OUT in health.js. */
-const DRIVE={beats:128,sip:.2,kill:.22,sling:12.9};
+const DRIVE={beats:128,sip:.2,kill:.22,sling:15.4};
 /* THREE OF THEM. The boss of the maelstrom is three creatures at once, each with a health bar of its own: The Red Vesper, who breeds, her pale
    sister, who screams, and the black one, who stabs. They change places all the time and every attack is one piece for three voices. A dead one
    leaves a hole in it, so the fight gets easier to read, and fuller of rage. Each kill also gives the time drive a push. B.pack holds them. */
@@ -168,11 +168,11 @@ function packHit(B,dmg,u,h){const p=packAt(B,u);if(p.dying||B.dying||B.t<1.2)ret
 const by=(B,i)=>{const L=alive(B);return L.find(p=>p.i==i)||L[i%L.length]||B.pack[0]};
 const blow=(B,i,o)=>{const p=by(B,i);return strike(B,{...o,warn:(o.warn??3)*.88,delay:(o.delay||0)*.88,by:p,hue:o.hue??VSHUE[p.i]})};
 function packStep(B,dt,ph){const L=alive(B),turn=floor(ph/14);if(turn!=B.turn){B.turn=turn;for(const p of L)p.slot=p.slot>=1?-1:p.slot+1;if(L.length==1)L[0].slot=0;if(L.length==2){const s=turn%2?1:-1;L[0].slot=s*.75;L[1].slot=-s*.75}}
- for(const p of B.pack){p.t+=dt;p.flash=max(0,p.flash-dt*6);p.shift=max(0,p.shift-dt);if(p.dying)p.dying=min(1,p.dying+dt/1.9);p.st=B.st.filter(s=>s.by===p);const s=p.st.find(s=>s.p>=0&&s.p<2),g=s?lerp(p.slot*.62,s.x??s.u,.30):p.slot*.62+.10*sin(ph*.5+p.i*2);if(!p.dying)p.vz=lerp(p.vz,.86+.07*p.i-(H>W?.20:.10)*(B.drive||0),1-Math.exp(-dt*.5)); // they catch up while the drive charges
+ for(const p of B.pack){p.t+=dt;p.flash=max(0,p.flash-dt*6);p.shift=max(0,p.shift-dt);if(p.dying)p.dying=min(1,p.dying+dt/1.9);p.st=B.st.filter(s=>s.by===p);const s=p.st.find(s=>s.p>=0&&s.p<2),g=s?lerp(p.slot*.62,s.x??s.u,.30):p.slot*.62+.10*sin(ph*.5+p.i*2);if(!p.dying)p.vz=lerp(p.vz,.86+.07*p.i-(!FLAT?.20:.10)*(B.drive||0),1-Math.exp(-dt*.5)); // they catch up while the drive charges
   if(!p.dying)p.u=lerp(p.u,clamp(g,-.85,.85),1-Math.exp(-dt*(s?1.8:1.1)))}
  B.u=packAt(B,G.u).u}
 function buildSisters(){const obj=new THREE.Group(),L=SIS.map(s=>{const b=buildVesper(s.tint);obj.add(b.obj);return b});return{obj,update(t,b,h,hurt,B){obj.position.set(0,0,0);obj.rotation.set(0,0,0);obj.scale.setScalar(1);if(!B?.pack)return;
- L.forEach((m,i)=>{const p=B.pack[i];if(!p){m.obj.visible=false;return}p.near=B.near;if(B.born&&!i){p.born=1;B.born=0}m.obj.visible=!(p.dying>=1&&p.sl==null)&&p.t>0&&!(G.sling&&p.sl==null);if(!m.obj.visible)return;poseTitan(m.obj,p);const nar=H>W,big=B.uni&&B.rise>=.5?lerp(.55,1,mgS((B.rise-.5)*2)):0;m.obj.position.x+=p.u*(nar?14:30)*(big?.5:1);m.obj.position.y+=(big?nar?1.5:-1.6:nar?3.4*(1-i)+1:0)+2.6*(1-min(1,abs(p.u)*1.6))+.7*sin(G.ph*.6+i*2);m.obj.rotation.z-=p.u*.16;m.obj.scale.setScalar(titanS(B.def)*(big?UNI.k*big*(1+.05*(2-B.vk)):p.s.k)*(nar?1.08:big?.70:.9)*(B.wild?1.12:1));m.update(t+i*1.7,b,h,p.flash,p)})}}}
+ L.forEach((m,i)=>{const p=B.pack[i];if(!p){m.obj.visible=false;return}p.near=B.near;if(B.born&&!i){p.born=1;B.born=0}m.obj.visible=!(p.dying>=1&&p.sl==null)&&p.t>0&&!(G.sling&&p.sl==null);if(!m.obj.visible)return;poseTitan(m.obj,p);const nar=!FLAT,big=B.uni&&B.rise>=.5?lerp(.55,1,mgS((B.rise-.5)*2)):0;m.obj.position.x+=p.u*(nar?14:30)*(big?.5:1);m.obj.position.y+=(big?nar?1.5:-1.6:nar?3.4*(1-i)+1:0)+2.6*(1-min(1,abs(p.u)*1.6))+.7*sin(G.ph*.6+i*2);m.obj.rotation.z-=p.u*.16;m.obj.scale.setScalar(titanS(B.def)*(big?UNI.k*big*(1+.05*(2-B.vk)):p.s.k)*(nar?1.08:big?.70:.9)*(B.wild?1.12:1));m.update(t+i*1.7,b,h,p.flash,p)})}}}
 // Three green bars, one for each, and three more for the one who comes after
 titan({type:'vesper',name:'The Three Vespers',line:'Run. They are faster than they look',drive:1,pack:1,wave:13,build:buildSisters,h:8.2,vz:1,steady:.45,hw:.3,hp:1.9,stages:1,breed:11,grow:.3,
  move:B=>B.u,brood(B){if(!B.pack[0].dying)sendYoung(B,1)},
@@ -191,56 +191,77 @@ titan({type:'vesper',name:'The Three Vespers',line:'Run. They are faster than th
  {n:'LAST ONE SCREAMS',from:3,run(B,k){let g=rnd(-.5,.5);for(let i=0;i<3;i++){strikeWall(B,g,.28,{by:by(B,0),cry:1,kind:'wave',warn:3,fly:1,hold:.3,tall:1.5,delay:i*3,hue:.02+.2*i});g=clamp(g+flip()*rnd(.3,.5),-.65,.65)}return 13}},
  ]});
 
-/* THE SLINGSHOT. First past The Red Vesper with white trails tearing off the ship, then down to the ring, a rough stretch right along it, and out
-   through white bursts. SLT: when each part begins, in seconds. */
-const SLT={dive:2.3,run:4.1,out:9.0,burst:9.2,gap:.2,n:14,life:1.0};
-const slK=()=>{const t=G.sling?.t;if(t==null)return{pass:0,dive:0,run:0,out:0};const S=(a,b)=>mgS((t-a)/(b-a));return{pass:S(0,.6),dive:S(SLT.dive,SLT.run+.2),run:S(SLT.run-.3,SLT.run+.3)*(1-S(SLT.out,SLT.out+.5)),out:S(SLT.out,SLT.out+1)}};
-const DIVE=[3,17,.15,.1],RUNW=[13,7,.55,.5],SHOT=[2,9,.1,.2];
-const slPath=()=>{const t=G.sling.t;return t<SLT.dive-.5?ORBIT:t<SLT.run?DIVE:t<SLT.out-.3?RUNW:SHOT};
+/* THE SLINGSHOT, one unbroken flight. The ship sinks from high above the ring until the road runs right on top of it, rides it for half a lap, lifts off
+   in the same curve and climbs, twice as fast, into the light that falls in from outside. SLT: when each part begins, in seconds. Every value is a
+   smooth curve of time, so nothing snaps: heading, climb and bank all stay below 36 degrees a second. */
+const SLT={dive:.4,run:5,out:10,top:14,light:14.3};
+const sm5=(t,a,b)=>{const k=clamp((t-a)/(b-a));return k*k*k*(k*(6*k-15)+10)};
+const slK=()=>{const t=G.sling?.t;if(t==null)return{pass:0,dive:0,run:0,out:0};return{pass:mgS(t/.6),dive:sm5(t,SLT.dive,SLT.run),run:sm5(t,SLT.run-.9,SLT.run+.3)*(1-sm5(t,SLT.out-.1,SLT.out+1.1)),out:sm5(t,SLT.out,SLT.top)}};
+// The road during the flight: [a, b, x, y, t, o] of PATH. First round the ring and down along it, then up and out, then nearly straight.
+const SLP=[[-1.57,1.45,11,10,.10,0],[-1.3,-1.35,7,12,.06,0],[-.6,-.9,3,3,.12,.2]];
+function slPath(){const S=G.sling,t=S.t,P=PATH;if(!S.p){const n=(v,w)=>w+((v-w+PI*5)%TAU-PI);S.p=[n(P.a,SLP[0][0]),n(P.b,SLP[0][1]),P.x,P.y,P.t,P.o]}
+ const I=TR[trip].v,q=.4+.6*I,k=[sm5(t,.2,SLT.run-.2),sm5(t,SLT.out-.4,SLT.top-.5),sm5(t,SLT.top-.6,SLT.top+2.2)];
+ [P.a,P.b,P.x,P.y,P.t,P.o]=S.p.map((v,i)=>{const m=i==2||i==3?q:1;return lerp(lerp(lerp(v,SLP[0][i]*m,k[0]),SLP[1][i]*m,k[1]),SLP[2][i]*m,k[2])})}
+const slTilt=()=>{const K=slK();return -.36*K.dive*(1-K.out)};
 function startSling(won){if(G.sling)return;G.sling={t:0,won};G.shake=1;G.boost=DRIVE.sling*.95;say('Time drive full','Slingshot');for(const e of G.ents)if(!isPick(e)){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,0)}G.q=[];
  const[x,y]=arch(G.u,22*unit);fxRing(x,y,160*unit,-1,.8,9);fxRing(x,y,260*unit,-1,1.2,6);flare(G.u,.02,200,6,.8);buzz([30,40,60])}
 const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
 function stepSling(dt){const S=G.sling,a=S.t;S.t+=dt;G.inv=max(G.inv,.15);const hit=t=>a<t&&S.t>=t,K=slK();
- if(hit(2.35)){G.shake=1;G.stop=.05;G.vhit=1;buzz([50]);flare(-.8,.05,5,7,.6)}
- if(hit(SLT.dive+.15))say('Down to the ring','Hold on');
- if(hit(SLT.run)){G.shake=1;G.stop=.06;buzz([40,30,80]);const[x,y]=arch(.9,120*unit);fxRing(x,y,420*unit,-1,.7,12)}
- // rough: it knocks the ship about, harder on every half beat, and the ring spits sparks at it
- if(K.run>.2){G.shake=max(G.shake,.26*K.run);S.kick=(S.kick||0)*Math.exp(-dt*5);const n=floor(G.ph*2);if(n!=S.n){S.n=n;const h=rnd(.5,1);S.kick=flip()*h;G.shake=max(G.shake,.38+.42*h);VW.gv+=S.kick*.9;const[x,y]=arch(1.25,rnd(60,150)*unit);fxSparks(x,y,7,620*unit,rnd(20,50));if(n%4==0){buzz([25]);flare(.95,.06,rnd(0,40),5,.25)}}
-  G.u=clamp(G.u+S.kick*dt*.30,-1,1)}
- if(hit(SLT.out)){G.shake=1;G.stop=.07;G.vhit=1;buzz([80,40,120]);S.kick=0;const[x,y]=arch(G.u,40*unit);fxRing(x,y,420*unit,-1,.7,14)}
- for(let i=0;i<SLT.n;i++)if(hit(SLT.burst+i*SLT.gap+SLT.life)){G.shake=max(G.shake,.8-.05*i);G.vhit=max(G.vhit,.5);buzz([18]);const[x,y]=arch(0,70*unit);fxRing(x,y,H*.8,-1,.35,8);flare(G.u,.03,200,6,.22)}
- if(hit(11.4)){say('You are out',S.won?'The Vespers are dead. The hole keeps them':'What is left of them is still in there');G.score+=1500+(S.won?1000:0)}
+ if(hit(1.6))say('Down to the ring','Hold on');
+ if(hit(SLT.run)){G.shake=.6;buzz([40,30,80])}
+ // rough: it shakes the ship, harder on every half beat, and the ring spits sparks up past the road
+ if(K.run>.2){G.shake=max(G.shake,.16*K.run);S.kick=(S.kick||0)*Math.exp(-dt*5);const n=floor(G.ph*2);if(n!=S.n){S.n=n;const h=rnd(.5,1);S.kick=flip()*h;G.shake=max(G.shake,.22+.25*h);const[x,y]=arch(flip()*1.2,rnd(20,90)*unit);fxSparks(x,y,7,620*unit,rnd(20,50));if(n%4==0){buzz([25]);flare(.6*flip(),.06,rnd(0,40),4,.25)}}
+  G.u=clamp(G.u+S.kick*dt*.24,-1,1)}
+ if(hit(SLT.out+.3)){G.shake=.7;buzz([80,40,120]);S.kick=0}
+ if(hit(SLT.light)){G.shake=.6;G.vhit=.6;buzz([18]);}
+ if(hit(SLT.light)){say('You are out',S.won?'The Vespers are dead. The hole keeps them':'What is left of them is still in there');G.score+=1500+(S.won?1000:0)}
  if(S.t>=DRIVE.sling&&!G.boss){G.sling=null;G.inv=0;nextWave()}}
-/* What only the slingshot shows: the trails, the ring from right beside it, and the bursts at the way out. */
+/* What only the slingshot shows: the trails, the ring from right above it, and the starlight that comes back. */
 const SL={h:[],a:0};
-function makeSling(){const u=SL.u={uK:{value:0},uL:{value:9},uP:{value:Array.from({length:14},()=>new THREE.Vector4())},uSc:{value:1},uRun:{value:0},uX0:{value:new THREE.Vector4()},uV:KR.u.uV,uRt:{value:-9},uFl:{value:1},uN:CO.u.uN},U={...common(),...u};
+function makeSling(){const u=SL.u={uK:{value:0},uL:{value:9},uP:{value:Array.from({length:14},()=>new THREE.Vector4())},uSc:{value:1},uRun:{value:0},uRC:{value:V3()},uRX:{value:V3()},uRY:{value:V3()},uRB:{value:0},uRW:{value:6},uV:KR.u.uV,uN:CO.u.uN},U={...common(),...u};
  // air torn off the ship: two thick trails at the wing tips and many fine ones off the hull, left where the ship was
  const g=new THREE.PlaneGeometry(1,2,30,1);g.translate(.5,0,0);
  SL.tr=add3(instanced(g,30,i=>i<2?[i?1.28:-1.28,.05,1,random()]:[rnd(-1.25,1.25),rnd(-.10,.34),0,random()],4),mat({...MGglow,depthTest:true,uniforms:U,vertexShader:`attribute vec4 aI;uniform vec4 uP[14];uniform float uL,uSc,uK,uT;varying vec2 q;varying float vA;void main(){float s=position.x,k=mix(s*(.55+.45*aI.w),s,aI.z),f=k*12.99;int i=int(f);vec4 a=mix(uP[i],uP[i+1],fract(f));
    vec2 o=aI.xy*uSc*(1.+k*.25);float C=cos(a.z),S=sin(a.z);vec3 p=vec3(a.xy+vec2(o.x*C-o.y*S,o.x*S+o.y*C),.15+k*uL);p.xy+=vec2(sin(k*21.-uT*38.+aI.w*40.),cos(k*17.-uT*33.+aI.w*70.))*.03*k*(1.+2.*(1.-aI.z));
    vec3 e=cameraPosition-p;float w=mix(.012+.02*aI.w,.05+.13*k,aI.z);p+=normalize(cross(vec3(a.xy-uP[max(i-1,0)].xy,.6),e)+1e-5)*position.y*w;q=vec2(s,position.y);vA=uK*mix(.30+.5*aI.w,1.,aI.z)*smoothstep(.2,1.6,length(e));gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:`varying vec2 q;varying float vA;void main(){float e=1.-q.y*q.y,t=q.x;vec3 c=mix(vec3(1.),vec3(.72,.86,1.),t)*(pow(e,3.)*.9+e*.35)*smoothstep(0.,.03,t)*pow(1.-t,.8)*vA;${MGout}}`}));
- // the ring from beside it: an arc of pure white that runs along the road and away round its curve
- const r=new THREE.PlaneGeometry(1,2,150,8);r.translate(.5,0,0);
- SL.ring=add3(r,mat({...MGglow,uniforms:U,vertexShader:`uniform vec4 uX0;uniform float uT,uBass;varying vec2 q;varying float vD;${BEND}vec3 P(float d){float e=max(d,0.);vec3 B=bendF(e);return vec3(B.xy+vec2(uX0.x+e*e*uX0.w,uX0.y+uX0.z*e+.9*sin(d*.14-uT*5.)*smoothstep(4.,30.,d)),-d);}
-  void main(){float a=mix(-13.,205.,pow(position.x,1.6));vec3 p=P(a),T=normalize(P(a+.6)-p),e=cameraPosition-p;float w=9.*(1.+.12*uBass);p+=normalize(cross(T,e))*position.y*w;q=vec2(a,position.y);vD=length(e);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position.z=gl_Position.w*.9999;}`,
-  fragmentShader:MGN+`varying vec2 q;varying float vD;uniform float uRun,uT,uBeat,uV;void main(){float y=abs(q.y),s=q.x;float n=texture2D(uN,vec2(s*.012+uT*1.7,q.y*.55)).b,m=texture2D(uN,vec2(s*.034+uT*3.1,q.y*1.4+.3)).g,h=texture2D(uN,vec2(s*.004+uT*.8,q.y*4.)).b;
-   float d=y+(n-.5)*.10*smoothstep(.02,.3,y),fw=fwidth(q.y)*1.2,core=1.-smoothstep(.085,.105+fw,y+(m-.5)*.035),str=pow(smoothstep(.45,.85,h*.6+m*.4),2.);
-   vec3 c=vec3(1.)*(core*1.5+exp(-max(0.,y-.09)*15.)*.85)+vec3(1.,.93,.86)*str*exp(-d*5.)*1.1+mix(vec3(1.,.34,.12),vec3(.7,.02,.02),smoothstep(.25,.75,y))*(exp(-d*3.6)*.30+str*.5*smoothstep(.95,.35,y))*smoothstep(1.,.55,y);
-   c*=uRun*(.85+.35*uBeat)*smoothstep(1.,.8,y);c=min(c,vec3(1.));${MGout}}`}));SL.ring.renderOrder=-3.3;
- // the bursts: white rings that open round the road, one after another, and the ship goes through them
- const b=new THREE.PlaneGeometry(2,2);
- SL.br=add3(instanced(b,SLT.n,i=>[SLT.n-1-i],1),mat({...MGglow,uniforms:U,vertexShader:`attribute float aI;uniform float uRt,uFl;varying vec2 q;varying float vA,vW;${BEND}void main(){float t=uRt-aI*${SLT.gap.toFixed(2)},k=t/${SLT.life.toFixed(2)},d=150.*pow(max(0.,1.-k),1.35);vec3 B=bendF(d);float R=(5.+15.*pow(clamp(k,0.,1.),.7))*uFl;q=position.xy*1.5;vA=smoothstep(-.02,.12,k)*(1.-smoothstep(1.02,1.10,k));vW=mix(.13,.05,clamp(k,0.,1.));
-   vec4 m=viewMatrix*vec4(vec3(0.,4.4,-d)+vec3(B.xy,0.)+vec3(position.xy*1.5*R,0.),1.);gl_Position=projectionMatrix*m;if(vA<=0.||k>1.1)gl_Position=vec4(2.,2.,2.,1.);}`,
-  fragmentShader:MGN+`varying vec2 q;varying float vA,vW;uniform float uT;void main(){float r=length(q),a=atan(q.y,q.x)/6.2832,n=texture2D(uN,vec2(a*3.,uT*.6)).b,m=texture2D(uN,vec2(a*11.,r*.4-uT)).g,x=r-1.,fw=fwidth(r);float ln=1.-smoothstep(vW*.35,vW*.35+fw*1.5+.004,abs(x+(n-.5)*.03));
-   vec3 c=vec3(1.)*(ln*1.3+exp(-abs(x)*22.)*.55)+vec3(.80,.90,1.)*(x<0.?exp(x*5.)*.28*(.4+m):exp(-x*9.)*pow(m,3.)*1.6);c*=vA*smoothstep(1.5,1.25,r);${MGout}}`}));SL.br.renderOrder=-1.2;
- SL.tr.visible=SL.ring.visible=SL.br.visible=false}
-function drawSling(dt){if(!SL.tr)return;const S=G.sling;if(!S){if(SL.on){SL.on=0;SL.h=[];SL.tr.visible=SL.ring.visible=SL.br.visible=false}return}SL.on=1;const K=slK(),u=SL.u,t=S.t,port=H>W;
+ // The ring as a real thing in space: center uRC, half axes uRX and uRY, so it can come up from afar, lie under the road and fall behind.
+ // Where it lies under the road it bends with it (uRB). Pure white, broad, with hot matter torn along it.
+ const r=new THREE.PlaneGeometry(1,2,260,8);r.translate(.5,0,0);
+ SL.ring=add3(r,mat({...MGglow,uniforms:U,vertexShader:`uniform vec3 uRC,uRX,uRY;uniform float uRB,uRW,uT,uBass;varying vec2 q;varying float vD;${BEND}
+  vec3 P(float a){vec3 p=uRC+uRX*cos(a)+uRY*sin(a);p.xy+=bendF(-p.z).xy*uRB;return p;}
+  void main(){float s=position.x*2.-1.,a=3.14159*(1.+sign(s)*pow(abs(s),1.6));vec3 p=P(a),T=normalize(P(a+.01)-p),e=cameraPosition-p;float D=length(e),w=min(max(uRW*(1.+.10*uBass),D*.03),D*.42);
+   p+=normalize(cross(T,e))*position.y*w;q=vec2(a,position.y);vD=D;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);gl_Position.z=gl_Position.w*.9999;}`,
+  fragmentShader:MGN+`varying vec2 q;varying float vD;uniform float uRun,uT,uBeat;void main(){float y=abs(q.y),s=q.x*85.;float n=texture2D(uN,vec2(s*.012+uT*1.3,q.y*.55)).b,m=texture2D(uN,vec2(s*.034+uT*2.3,q.y*1.4+.3)).g,h=texture2D(uN,vec2(s*.004+uT*.6,q.y*4.)).b;
+   float d=y+(n-.5)*.10*smoothstep(.02,.3,y),fw=fwidth(q.y)*1.2,core=1.-smoothstep(.17,.20+fw,y+(m-.5)*.05),str=pow(smoothstep(.45,.85,h*.6+m*.4),2.);
+   vec3 c=vec3(1.)*(core*1.5+exp(-max(0.,y-.18)*17.)*.75)+vec3(1.,.93,.86)*str*exp(-d*5.)*1.0+mix(vec3(1.,.34,.12),vec3(.7,.02,.02),smoothstep(.25,.75,y))*(exp(-d*3.6)*.34+str*.5*smoothstep(.95,.35,y))*smoothstep(1.,.55,y);
+   c*=uRun*(.85+.3*uBeat)*smoothstep(1.,.8,y)*smoothstep(1.5,6.,vD);c=min(c,vec3(1.));${MGout}}`}));SL.ring.renderOrder=-1.9; // over the glass of the road, under its bars
+ // Starlight from outside. Deep in the hole all of the sky is squeezed into one small window, blue and drawn into arcs. Running into that light, the ship
+ // sees star after star appear; the window opens, the arcs shrink to points, and the colors settle. uSk: middle of the window, how far it is open,
+ // how many stars; uSa: length of the arcs, blueness, strength, glow. Copy 0 is the glow itself.
+ const sk=SL.su={uSk:{value:new THREE.Vector4()},uSa:{value:new THREE.Vector4()},uAs:{value:1},uT:U3.uT,uBeat:U3.uBeat},sq=new THREE.PlaneGeometry(1,2,7,1);sq.translate(.5,0,0);
+ SL.sky=add3(instanced(sq,421,i=>i?[Math.sqrt((i+random())/421),random(),random(),random()]:[-1,0,0,0],4),mat({...MGglow,depthTest:true,uniforms:sk,vertexShader:`attribute vec4 aI;uniform vec4 uSk,uSa;uniform float uAs,uT;varying vec3 u;varying vec3 c;
+  void main(){float s=position.x,op=uSk.z;vec2 p;if(aI.x<0.){float g=.12+1.5*op;p=uSk.xy+vec2(s*2.-1.,position.y)*g;u=vec3(s*2.-1.,position.y,1.);c=vec3(.62,.80,1.12)*uSa.w;}
+   else{float on=smoothstep(0.,.10,uSk.w*1.1-aI.z),R=pow(aI.x,1.+.5*(1.-op))*mix(.09,2.4,op),b=.25+1.6*pow(aI.w,4.),L=uSa.x*(.25+aI.z)*.9,w=(.0034+.0042*b)*(1.+.5*op),a=aI.y*6.2832+uT*.05*(1.-op),dot_=step(R*L,w*2.);
+    float x=mix(s-.5,(s-.5)*0.,dot_),q=a+L*x;vec2 n=vec2(cos(q),sin(q)),t=vec2(-n.y,n.x);p=uSk.xy+n*(R+position.y*w)+t*mix(0.,(s-.5)*2.*w,dot_);u=vec3(s*2.-1.,position.y,dot_);
+    vec3 nat=aI.z<.3?vec3(1.,.80,.60):aI.z<.6?vec3(1.,.95,.88):vec3(.76,.87,1.);float tw=.85+.15*sin(uT*(2.+5.*aI.w)+aI.y*40.);
+    c=mix(nat,vec3(.45,.72,1.15),uSa.y)*b*(1.+1.4*(1.-op)*(1.-aI.x))*on*uSa.z*tw*(1.+.8*op);}
+   gl_Position=vec4(p.x/uAs,p.y,.9999,1.);if(aI.x>=0.&&uSk.w*1.1<aI.z)gl_Position=vec4(2.,2.,2.,1.);}`,
+  fragmentShader:`varying vec3 u;varying vec3 c;void main(){float d=u.z>.5?length(u.xy):abs(u.y),e=pow(max(0.,1.-d),2.2)*(u.z>.5?1.:1.-u.x*u.x);vec3 q=c*e;gl_FragColor=vec4(q,min(1.,max(q.r,max(q.g,q.b))));}`}));SL.sky.renderOrder=-9;
+ SL.sky.visible=SL.tr.visible=SL.ring.visible=false}
+// The ring in the ship's own frame, from the circling fight (KR.fp, set in drawKerr) to the ride on top of it, and then down and away behind the climbing ship
+const slV=[V3(),V3(),V3()];
+function slRing(){const t=G.sling.t,K=slK(),F=KR.fp,port=!FLAT&&W<COLW*1.25,m=K.dive,a=port?15:26,b=95,h=7,[C,X,Y]=slV;
+ C.set(lerp(F[0].x,a-2.4,m),lerp(F[0].y,-h+.16*a,m),lerp(F[0].z,2,m));X.set(lerp(F[1].x,a,m),lerp(F[1].y,.16*a,m),lerp(F[1].z,0,m));Y.set(lerp(F[2].x,0,m),lerp(F[2].y,-.05*b,m),lerp(F[2].z,-b,m));
+ const o=K.out,p=.80*o,c=cos(p),s=sin(p);if(o>0){C.y-=16*o*o;C.z+=150*o*o;for(const v of slV){const y=v.y,f=-v.z;v.y=y*c-f*s;v.z=-(f*c+y*s)}}return slV}
+function slSky(t){const u=SL.su,k=SL.sk;if(t==null){k.a=max(0,k.a-k.dt/1.6);if(k.a<=0)SL.sky.visible=false;u.uSa.value.z=k.a;return}
+ const on=sm5(t,3.6,5.6),up=sm5(t,SLT.out-.4,SLT.light+.5),pt=sm5(t,SLT.out,SLT.light+.2),fl=exp2((t-SLT.light)/.55);k.a=on;SL.sky.visible=on>.001;
+ u.uAs.value=W/H;u.uSk.value.set(lerp(.10,0,up),lerp(.70,.42,up)-(VW.vy/H-.3)*.0,lerp(.07,1,up**1.25),lerp(.13,1,sm5(t,SLT.run+1,SLT.light)));u.uSa.value.set(lerp(1.05,.0,pt),lerp(1,0,sm5(t,SLT.out+1,SLT.light+.9)),on,(lerp(.50,.62,up)*(1-sm5(t,SLT.light-.1,SLT.light+1))+.55*fl)*on)}
+function drawSling(dt){if(!SL.tr)return;const S=G.sling;SL.sk??={a:0};SL.sk.dt=dt;if(!S){if(SL.on){SL.on=0;SL.h=[];SL.tr.visible=SL.ring.visible=false;U3.uClr.value=0;U3.road.material.depthWrite=true}if(SL.sky.visible)slSky();return}SL.on=1;const K=slK(),u=SL.u,t=S.t;slSky(t);
  // rough flying shows on the ship itself
- if(K.run>0){const j=K.run*TR[trip].v;ship.position.y+=j*(.16*sin(T*31)+.10*sin(T*47+1));ship.position.x+=j*.10*sin(T*39);ship.rotation.z+=j*(.20*sin(T*13)+(S.kick||0)*.5);ship.rotation.x+=j*.08*sin(T*27)}
+ if(K.run>0){const j=K.run*TR[trip].v;ship.position.y+=j*(.10*sin(T*31)+.10*sin(T*47+1));ship.position.x+=j*.10*sin(T*39);ship.rotation.z+=j*(.10*sin(T*13)+(S.kick||0)*.25);ship.rotation.x+=j*.08*sin(T*27)}
  const p=ship.position,now=new THREE.Vector4(p.x,p.y,ship.rotation.z,0);if(!SL.h.length)SL.h=Array.from({length:14},()=>now.clone());SL.a+=dt;const step=.019;while(SL.a>step){SL.a-=step;SL.h.pop();SL.h.unshift(now.clone())}SL.h[0]=now;SL.h.forEach((v,i)=>u.uP.value[i].copy(v));
- u.uSc.value=ship.scale.x*(.62+.075*G.tier);u.uL.value=max(3.2,VW.d*1.15);u.uK.value=K.pass*(1-mgS((t-12)/.8));u.uRun.value=K.run;SL.tr.visible=ship.visible;SL.ring.visible=K.run>.004;
- u.uX0.value.set((port?7.6:9.6)+1.6*sin(t*2.3)+1.0*sin(t*5.1)-1.3*abs(S.kick||0)+(1-K.run)*9,6.4+1.1*sin(t*1.7)+(1-K.run)*4,.02*sin(t*1.1),.0016);
- u.uRt.value=t-SLT.burst;u.uFl.value=port?.62:1;SL.br.visible=t>SLT.burst-.1&&t<SLT.burst+SLT.n*SLT.gap+1.2}
+ u.uSc.value=ship.scale.x*(.62+.075*G.tier);u.uL.value=max(3.2,VW.d*1.15);u.uK.value=K.pass*(1-mgS((t-14.4)/.9));SL.tr.visible=ship.visible;U3.road.material.depthWrite=false;U3.uClr.value=K.dive*(1-sm5(t,SLT.out+.6,SLT.top-.6)); // the road turns to clear glass while the ring lies under it
+ if(KR.fp){const[C,X,Y]=slRing();u.uRC.value.copy(C);u.uRX.value.copy(X);u.uRY.value.copy(Y);u.uRB.value=K.dive*(1-sm5(t,SLT.out,SLT.top-1));u.uRW.value=lerp(6,13,K.dive**4);u.uRun.value=sm5(t,.3,1.8)*(1-sm5(t,SLT.top-1.2,SLT.top));SL.ring.visible=u.uRun.value>.003}}
 // The drive's bar uses the strip of the time shield, without its words
-function driveBar(k,n){const w=$('warn'),b=$('ts'),t=k>=1?'Time drive full':`Time drive ${floor(k*100)}%${n?W<600?', drained':', being drained':''}`;w.hidden=false;w.className='time slim';if($('tsl').textContent!=t){$('tsl').textContent=t;b.style.setProperty('--k',k.toFixed(3))}b.className=n?'mid':''}
+function driveBar(k,n){const w=$('warn'),b=$('ts'),t=k>=1?'Time drive full':`Time drive ${floor(k*100)}%${n?COLW<600?', drained':', being drained':''}`;w.hidden=false;w.className='time slim';if($('tsl').textContent!=t){$('tsl').textContent=t;b.style.setProperty('--k',k.toFixed(3))}b.className=n?'mid':''}

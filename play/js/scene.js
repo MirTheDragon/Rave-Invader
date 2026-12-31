@@ -38,14 +38,14 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
- U3={uGrey:{value:0},uSing:{value:0},uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
+ U3={uClr:{value:0},uGrey:{value:0},uSing:{value:0},uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
  makeHist();makeRoad();makeTowers();makeGaps();makeCells();makeBars();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
-function resize3(){if(!R3)return;
+function resize3(){if(!R3)return;skyWide();
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);
  pxu=Ra/RR;U3.uPx.value=min(devicePixelRatio||1,res3)*pxu*.13;U3.uPxS.value=U3.uPx.value*lerp(1,.6,VW.spd);aim3()}
 // The road changes its temper every 16 beats, and a drop always throws it into a corkscrew. Side swing, hills, sway, roll.
 const CALM=[7,3,.2,.3],ORBIT=[17,3,.12,0];/* round the ring: one long curve that never ends */const WILD=[[11,5,.35,.8],[21,4,.2,1.1],[8,10,.3,.7],[7,4,.15,3.7],[17,7,.4,-1.9],[8,5,.15,-3.7]],TURN={n:-1,i:0};
-function stretch(){const n=floor(M.pos/16);if(n!=TURN.n){const was=TURN.i;if(TURN.n>=0)do TURN.i=floor(random()*WILD.length);while(TURN.i==was);TURN.n=n}if(VIBE.w>.5&&abs(WILD[TURN.i][3])<3)TURN.i=random()<.5?3:5;if(G.sling)return slPath();if(G.boss?.def?.drive)return ORBIT;if(G.boss?.def)return CALM;const P=PLACES[PLC.now].path;return WILD[VIBE.w>.5?TURN.i:P[TURN.i%P.length]]}
+function stretch(){const n=floor(M.pos/16);if(n!=TURN.n){const was=TURN.i;if(TURN.n>=0)do TURN.i=floor(random()*WILD.length);while(TURN.i==was);TURN.n=n}if(VIBE.w>.5&&abs(WILD[TURN.i][3])<3)TURN.i=random()<.5?3:5;if(G.boss?.def?.drive)return ORBIT;if(G.boss?.def)return CALM;const P=PLACES[PLC.now].path;return WILD[VIBE.w>.5?TURN.i:P[TURN.i%P.length]]}
 function aim3(){cam.fov=2*Math.atan(H/2/(VW.p*VW.d))*180/PI;cam.aspect=W/H;cam.position.set(VW.cx,VW.hc,VW.d);{const h=VW.ay-VW.vy;cam.rotation.z=VW.tilt;cam.setViewOffset(W,H,-h*sin(VW.tilt)-VW.ox,H/2-VW.vy-h*(1-cos(VW.tilt)),W,H)}cam.updateMatrixWorld()}
 const at3=(o,u,h,z)=>{const q=road(u*SPAN,h,DEPTH*z);o.position.set(q[0],q[1],-DEPTH*z)};
 
@@ -54,13 +54,13 @@ function makeRoad(){
  const NA=72,NZ=100,pos=[],idx=[];for(let j=0;j<=NZ;j++)for(let i=0;i<=NA;i++)pos.push((i/NA*2-1)*1.36*WK,j/NZ,0);
  for(let j=0;j<NZ;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1;idx.push(a,a+1,b,b,a+1,b+1)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
- const m=mat({transparent:true,side:THREE.DoubleSide,uniforms:{...common(),uRoad:U3.uRoad,uDrop:U3.uDrop,uRun:U3.uRun,uHigh:U3.uHigh,uFl:FL.tex,...HIST.u},
+ const m=mat({transparent:true,side:THREE.DoubleSide,uniforms:{...common(),uClr:U3.uClr,uRoad:U3.uRoad,uDrop:U3.uDrop,uRun:U3.uRun,uHigh:U3.uHigh,uFl:FL.tex,...HIST.u},
  vertexShader:`uniform float uBands[32];uniform float uRoad,uT,uBass;varying vec2 q;varying float h;varying vec3 vE;${BEND}${HGLSL}
  void main(){float a=position.x,z=9.-pow(position.y,1.7)*125.;float w=abs(a)*${(1/WK).toFixed(4)};
   float b=uBands[int(clamp(-z*.33,0.,31.))];
   h=-smoothstep(1.04,1.36,w)*(1.1+b)+spec(9.-z,fold(a))*mix(.10,.34,smoothstep(.6,1.1,w))*smoothstep(4.,-14.,z)*(1.-smoothstep(1.,1.2,w));
   q=vec2(a,z);vec3 B=bendF(-z);vec3 S=surf(a+B.z,h);vE=(modelViewMatrix*vec4(roadP(S.xy,-z),z,1.)).xyz;gl_Position=projectionMatrix*vec4(vE,1.);}`,
- fragmentShader:`varying vec2 q;varying float h;varying vec3 vE;uniform sampler2D uFl;uniform float uRoad,uDrop,uRun,uHigh;${GLSL_LIT}${HGLSL}
+ fragmentShader:`varying vec2 q;varying float h;varying vec3 vE;uniform sampler2D uFl;uniform float uClr,uRoad,uDrop,uRun,uHigh;${GLSL_LIT}${HGLSL}
  float line(float x,float w){float f=abs(fract(x-.5)-.5),d=fwidth(x);return 1.-smoothstep(w,w+d*1.6,f);}
  void main(){float z=q.y-uRoad;float lane=q.x*5.5;
   vec3 ac=hue2(uT*.02),k=mix(vec3(.4,.5,.78),ac,.12);
@@ -81,8 +81,8 @@ function makeRoad(){
    vec3 w=b*(.50+.32*fn.y+.22*uBeat)+vec3(.9,1.,.95)*sp*.5+goo(.12+d)*rim*.7;
    c=mix(c,w,m*(.42+.3*min(1.,d*1.6)))+b*min(d,.5)*(.16+.20*uBeat)*m;c+=shotL(vE,normalize(nr+vec3(fn.x,0.,fn.z)*.7))*m*.45;}}
   c+=shotL(vE,nr)*(.16+g*.55);c*=1.-.72*smoothstep(1.5,8.,q.y);
-  float a=smoothstep(-112.,-34.,q.y)*(1.-smoothstep(.98,1.36,abs(q.x)*${(1/WK).toFixed(4)}));gl_FragColor=vec4(c,a*.76);}`});
- const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-2;S3.add(o);makeEdges()}
+  float a=smoothstep(-112.,-34.,q.y)*(1.-smoothstep(.98,1.36,abs(q.x)*${(1/WK).toFixed(4)}));gl_FragColor=vec4(c,a*.76*(1.-.72*uClr));}`});
+ const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-2;S3.add(o);U3.road=o;makeEdges()}
 /* The edges of the road: a ribbon of rainbow light on each side, outside the bars. The colours lie side by side, sway, and flow along with the road.
    Both ribbons are the live waveform of the music: they swing sideways and rise along it like the line of an oscilloscope, small at the ship and
    wider further out. The bass makes the ribbon wider, every beat makes it swell and sends a bright stretch down it.
@@ -129,8 +129,9 @@ function makeGates(){for(let i=0;i<7;i++){const g=new THREE.TorusGeometry(12.5,.
 /* Stars: a hard white point in a soft coloured aura. How big one looks, and its burst, comes only from how far away it is. All of them
    hang far behind everything: none ever comes past the ship, and none is drawn over anything. Their bursts run through the sky in patterns on the beat, and the pattern changes every eight beats. */
 const SKY={vis:{value:1},rb:{value:.4},j:{value:0},in:{value:0},fl:{value:0},s:0,p:0};
-function makeStars(){const list=[];
+function makeStars(){const list=[],side=[];SKY.w=[]; // side: more stars left and right, drawn only when the window is wider than a phone
  for(const far of[0,1]){const g=new THREE.BufferGeometry(),p=[],a=[];for(let i=0;i<(far?430:90);i++){p.push(rnd(-1.75,1.75),random(),far?10+150*random()**.8:rnd(16,62));a.push(random(),floor(random()*32),random()**2)}
+ const n0=p.length/3;for(let i=0;i<(far?760:130);i++){const x=(random()<.5?-1:1)*rnd(far?70:45,far?420:260),y=rnd(-12,far?210:125),R=hypot(x,y);p.push(Math.atan2(x,y),random(),R);a.push(random(),floor(random()*32),((2.4+random()**2*4)*max(1,hypot(R,far?150:100)/(far?190:115))-2.4)/4)}
  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('aI',new THREE.Float32BufferAttribute(a,3));
  const o=new THREE.Points(g,mat({transparent:true,premultipliedAlpha:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...common(),uRoad:U3.uRoad,uPx:U3.uPxS,uBp:U3.uBp,uFar:{value:far},uVis:SKY.vis,uRb:SKY.rb,uJ:SKY.j},
  vertexShader:`attribute vec3 aI;uniform float uBands[32],uNote[12],uHit[9];uniform float uRoad,uBeat,uPx,uBp,uFar,uRb,uJ;varying float vF,vB,vS;
@@ -148,10 +149,10 @@ function makeStars(){const list=[];
   vec3 t=vF<.3?mix(vec3(1.,.45,.22),vec3(1.,.66,.38),vF/.3):vF<.62?mix(vec3(1.,.80,.55),vec3(1.,.95,.86),(vF-.3)/.32):mix(vec3(.92,.95,1.),vec3(.58,.74,1.),(vF-.62)/.38);
   vec2 p=(gl_PointCoord-.5)*2.;float sp=exp(-abs(p.x*p.y)*90.)*pow(max(0.,1.-r),1.5);vec3 c=t*(h*h*(.55+vB*.4)+sp*(.25+.5*vS))+mix(t,vec3(1.),.7)*smoothstep(.13,.05,r);
   // the burst: starlight split into its colours, violet inside and red outside
-  c+=clamp(hue2(.8-.8*clamp((r-.34)/.5,0.,1.))*1.2,0.,1.)*vS*(exp(-pow((r-.6)*4.,2.))*(.45+.55*pow(abs(sin(atan(p.y,p.x)*8.)),3.))*.8+sp*.9)*smoothstep(1.,.85,r);c*=uVis;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.frustumCulled=false;o.renderOrder=far?-4.6:-4.5;S3.add(o);for(let i=0;i<p.length;i+=3)if(!far||i%2==0)list.push([p[i],p[i+1],p[i+2],a[i]+2*far])}
+  c+=clamp(hue2(.8-.8*clamp((r-.34)/.5,0.,1.))*1.2,0.,1.)*vS*(exp(-pow((r-.6)*4.,2.))*(.45+.55*pow(abs(sin(atan(p.y,p.x)*8.)),3.))*.8+sp*.9)*smoothstep(1.,.85,r);c*=uVis;gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));o.frustumCulled=false;o.renderOrder=far?-4.6:-4.5;S3.add(o);SKY.w.push([g,n0]);for(let i=0;i<p.length;i+=3)if(!far||i%2==0)(i<n0*3?list:side).push([p[i],p[i+1],p[i+2],a[i]+2*far])}
  // The jump. Every star is drawn out towards the ship until it is a line, light runs down the lines while the ship is between two places,
  // and on arrival the lines shrink back into the stars of the new sky. aI: angle, place along the road, distance, colour (+2 for the far ones).
- const n=list.length,N=n+170,o=add3(instanced(new THREE.PlaneGeometry(1,1,1,10),N,i=>i<n?list[i]:[rnd(-PI,PI),random(),12+90*random()**1.4,4+random()],4),mat({...MGglow,uniforms:{...common(),uRoad:U3.uRoad,uJ:SKY.j,uIn:SKY.in,uFl:SKY.fl,uVis:SKY.vis},
+ const n=list.length,N=n+170,o=add3(instanced(new THREE.PlaneGeometry(1,1,1,10),N+side.length,i=>i<n?list[i]:i>=N?side[i-N]:[rnd(-PI,PI),random(),12+90*random()**1.4,4+random()],4),mat({...MGglow,uniforms:{...common(),uRoad:U3.uRoad,uJ:SKY.j,uIn:SKY.in,uFl:SKY.fl,uVis:SKY.vis},
  vertexShader:`attribute vec4 aI;uniform float uRoad,uJ,uIn;varying vec4 q;varying float vD;
  void main(){float kd=floor(aI.w*.5),far=step(.5,kd),L=mix(150.,110.,far),z=mod(aI.y*L+uRoad*mix(.45,.06,far),L)-L-far*95.+4.,s=far>.5?smoothstep(-201.,-180.,z)*(1.-smoothstep(-108.,-94.,z)):smoothstep(-146.,-120.,z)*(1.-smoothstep(-84.,-60.,z));
   float h=fract(aI.w*51.7),v=position.y+.5,g=clamp(uJ*(1.25-.25*h)),e=z+v*g*(cameraPosition.z+6.-z);
@@ -162,14 +163,15 @@ function makeStars(){const list=[];
   // white in the middle, the rainbow of the star's burst along both sides
   vec3 c=t*core*1.1+mix(vec3(1.,.24,.16),vec3(.42,.26,1.),smoothstep(-.35,.35,x))*e*(.34+.35*uBeat);
   float run=.35+.9*pow(.5+.5*sin(vD*(.10+.09*h)-uFl*(1.+h)+h*40.),3.);c*=mix(1.,run,uIn)*mix(1.,.45,q.y)*q.w*uVis*(.55+.45*uJ);gl_FragColor=vec4(c,min(1.,max(c.r,max(c.g,c.b))));}`}));
- o.renderOrder=-4.4;SKY.o=o}
+ o.renderOrder=-4.4;SKY.o=o;SKY.w.push([o.geometry,N,N+side.length]);skyWide()}
+function skyWide(){if(!SKY.w)return;const w=W>COLW*1.25;for(const[g,n,all]of SKY.w)all?g.instanceCount=w?all:n:g.setDrawRange(0,w?Infinity:n)}
 /* How the jump runs. k: length of the lines, 0 to 1. It gathers slowly, leaps, holds while the place changes, and snaps back. */
 function runSky(dt,d){const P=PLC,I=TR[trip].v,p=P.warp>0?1-P.warp/WARPT:0,S=(a,b,x)=>mgS((x-a)/(b-a));let k=p<=0?0:p<.34?.10*S(0,.2,p)+.90*clamp((p-.14)/.20)**2.6:1-S(.60,.70,p)**.6;
  if(G.voy||G.fall)k=0;SKY.s=k>SKY.s?min(k,SKY.s+dt*1.6):max(k,SKY.s-dt*3.2);if(SKY.s<.002)SKY.s=0;const s=SKY.s;
  const hot=s>.93;if(G.mode=='play'&&hot!=!!SKY.hot){G.shake=max(G.shake,hot?.55:.4);if(hot)G.boost=max(G.boost,.5)}SKY.hot=hot;
  SKY.j.value=s*(I<.5?.55:1);SKY.in.value=S(.55,.98,s);SKY.fl.value=(SKY.fl.value+dt*(I<.5?5:19))%(TAU*100);SKY.o.visible=s>0;
  // Rainbow stars hang under every dark sky. Only behind a horizon, in hyperspace and at the end of time there are none.
- const q=P.q,hole=P.w.kerr>.02&&!(KR.sl>.55)?1-S(.57,.64,q)*clamp(P.w.kerr*3):1,t=G.voy?G.voy.s:G.fall?G.fall.s:null,dk=t==null?d:max(1-clamp(t/.4),S(24,29,t)),v=min(dk,1-clamp(P.w.inside*2),1-(P.w.relay>.02?S(.05,.5,HY.k):0),hole);
+ const q=P.q,hole=P.w.kerr>.02&&1?1-S(.57,.64,q)*clamp(P.w.kerr*3)*(1-sm5(G.sling?.t||0,SLT.top-.6,SLT.light+.9)):1,t=G.voy?G.voy.s:G.fall?G.fall.s:null,dk=t==null?d:max(1-clamp(t/.4),S(24,29,t)),v=min(dk,1-clamp(P.w.inside*2),1-(P.w.relay>.02?S(.05,.5,HY.k):0),hole);
  SKY.vis.value=v;SKY.rb.value=lerp(SKY.rb.value,max(P.w.hole,P.w.quarry,P.w.kerr)>.3?1:.45,min(1,dt));P.stars.visible=P.far.visible=v>.01&&s<.995}
 
 /* The thing at the end of the road. */
@@ -212,10 +214,10 @@ function lights3(dt){ // the four strongest lights win
 function draw3(dt){
  if(!R3)return;const I=TR[trip].v,B=G.boss;aim3();
  U3.uT.value=T*(.45+.55*I);U3.uBeat.value=M.pulse*(.4+.6*I);{const s=.45*M.pulse+.30*HA.oct[1]+.35*HA.hit[3]+.30*HA.hit[5]+.25*min(1,HA.leadV);U3.uSing.value=lerp(U3.uSing.value,s,1-Math.exp(-dt*(s>U3.uSing.value?30:7)))}U3.uBass.value=M.bass;U3.uHigh.value=M.high;U3.uDrop.value=lerp(U3.uDrop.value,G.frenzy>0?1:0,.08);
- const v=(G.mode=='pause'?0:1)*(1-iceK())*(1+warpK()*2.2+(G.voy?1:0)+VW.spd*.5)*(8+M.bass*7*I+(G.frenzy>0?5:0))*(G.mode=='play'?.8+.35*G.flow:1);if(dt>0)GP.v=lerp(GP.v,clamp(v/DEPTH,.14,.42),.1);U3.uRoad.value=(U3.uRoad.value+dt*v)%(119*130*20);
- PATH.a=stretch()===ORBIT?PATH.a+((.35-PATH.a+PI*5)%TAU-PI)*min(1,dt*.9):(PATH.a+dt*v*.042)%TAU;{const t=G.sling?.t,g=t==null?null:t>SLT.dive-.6&&t<SLT.run?PI:t>SLT.out-.3?0:null;PATH.b=g==null?(PATH.b+dt*v*.055)%TAU:PATH.b+((g-PATH.b+PI*5)%TAU-PI)*min(1,dt*3)}PATH.c=(PATH.c+dt*v*.03)%TAU;PATH.r=(PATH.r+dt*v*.04)%TAU;
- {const k=min(1,dt*(G.sling?1.8:.7))*(G.mode=='pause'?0:1),W4=stretch();PATH.x=lerp(PATH.x,(W4[0]+M.fast*5)*(.4+.6*I),k);PATH.y=lerp(PATH.y,(W4[1]*.7+M.mid*2)*(.4+.6*I),k);PATH.t=lerp(PATH.t,(W4[2]+M.tone*.3)*(.4+.6*I),k);PATH.o=lerp(PATH.o,W4[3]*min(1,.25+.75*I),k);
-  const tl=G.mode=='play'?clamp(rollAt(26)*.25-(bend(26)[0]*.045+bend(48)[0]*.022),-PI/4,PI/4)*(.35+.65*I):0,h=G.mode=='pause'?0:min(dt,.04); // a sprung, slightly loose head: it leans in late and overshoots a touch
+ const v=(G.mode=='pause'?0:1)*(1-iceK())*(1+warpK()*2.2+(G.voy?1:0)+VW.spd*.5)*(1+.3*slK().run+1.4*slK().out)*(8+M.bass*7*I+(G.frenzy>0?5:0))*(G.mode=='play'?.8+.35*G.flow:1);if(dt>0)GP.v=lerp(GP.v,clamp(v/DEPTH,.14,.42),.1);U3.uRoad.value=(U3.uRoad.value+dt*v)%(119*130*20);
+ if(G.sling){stretch();if(G.mode!='pause')slPath()}else{PATH.a=stretch()===ORBIT?PATH.a+((.35-PATH.a+PI*5)%TAU-PI)*min(1,dt*.9):(PATH.a+dt*v*.042)%TAU;PATH.b=(PATH.b+dt*v*.055)%TAU;PATH.c=(PATH.c+dt*v*.03)%TAU;PATH.r=(PATH.r+dt*v*.04)%TAU}
+ {const k=min(1,dt*.7)*(G.mode=='pause'||G.sling?0:1),W4=stretch();PATH.x=lerp(PATH.x,(W4[0]+M.fast*5)*(.4+.6*I),k);PATH.y=lerp(PATH.y,(W4[1]*.7+M.mid*2)*(.4+.6*I),k);PATH.t=lerp(PATH.t,(W4[2]+M.tone*.3)*(.4+.6*I),k);PATH.o=lerp(PATH.o,W4[3]*min(1,.25+.75*I),k);
+  const tl=G.mode=='play'?clamp(rollAt(26)*.25-(bend(26)[0]*.045+bend(48)[0]*.022),-PI/4,PI/4)*(.35+.65*I)*(1-slK().dive*(1-slK().out*.7)*.8)+slTilt()*(.35+.65*I):0,h=G.mode=='pause'?0:min(dt,.04); // a sprung, slightly loose head: it leans in late and overshoots a touch
   VW.gv+=((tl-VW.tilt)*7-VW.gv*4.1)*h;VW.tilt=clamp(VW.tilt+VW.gv*h,-PI/4,PI/4)}
  U3.uPh.value.set(PATH.a,PATH.b,PATH.c,PATH.r);U3.uAmp.value.set(PATH.x,PATH.y,PATH.t,PATH.o);
  U3.uBp.value=((M.pos%4000)+4000)%4000;if(floor(M.pos)!=run3){run3=floor(M.pos);U3.uBn.value=run3%512;U3.uRun.value=0}U3.uRun.value=min(1,U3.uRun.value+dt*1.7);
@@ -271,7 +273,7 @@ function render3(){const I=TR[trip].v,k=G.mode=='play'?clamp((VW.spd-.22)/.5)*(I
  if(!MB.t){MB.t=new THREE.WebGLRenderTarget(s.x,s.y,{samples:BLUR?4:2});MB.u={uTx:{value:MB.t.texture},uK:{value:0},uE:{value:0},uC:{value:new THREE.Vector2()},uP:{value:new THREE.Vector2()},uA:{value:1},uSz:{value:.1}};MB.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);MB.s=new THREE.Scene();
   const m=new THREE.ShaderMaterial({uniforms:MB.u,depthTest:false,depthWrite:false,blending:THREE.NoBlending,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:`varying vec2 v;uniform sampler2D uTx;uniform vec2 uC,uP;uniform float uK,uE,uA,uSz;void main(){vec2 d=v-uC,e=d*vec2(uA,1.),s=(v-uP)*vec2(uA,1.)/uSz;float r=length(e);
-    float k=max(uK*smoothstep(.13,.85,r),uE*smoothstep(.30,1.,r))*smoothstep(.85,1.7,length(s*vec2(1.,1.25)));if(k<.004){gl_FragColor=texture2D(uTx,v);return;}
+    float k=max(uK*smoothstep(.13,.85,r),uE*smoothstep(.30,1.,r))*smoothstep(.85,1.7,length(s*vec2(1.,1.25)))*min(1.,pow(.34/max(.01,abs(e.x)),2.2));if(k<.004){gl_FragColor=texture2D(uTx,v);return;}
     float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=0.;vec4 c=vec4(0.);for(int i=0;i<${BLUR?14:9};i++){float t=(float(i)+j)/${BLUR?'14.':'9.'},g=1.-.55*t;c+=texture2D(uTx,v-d*k*t)*g;w+=g;}gl_FragColor=c/w;}`});
   const o=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);o.frustumCulled=false;MB.s.add(o)}
  if(MB.t.width!=s.x||MB.t.height!=s.y)MB.t.setSize(s.x,s.y);

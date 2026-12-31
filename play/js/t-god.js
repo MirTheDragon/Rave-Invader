@@ -176,7 +176,7 @@ function build(){
  return{obj,update(t,b,hue,hurt=0,B){const dt=clamp(T-last,0,.05),fresh=T-last>.5;last=T;const ph=G.ph,f=ph-floor(ph),e3=1-(1-f)**3,X=B?.dying||0,ez=r=>fresh?1:1-Math.exp(-dt*r);
   st=B?.stage||1;const L=(B?.st||[]).filter(s=>s.p>=0&&!s.dead),near=B?.shift>0?B.shift/1.5:0;
   // Stand so that the halo ends just under the instruments, whatever the camera does, and the star hangs over the end of the road.
-  {const D=DEPTH*2,k=VW.p*VW.d/(VW.d+D),room=VW.vy-(W>H?72:84),s=clamp(min((room+(W>H?84+60*VW.f:78+50*VW.f))/(TOP*k),W*(W>H?.98:1.32)/(96*k)),.38,2.1);g.scale.setScalar(s);g.position.y=VW.hc+room/k-TOP*s-20;u.uF.value=1;u.uDp.value=R3.getPixelRatio()}
+  {const D=DEPTH*2,k=VW.p*VW.d/(VW.d+D),room=VW.vy-(FLAT?72:84),s=clamp(min((room+(FLAT?84+60*VW.f:78+50*VW.f))/(TOP*k),COLW*(FLAT?.98:1.32)/(96*k)),.38,2.1);g.scale.setScalar(s);g.position.y=VW.hc+room/k-TOP*s-20;u.uF.value=1;u.uDp.value=R3.getPixelRatio()}
   sun.scale.setScalar(.001); // the thing at the end of the road hides from it
   // what is it doing?
   const has=n=>L.filter(s=>s.hg==n),win=has('star'),cl=has('clap'),jd=has('judge'),pk=(a,lo)=>a.reduce((m,s)=>max(m,s.p<1?s.p*lo:s.p<2||(s.k||0)<1?1:0),0),open=max(pk(win,.8),[0,.12,.38][st-1]*(1+.3*b),near*.8),gape=max(pk(jd,.9),pk(win,.45),[.04,.16,.42][st-1]+.1*b,near);

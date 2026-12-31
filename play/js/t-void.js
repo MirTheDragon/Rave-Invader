@@ -230,7 +230,7 @@ function buildVoid(){VDmake();
  body.add(lm,lg,bm,sl,rings);obj.add(haze,shade,body);
  const h={x:0,y:-1,z:3.4,rx:0,ry:0,rz:0,tx:0,ty:0,tz:0,o:0,er:0,el:0,ar:0,al:0},Q=new THREE.Quaternion(),Eu=new THREE.Euler(),p1=V3(0,0,0),s1=V3(1,1,1),W3=V3(0,0,0);
  let was=-1,lt=T,near=0,rec=0,st=1,gap=0,cry=0,lunge=0,call=0,ringK=0,sore=0,calm=0,fl0=0;
- return{obj,update(t,b,hue,hurt,B){B??={near:0,st:[],stage:1,dying:0,shift:0,t:9};const dt=clamp(T-lt,0,.1),ph=G.ph||T*2,n=floor(ph),f=ph-n,dy=clamp(B.dying||0),ST=B.st||[];lt=T;const ez=k=>1-Math.exp(-dt*k),port=W<H,ev=!!B.ev,e3=B.ev>1;VDu.uEv.value=ev?1:0;big3=lerp(big3,e3?1:0,ez(e3?1.1:9));eyeK=lerp(eyeK,e3?1-BHss(.3,.6,dy):0,ez(3));
+ return{obj,update(t,b,hue,hurt,B){B??={near:0,st:[],stage:1,dying:0,shift:0,t:9};const dt=clamp(T-lt,0,.1),ph=G.ph||T*2,n=floor(ph),f=ph-n,dy=clamp(B.dying||0),ST=B.st||[];lt=T;const ez=k=>1-Math.exp(-dt*k),port=!FLAT,ev=!!B.ev,e3=B.ev>1;VDu.uEv.value=ev?1:0;big3=lerp(big3,e3?1:0,ez(e3?1.1:9));eyeK=lerp(eyeK,e3?1-BHss(.3,.6,dy):0,ez(3));
   if(B.t<.2){near=0;st=1;for(const w of wings)w.dl=w.g=0}
   st=lerp(st,B.stage||1,min(1,dt*1.5));if(B.flash>.3){sore+=dt;if(sore>1.1&&T>calm){sore=0;calm=T+3.2;fl0=T+.55}}else sore=max(0,sore-dt*.4);if(calm>T+9)calm=0;rec=lerp(rec,fl0>T&&fl0<T+1?1:B.flash>.3?.10:0,ez(fl0>T?11:2.4)); // fire makes it flinch: now and then it shuts its wings and turns its face away
   near=lerp(near,1-(1-(B.near||0))*(1-.38*clamp(1-(B.left??72)/72)),min(1,dt*6)); // fire holds it back, but every beat it has come a little closer

@@ -1,5 +1,5 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.1'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.2'+(n?'.'+n:''))})();
 /* ---------- LOOP ---------- */
 let lastT=performance.now(),slow=0;const letters=[];
 // The title tears into red, green and blue on the bass. Mellow, the reduced motion default, keeps the tear small and the letters still.
@@ -71,15 +71,16 @@ const keysOff=()=>{for(const k of[...KEYS.down])keyUp(k)};addEventListener('blur
 addEventListener('keydown',e=>{if(G.mode!='play'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(KEYS.as[k])keyDown(k);else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='n'&&TUNE.live())TUNE.next();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
 addEventListener('keyup',e=>keyUp(e.key.toLowerCase()));
 for(const b of document.querySelectorAll('#keys [data-k]')){b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}keyDown(b.dataset.k)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keyUp(b.dataset.k))}
-function setKeys(v){KEYS.on=v;keysOff();$('game').classList.toggle('laptop',v);$('ctl').textContent='Controls: '+(v?'Laptop':'Phone');$('ctl').setAttribute('aria-label',(v?'Laptop':'Phone')+' controls. Press to swap');$('esc').textContent=v?'Escape (X)':'Escape';$('rtap').textContent=v?'S or Space to reload':'Tap to reload';gunLabel()}
-$('ctl').onclick=()=>{setKeys(!KEYS.on);store.set('ri-ctl',KEYS.on?'laptop':'phone')};
+const tile=(id,v)=>$(id).querySelector('b').textContent=v;
+function setKeys(v){KEYS.on=v;keysOff();$('game').classList.toggle('laptop',v);for(const b of $('ctl').children)b.setAttribute('aria-pressed',(b.dataset.m=='laptop')==v);$('esc').textContent=v?'Escape (X)':'Escape';$('rtap').textContent=v?'S or Space to reload':'Tap to reload';gunLabel()}
+for(const b of $('ctl').children)b.onclick=()=>{setKeys(b.dataset.m=='laptop');store.set('ri-ctl',b.dataset.m)};
 // A phone may keep the sound asleep until a finger has touched the page
 for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,()=>{if(M.ctx&&M.ctx.state!='running'&&!document.hidden&&(TUNE.on||M.mic))M.ctx.resume()},true);
 addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();remember();M.ctx?.suspend();FILES.el?.pause()}else {M.ctx?.resume();if(M.mic&&M.kind=='file')FILES.el?.play().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();remember();M.ctx?.suspend()}else M.ctx?.resume()});
 addEventListener('resize',resize);
-const setAuto=()=>{$('auto').textContent='Auto reload: '+(auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();setKeys((store.get('ri-ctl')||(BLUR?'laptop':'phone'))=='laptop');$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
-const setTrip=()=>$('trip').textContent='Trip: '+TR[trip].n;setTrip();$('trip').onclick=()=>{trip=(trip+1)%3;store.set('ri-trip',trip);setTrip()};
+const setAuto=()=>{tile('auto',auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();setKeys((store.get('ri-ctl')||(BLUR?'laptop':'phone'))=='laptop');$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
+const setTrip=()=>tile('trip',TR[trip].n);setTrip();$('trip').onclick=()=>{trip=(trip+1)%3;store.set('ri-trip',trip);setTrip()};
 const resume=()=>{TUNE.clear=false;if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else{begin();startLaunch()}};
 if(Date.now()-(+store.get('ri-mic')||0)<20000){$('msg').textContent='Mic allowed? Tap once more to enter.'}
 makeSources();

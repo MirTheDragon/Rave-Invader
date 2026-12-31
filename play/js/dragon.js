@@ -68,7 +68,7 @@ function buildDragon(){const g=DR.g??=dragonGeo(),u={uOp:{value:0},uDy:{value:0}
  let op=0,jw=.2,lt=T,was=0;const hd=V3(0,0,0),E=new THREE.Euler(),Q=new THREE.Quaternion(),S1=V3(1,1,1);
  return{obj,update(t,b,h,hurt,B){B??={t:9,stage:1,st:[],u:0};const dt=clamp(T-lt,0,.1),ez=k=>1-Math.exp(-dt*k),dy=clamp(B.dying||0),st=B.st||[];lt=T;const hot=st.some(s=>s.maw&&s.p>.4&&s.p<2.3),warn=st.some(s=>s.p>.5&&s.p<1.2);
   op=lerp(op,hot?1:0,ez(hot?6:2.5));jw=lerp(jw,hot?.62:warn?.36:.12+.12*b+(B.shift>0?.45:0),ez(9));const inn=mgS((B.t-.3)/3.4);u.uIn.value=inn;dk.material.uniforms.uK.value=inn*(1-dy);u.uOp.value=op;u.uDy.value=dy;u.uStg.value=lerp(u.uStg.value,B.stage||1,ez(1.5));u.uJw.value=jw;m.uniforms.uHurt.value=hurt;m.uniforms.uHue.value=h/360;
-  const s=(H>W?1.45:1.75)*(1+.05*((B.stage||1)-1))*(B.shift>0?1+.04*sin(B.shift*46):1);obj.scale.multiplyScalar(s);
+  const s=(!FLAT?1.45:1.75)*(1+.05*((B.stage||1)-1))*(B.shift>0?1+.04*sin(B.shift*46):1);obj.scale.multiplyScalar(s);
   hd.set(1.5*sin(t*.62)+(G.u||0)*1.2,-2.6+.9*sin(t*.93)-op*.7,7.2+1.1*sin(t*.5)+op*2.2-(1-inn)*30);u.uHd.value.copy(hd);E.set(-.02+.14*sin(t*.93+.6)-op*.08,.30*sin(t*.62+.7)-(G.u||0)*-.25,.16*sin(t*.5)+(B.shift>0?.2*sin(B.shift*30):0));u.uM.value.compose(hd,Q.setFromEuler(E),S1.setScalar(2.9*(1-dy*.3)));
   mouth.position.set(0,-.25,1.1).applyMatrix4(u.uM.value);mouth.scale.setScalar(1.2+2.6*op);mouth.material.uniforms.uK.value=(.12+.9*op)*(1-dy);
   const pt=t*.9;pearl.position.set(hd.x+4.4*sin(pt),hd.y+2.6*cos(pt*1.3)+.5,hd.z+2+1.6*cos(pt));pearl.scale.setScalar(1.7+.5*b);pearl.material.uniforms.uK.value=inn*(1-dy)}}}

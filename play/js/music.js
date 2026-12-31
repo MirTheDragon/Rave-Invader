@@ -21,7 +21,7 @@ function earOn(kind,stream,src){
  TUNE.stop();M.range=[0,1,2].map(()=>({lo:-60,hi:-48}));M.env.fill(0);M.envI=floor(performance.now()/1000/HOP);M.mic=true;
  const tr=stream?.getAudioTracks()[0];if(tr)tr.onended=()=>{if(M.stream===stream){micOff();TUNE.play()}};
 }
-function micOff(){M.stream?.getTracks().forEach(t=>t.stop());M.src?.disconnect();if(M.kind=='file')FILES.stop();M.mic=false;M.silent=true;M.stream=null}
+function micOff(){M.stream?.getTracks().forEach(t=>t.stop());M.src?.disconnect();M.mic=false;M.silent=true;M.stream=null}
 function bandDb(lo,hi){const hz=M.ctx.sampleRate/M.an.fftSize,a=max(1,floor(lo/hz)),b=max(a+1,Math.ceil(hi/hz));let s=0;
  for(let i=a;i<b;i++)s+=10**(max(-120,M.fft[i])/10);return 10*Math.log10(s+1e-12)}
 function listen(dt,now){

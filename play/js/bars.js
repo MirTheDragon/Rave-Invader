@@ -35,7 +35,7 @@ const CELL={L:2.8,N:30,C:12,W:.104*WK};let CELLS;
 const inFront=o=>(o.traverse(q=>{for(const m of[q.material].flat())if(m&&!m.transparent){m.transparent=true;m.needsUpdate=true}}),o);
 function makeCells(){
  const box=new THREE.BoxGeometry(1,1,1);box.translate(0,.5,0);const {L,N,C,W}=CELL;
- CELLS=add3(instanced(box,N*C*2,i=>{const r=N-1-floor(i/(C*2)),k=i%(C*2),j=C-1-(k>>1);return[(k%2?1:-1)*(j+.5)*W,r,j/(C-1),0]},4),mat({transparent:true,depthWrite:false,uniforms:{...common(),...HIST.u,uRoad:U3.uRoad,uBp:U3.uBp,uGap:GP.u.uGap},vertexShader:`#define WCELL ${W.toFixed(4)}
+ CELLS=add3(instanced(box,N*C*2,i=>{const r=N-1-floor(i/(C*2)),k=i%(C*2),j=C-1-(k>>1);return[(k%2?1:-1)*(j+.5)*W,r,j/(C-1),0]},4),mat({transparent:true,depthWrite:false,uniforms:{...common(),...HIST.u,uRoad:U3.uRoad,uBp:U3.uBp,uClr:U3.uClr,uGap:GP.u.uGap},vertexShader:`#define WCELL ${W.toFixed(4)}
 #define IWK ${(1/WK).toFixed(4)}
 attribute vec4 aI;uniform vec4 uGap[4];uniform float uRoad,uBp,uBeat,uBass;varying vec3 vO,vP,vN2;varying float vV,vA,vY,vE,vF,vR,vZ;${BEND}${HGLSL}
  float now(float d,float x){return max(max(spec(d,x),spec(d+1.,x)*.94),max(spec(d+2.5,x)*.72,spec(d+5.,x)*.42));}
@@ -52,11 +52,11 @@ attribute vec4 aI;uniform vec4 uGap[4];uniform float uRoad,uBp,uBeat,uBass;varyi
   float up=.30+.70*smoothstep(0.,12.,d),ht=.05+pow(v,1.1)*mix(4.2,4.6,e)*up;ht=ht*(1.+.34*rg)+rg*(.10+.22*g0);ht*=mix(.24,1.,pow(clamp(abs(aI.x)*${(1/WK).toFixed(4)}/.92,0.,1.),1.6));vV=v;vE=e;vR=abs(aI.x)*${(1/WK).toFixed(4)};vZ=d;vF=mix(.45,1.,smoothstep(0.,14.,d))*mix(1.,.72,smoothstep(25.,60.,d));vA=smoothstep(-5.,-1.5,d)*smoothstep(${(L*N).toFixed(1)},${(L*N*.7).toFixed(1)},d);
   float a=ax+position.x*${(W*.70).toFixed(4)}*(1.+.11*ex),z=d+position.z*-1.0;vec3 B=bendF(z);float fall=0.;for(int i=0;i<4;i++){vec4 g=uGap[i];if(g.y>.01)fall=max(fall,smoothstep(1.06,.80,max(abs(aI.x-g.x)/g.y,abs(d+.5-g.z)/g.w)));}vA*=1.-fall;vec3 S=surf(a+B.z,position.y*ht-fall*4.);vec4 m=modelViewMatrix*vec4(roadP(S.xy,z),-z,1.);
   vO=position+vec3(.5,0.,.5);vY=position.y*ht;vN2=normal;vP=m.xyz;gl_Position=projectionMatrix*m;if(vA<.01)gl_Position=vec4(2.,2.,2.,1.);}`,
- fragmentShader:`varying vec3 vO,vP,vN2;varying float vV,vA,vY,vE,vF,vR,vZ;${GLSL_LIT}vec3 heat(float v){vec3 s=mix(vec3(.10,.07,.34),vec3(.42,.08,.52),smoothstep(.04,.3,v));s=mix(s,vec3(.96,.30,.20),smoothstep(.34,.62,v));s=mix(s,vec3(1.,.74,.26),smoothstep(.58,.82,v));return mix(s,vec3(1.,.97,.82),smoothstep(.82,1.,v));}
+ fragmentShader:`varying vec3 vO,vP,vN2;varying float vV,vA,vY,vE,vF,vR,vZ;uniform float uClr;${GLSL_LIT}vec3 heat(float v){vec3 s=mix(vec3(.10,.07,.34),vec3(.42,.08,.52),smoothstep(.04,.3,v));s=mix(s,vec3(.96,.30,.20),smoothstep(.34,.62,v));s=mix(s,vec3(1.,.74,.26),smoothstep(.58,.82,v));return mix(s,vec3(1.,.97,.82),smoothstep(.82,1.,v));}
  void main(){float top=step(.5,vN2.y);vec2 q=top>.5?vO.xz:abs(vN2.z)>.5?vO.xy:vO.zy;vec2 w=fwidth(q),e=min(q,1.-q)/max(w,1e-4);float g=top>.5?1.-smoothstep(.8,2.2,min(e.x,e.y)):1.-smoothstep(.8,2.2,min(e.x,(1.-q.y)/max(w.y,1e-4)));
   // the side is lit in steps like a level meter, and hotter the higher it goes
   float seg=smoothstep(.10,.22,fract(vY*2.6)),fw=clamp(fwidth(vY)*2.6,0.,1.);vec3 k=heat(vV),kh=heat(min(vV,.18+vY*.27));{float r=smoothstep(.72,1.06,vR);float kk=abs(fract(vZ*.011-uT*.06+(1.2-vR)*.65+vY*.025)*2.-1.);kk=mix(kk*.95,.74+(kk-.5)*.52,smoothstep(.42,.58,kk));vec3 rb=warm(kk)*(.75+.45*uBeat);k=mix(k,rb,r);kh=mix(kh,rb,r);}vec3 c=vec3(.010,.012,.022)+k*(top*(.12+.55*vV)+g*(.10+.42*vV))+(1.-top)*kh*mix(seg,.8,fw)*(.05+.30*vV);${FACE}c+=shotL(vP,n)*.22;c*=vF;
-  gl_FragColor=vec4(c,vA*mix(.22,mix(.70,.82,vE),smoothstep(.05,.4,vV)));}`}));CELLS.renderOrder=-1.8}
+  gl_FragColor=vec4(c,vA*mix(.22,mix(.70,.82,vE),smoothstep(.05,.4,vV))*(1.-uClr*.72*(1.-smoothstep(.72,.95,vR))));}`}));CELLS.renderOrder=-1.8}
 
 /* The landscape: a field of blocks far below the road, never higher than its edge. */
 let LAND;function makeTowers(){

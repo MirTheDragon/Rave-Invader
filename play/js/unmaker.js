@@ -61,7 +61,7 @@ const HARV=()=>{const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeo
  a=>{a(tor(2.2,.34,30),[0,.4,0],[PI/2,0,0]);a(tor(2.2,.12,30),[0,1.1,0],[PI/2,0,0]);a(oct,[0,1.6,0],[0,.6,0],[.9,1.3,.9]);for(let i=0;i<6;i++){const t=i/6*TAU;a(cyl,[cos(t)*1.2,.9,sin(t)*1.2],[-sin(t)*1.3,0,cos(t)*1.3],[.09,2,.09]);a(new THREE.SphereGeometry(1,10,7),[cos(t)*2.2,.75,sin(t)*2.2],[0,0,0],[.5,.5,.5],1);a(box,[cos(t+.5)*2.6,.4,sin(t+.5)*2.6],[0,-t-.5,0],[.2,.1,.4],2)}jaws(a,9,2,2.5,-1);eng(a,0,1.6,-1.6,.5)},
  a=>{for(let i=0;i<6;i++){const s=1-.09*i;a(box,[0,.7+.12*sin(i),2.4-i*1.15],[.08*(i%2?1:-1),0,PI/4],[1.35*s,1.35*s,.8]);if(i<5)a(cyl,[0,.7,1.85-i*1.15],[PI/2,0,0],[.5*s,.5,.5*s],1);for(const q of[-1,1])a(cone,[q*1.3*s,-.4,2.4-i*1.15],[0,0,q*.5+PI],[.12,1.9,.12],4)}jaws(a,5,.9,1.8,-1.1);a(oct,[0,.9,3.3],[0,0,0],[.5,.35,.6]);a(box,[0,1.1,3.6],[0,0,0],[.6,.08,.2],2);eng(a,0,.7,-4.2,.45)}]};
 function drawUnmaker(dt,v,I,w){for(const o of UM.o)o.visible=w>.01;if(w<=.01){UM.out=0;UM.x=null;return}
- const u=UM.u,S=x=>{x=clamp(x);return x*x*(3-2*x)},q=PLC.q,e=S(q*1.02),leave=PLC.now=='unmaker'&&!PLC.next&&!PLC.lv?0:1,ar=arK(),sc=lerp(.06,1,ar**1.3),tall=H>W;
+ const u=UM.u,S=x=>{x=clamp(x);return x*x*(3-2*x)},q=PLC.q,e=S(q*1.02),leave=PLC.now=='unmaker'&&!PLC.next&&!PLC.lv?0:1,ar=arK(),sc=lerp(.06,1,ar**1.3),tall=!FLAT;
  UM.out=leave&&PLC.now=='unmaker'||UM.out?UM.out+dt/2.8:0;const x=UM.out;u.uW.value=S(w*3*ar);
  UM.t+=dt*(.55+.75*I)*(1+x);u.uCt.value=UM.t%1000;
  // it swells while they thin it out; the volume falls all the way

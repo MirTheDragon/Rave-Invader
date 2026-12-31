@@ -2,11 +2,11 @@
    Five songs (ost.js). They are baked note by note on a thread of their own, a few bars ahead of what is heard, so that playing them costs a phone
    next to nothing. A clock on the audio's own time places every note a little ahead, so it never slips, and hands the game the exact beat. The songs
    run through the same analyser as the mic, so the road, the pillars and the monsters react to what is really heard. In the black hole the drums sink away. */
-const TUNE={on:false,run:false,off:false,mute:false,bpm:140,t0:0,p0:0,at:0,timer:0,out:null,cur:store.get('ri-song')||'gravel',said:0,DROP:8};
+const TUNE={on:false,run:false,off:false,mute:false,bpm:140,t0:0,p0:0,at:0,timer:0,out:null,cur:'',said:0,DROP:8};
 // What the player listens to: game, mic, sys or file. Only 'game' lets the track play. It starts as 'game' every time. Only when allowing the mic made
 // the browser load the page anew does it stay with the mic.
 let SRC=Date.now()-(+store.get('ri-mic')||0)<20000?'mic':'game';
-{const X=TUNE,ALL=Object.keys(OSTN),nextOf=(k,d=1)=>ALL[(ALL.indexOf(k)+d+ALL.length)%ALL.length];let ctx,head,O=null,N=null,tr=null,lay=null,was={},jump=0;if(!OSTN[X.cur])X.cur=ALL[0];
+{const X=TUNE,ALL=Object.keys(OSTN).map(k=>[random(),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),nextOf=(k,d=1)=>ALL[(ALL.indexOf(k)+d+ALL.length)%ALL.length];let ctx,head,O=null,N=null,tr=null,lay=null,was={},jump=0;if(!OSTN[X.cur])X.cur=ALL[0];
  /* Two decks. O plays, N stands ready with the next song at its first drop. tr: a bridge is on its way, {T: when it lands, to: the deck that takes over}.
     Bridges: the climb, on a jump between two places. The jump cut, when a song is skipped. Bosses have no music of their own: the song
     plays on. lay: a quiet choir behind it in a fight against a big one, always on the song's own bars. AHEAD: how far ahead notes are handed to the sound card. A phone that is busy
@@ -43,7 +43,7 @@ let SRC=Date.now()-(+store.get('ri-mic')||0)<20000?'mic':'game';
   if(O.on)X.load(X.cur);clearInterval(X.timer);X.timer=setInterval(X.pump,45)};
  const aim=(p,v,t,s)=>{if(p.aim===v)return;p.aim=v;p.setTargetAtTime(v,t,s)}; // only when it has to go somewhere else
  X.stop=()=>{if(!X.on)return;X.out.gain.aim=null;X.on=X.run=false;mute();clearInterval(X.timer);const g=X.out.gain;g.cancelScheduledValues(ctx.currentTime);g.setTargetAtTime(0,ctx.currentTime,.06)};
- X.pick=k=>{store.set('ri-song',k);X.clear=true;if(!ctx||!O)X.cur=k;else if(!X.live())X.load(k);else if((tr?.to||O).k!=k||N?.req){X.cur=k;drop(N);N=null;if((tr?.to||O).k!=k){N=deck(k,X.DROP);N.req=1}}X.play()};
+ X.pick=k=>{X.clear=true;if(!ctx||!O)X.cur=k;else if(!X.live())X.load(k);else if((tr?.to||O).k!=k||N?.req){X.cur=k;drop(N);N=null;if((tr?.to||O).k!=k){N=deck(k,X.DROP);N.req=1}}X.play()};
  X.next=(d=1)=>X.pick(nextOf(X.cur,d));
  X.pump=()=>{if(!X.on||ctx.state!='running')return;const t=ctx.currentTime,play=G.mode=='play';bake(play||G.mode=='pause');
   X.deep=play&&(!!G.fall||!!G.voy&&G.voy.t<18.5);

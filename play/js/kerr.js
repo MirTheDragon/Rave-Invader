@@ -69,19 +69,19 @@ function makeKerr(){const u=KR.u={uS:{value:new THREE.Vector4()},uH:{value:new T
    vC=vec4(c,A*(.34+.9*b+.3*uBeat)*uW*smoothstep(3.,13.,D));gl_Position=kOut(p);}`,
   fragmentShader:`varying vec2 q;varying vec4 vC;varying float vS;void main(){float e=pow(max(0.,1.-abs(q.y)),1.3),t=q.x,f=smoothstep(0.,.25,t)*smoothstep(1.,.75,t),x=(t-vS*1.4+.2)*9.,g=exp(-x*x);vec3 c=(vC.rgb*(.55+1.5*g)+mix(vC.rgb,vec3(1.,.86,.76),.7)*g*g*1.2)*e*f*vC.a;${MGout}}`}),-3.5)}
 function drawKerr(dt,I,w){for(const o of KR.o)o.visible=w>.01;if(w<=.01){KR.said=0;KR.orb=KR.sl=0;KR.pos=null;return}
- const u=KR.u,q=PLC.q,S=(a,b)=>mgS((q-a)/(b-a)),port=H>W,nar=port?.6:1,b=bend(85),i=S(.56,.66),e=1-Math.exp(-dt*1.5);KR.X=lerp(KR.X,b[0]*.45,e);KR.Y=lerp(KR.Y??0,b[1]*.35,e);
- const B=G.boss?.def?.drive,sg=G.sling,on=B||sg;KR.orb=sg?1:clamp(KR.orb+(on?dt/5:-dt/5));const O=mgS(KR.orb),J=slK(),near=J.dive,past=mgS(((sg?.t||0)-3.7)/.6),out=J.out;
- u.uV.value+=dt*(1+.7*I+M.bass*.8)*(1+1.2*J.pass+2.5*near+3*out);u.uW.value=mgS(w*1.2)*(1-mgS(((sg?.t||0)-11.6)/1.3)*.6);u.uIn.value=i;u.uEat.value=S(0,.45);u.uDeep.value=S(.80,.98)*(1-past);u.uOrb.value=O;u.uSl.value=out;
+ const u=KR.u,q=PLC.q,S=(a,b)=>mgS((q-a)/(b-a)),port=!FLAT,nar=port?.6:1,b=bend(85),i=S(.56,.66),e=1-Math.exp(-dt*1.5);KR.X=lerp(KR.X,b[0]*.45,e);KR.Y=lerp(KR.Y??0,b[1]*.35,e);
+ const B=G.boss?.def?.drive,sg=G.sling,on=B||sg;KR.orb=sg?1:clamp(KR.orb+(on?dt/5:-dt/5));const O=mgS(KR.orb),J=slK(),near=J.dive,past=mgS(((sg?.t||0)-.5)/1.6),out=J.out;
+ u.uV.value+=dt*(1+.7*I+M.bass*.8)*(1+1.2*J.pass+2*near+2*out);u.uW.value=mgS(w*1.2)*(sg?1-sm5(sg.t,SLT.out+.3,SLT.top-.4):1);u.uIn.value=i;u.uEat.value=S(0,.45);u.uDeep.value=S(.80,.98)*(1-past);u.uOrb.value=O;u.uSl.value=0;
  // the hole comes up slowly, then all at once
  const R=(8.5+9*S(0,.34)+17*S(.26,.50)+230*S(.46,.65)**2)*(port?.8:1)*(KR.ar=lerp(.05,1,arK()**1.3)),hx=lerp(-16*nar,0,S(.1,.45))+KR.X,hy=lerp(30,24,S(0,.45))+KR.Y;
  // the ring: far down in the dark at first. Then the ship goes round it: it hangs inside the curve of the road and turns, seen from every side
  const x=clamp((q-.66)/.34),ph=(KR.ph=(KR.ph||0)+dt*(.16+.10*M.bass)*O),nr=port?.62:1;
  let rr=3+8*mgS(x),c=lerp(.30,.62,mgS(x)),roll=lerp(-.34,.35,S(.6,1)),tx=lerp(hx,KR.X*.6,i),ty=lerp(hy,lerp(29,22,mgS(x)),i),tz=lerp(-120,-92,i);
  rr=lerp(rr,13.5*nr*(1+.03*M.pulse),O);c=lerp(c,.46+.34*sin(ph*1.7),O);roll=lerp(roll,.35+.55*sin(ph),O);tx=lerp(tx,(15+7*sin(ph*.8))*nr,O);ty=lerp(ty,19+3*sin(ph*1.3),O);tz=lerp(tz,-80,O);
- // the slingshot: it swings in close, and is behind us
- tx=lerp(tx,34*nr,near);ty=lerp(ty,3,near);tz=lerp(tz,-58,near);rr=lerp(rr,34*nr,near*near);roll=lerp(roll,.12,near);c=lerp(c,.24,near);
+ // the slingshot takes it from here (slRing in t-vesper.js): only the threads around it are still drawn by this file
  (KR.pos??=V3(0,0,0)).set(tx,ty,tz);
  u.uH.value.set(tx,ty,tz,R);const inc=lerp(.287,c,i),ca=cos(roll),sa=sin(roll),dp=-Math.sqrt(1-inc*inc);u.uX.value.set(ca,sa,0);u.uY.value.set(-sa*inc,ca*inc,dp);
+ {const f=KR.fp??=[V3(),V3(),V3()];f[0].set(tx,ty,tz);f[1].set(ca*rr,sa*rr,0);f[2].set(-sa*inc*rr,ca*inc*rr,dp*rr);if(sg){const[C]=slRing();KR.pos.copy(C);u.uH.value.set(C.x,C.y+2,C.z,R);rr=lerp(rr,34,near);const y=lerp(1,.35,near);u.uX.value.set(ca,lerp(sa,.1,near),0).normalize();u.uY.value.set(-sa*inc*y,ca*inc*y,dp).normalize()}}
  u.uE.value.set(lerp(min(R*3.7,95),rr*3.1+5,i),lerp(min(R*1.5,60),rr,i),lerp(1.35,1.6,i),lerp(.35,-.5,i));u.uC.value=c;
  // the star slides past on the right while it is used up
  const a=S(.05,.50);u.uS.value.set(lerp(lerp(60,46,a),14,i)*nar+KR.X*(1-a),lerp(lerp(33,27,a),20,i),lerp(-132,34,a),lerp(lerp(17,9.5,S(.1,.55)),8,i)*KR.ar);

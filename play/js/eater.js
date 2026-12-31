@@ -89,11 +89,11 @@ function buildEater(){const G0=EA.g??=eaterGeo(),R=12.4,u={uX:{value:0},uDy:{val
  return{obj,update(t,b,h,hurt,B){B??={t:9,stage:2,st:[],u:0};const dt=clamp(T-lt,0,.1),st=B.dying?4:B.stage||1,dy=clamp(B.dying||0),ez=k=>1-Math.exp(-dt*k);lt=T;if(B.t<.1){x=0;rg.fill(0);for(const o of gs)o.k=0}
   x=lerp(x,st<2?0:st<3?.62:st<4?.82:1,ez(1.5));const hot=(B.st||[]).some(s=>s.maw&&s.p>.35&&s.p<2.3);fi=lerp(fi,hot?1:B.t>1.2&&B.t<4.4?.8:0,ez(hot?6:2.5));
   u.uX.value=x+(B.shift>0?.05*sin(B.shift*50):0);u.uDy.value=dy;u.uFire.value=fi;u.uE.value=fi;u.uSt.value=st;for(let i=0;i<3;i++){rg[i]=lerp(rg[i],st>=i+2?1:0,ez(1.7));u.uRg.value.setComponent(i,rg[i])}for(const m of M)m.material.uniforms.uHurt.value=hurt;
-  const k=R*(1+.02*(M_BASS()))*(H>W?.92:1.12);body.scale.setScalar(k);body.rotation.set(.10+.06*sin(t*.4),.16*sin(t*.31)-(B.u||0)*.2,0);M[0].rotation.z=M[1].rotation.z=t*.07;M[2].rotation.z=t*.07;M[3].rotation.z=-t*.05;
+  const k=R*(1+.02*(M_BASS()))*(!FLAT?.92:1.12);body.scale.setScalar(k);body.rotation.set(.10+.06*sin(t*.4),.16*sin(t*.31)-(B.u||0)*.2,0);M[0].rotation.z=M[1].rotation.z=t*.07;M[2].rotation.z=t*.07;M[3].rotation.z=-t*.05;
   for(const o of gs){const on=st>=o.f;o.k=lerp(o.k,on?1:0,ez(2.2));o.g.visible=o.k>.03&&dy<.6;if(!o.g.visible)continue;const S=[.25,.5,-.42,.35][o.i],tl=[0,1.05+.18*sin(T*.4),-.95+.16*sin(T*.33),.35+.22*sin(T*.27)][o.i],a=o.a*TAU+T*S,r=o.r*lerp(.55,1,rg[o.i-1]);let X=cos(a)*r,Y=sin(a)*r,Z=0;[Y,Z]=[Y*cos(tl)-Z*sin(tl),Y*sin(tl)+Z*cos(tl)];if(o.i==2)[X,Y]=[X*cos(.7)-Y*sin(.7),X*sin(.7)+Y*cos(.7)];
    const s=(B.st||[]).find(s=>s.gun!=null&&s.p>=0&&s.p<1.6&&s.gun%max(1,gs.filter(q=>st>=q.f).length)==gs.indexOf(o));o.h=lerp(o.h,s?s.p<1?.25+.5*s.p:1:0,ez(14));o.g.material.uniforms.uG.value=o.h;o.g.material.uniforms.uHurt.value=hurt;o.g.position.set(X,Y,Z+.06-.08*(s&&s.p>1?1:0));o.g.scale.setScalar(1.25*o.k);o.g.rotation.set(.22,-X*.14+(s?(s.u*3-X)*.06:0),0)}
   // the meal
-  {const a=clamp((B.t-.7)/3.2),v=B.t>.5&&B.t<4&&!B.dying;world.visible=v;if(v){const q=a*a*(3-2*a);Q.set(lerp(-19,0,q)*(H>W?.7:1),lerp(10,0,q**1.4)+2*sin(q*PI),lerp(22,R*.55,q));world.position.copy(Q);world.scale.setScalar(4.6*(1-.55*mgS((a-.6)/.4)));world.rotation.set(.3,t*.5,.2);world.material.uniforms.uB.value=mgS((a-.52)/.48)}}
+  {const a=clamp((B.t-.7)/3.2),v=B.t>.5&&B.t<4&&!B.dying;world.visible=v;if(v){const q=a*a*(3-2*a);Q.set(lerp(-19,0,q)*(!FLAT?.7:1),lerp(10,0,q**1.4)+2*sin(q*PI),lerp(22,R*.55,q));world.position.copy(Q);world.scale.setScalar(4.6*(1-.55*mgS((a-.6)/.4)));world.rotation.set(.3,t*.5,.2);world.material.uniforms.uB.value=mgS((a-.52)/.48)}}
  }}}
 const M_BASS=()=>M.bass||0;
 const eaGun=(B,i,o)=>strike(B,{kind:'beam',tall:1.5,hue:.07,w:.125,warn:2.6,hold:.32,gun:i,...o});
