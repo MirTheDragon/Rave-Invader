@@ -1,5 +1,5 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.0'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.1'+(n?'.'+n:''))})();
 const $=i=>document.getElementById(i),TAU=Math.PI*2,{sin,cos,abs,min,max,floor,random,PI,hypot}=Math;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
