@@ -1,8 +1,8 @@
-<p align="center"><a href="https://raw.githack.com/MirTheDragon/Rave-Invader/gh-pages/play/index.html"><img src="media/banner.jpg" width="100%" alt="Rave Invader, a trippy 3D space shooter that moves to your music"></a></p>
+<p align="center"><a href="https://mirthedragon.github.io/Rave-Invader/play/"><img src="media/banner.jpg" width="100%" alt="Rave Invader, a trippy 3D space shooter that moves to your music"></a></p>
 
-<p align="center"><a href="https://raw.githack.com/MirTheDragon/Rave-Invader/gh-pages/play/index.html"><img src="media/play-button.png" width="300" alt="Play now"></a></p>
+<p align="center"><a href="https://mirthedragon.github.io/Rave-Invader/play/"><img src="media/play-button.png" width="300" alt="Play now"></a></p>
 
-<p align="center"><b><a href="https://is.gd/raveinvader">is.gd/raveinvader</a></b><br>Free, in the browser, on a phone or a computer. Install it as an app from the start screen if you like.<br>If a notice from the hosting service comes up first, press <b>Open the page</b>.</p>
+<p align="center"><b><a href="https://mirthedragon.github.io/Rave-Invader/">mirthedragon.github.io/Rave-Invader</a></b><br>Free, in the browser, on a phone or a computer. Install it as an app from the start screen if you like.</p>
 
 <p align="center"><a href="#new">New</a> &nbsp;·&nbsp; <a href="#worlds">Worlds</a> &nbsp;·&nbsp; <a href="#bosses">Bosses</a> &nbsp;·&nbsp; <a href="#play">How to play</a> &nbsp;·&nbsp; <a href="#versions">Versions</a> &nbsp;·&nbsp; <a href="#share">Share</a></p>
 
@@ -96,7 +96,7 @@ Move when you see red embers in your lane. **Previews** on the start screen lets
 
 ## Latest versions
 
-- **5.1** rainbow stars in every dark sky, lightspeed jumps between places
+- **5.1** Rainbow stars in every dark sky, and lightspeed jumps between places.
 - **5.0** Install it as an app, a share button, and road edges made of flowing pixel blocks.
 - **4.9** Fairer small black holes: marked lanes, fewer, less damage
 - **4.8** Stacked boss health bars, a sunny coast launch, rails on the slowest bass pulse.
@@ -143,4 +143,4 @@ Plain HTML and JavaScript with three.js, no build step. To run it yourself, open
 
 <p align="center"><a href="https://raw.githack.com/MirTheDragon/Rave-Invader/gh-pages/play/index.html"><img src="media/qr.png" width="280" alt="QR code that opens Rave Invader"></a></p>
 
-<p align="center">Point a phone camera at the code, or send <b><a href="https://is.gd/raveinvader">is.gd/raveinvader</a></b></p>
+<p align="center">Point a phone camera at the code, or send <b><a href="https://is.gd/raveinvader">is.gd/raveinvader</a></b><br>If a notice from the hosting service comes up first, press <b>Open the page</b>.</p>
