@@ -67,8 +67,7 @@ function drawStun(){const B=G.boss;if(!B||!(B.stun>0))return;const[x,y,q]=place(
 function stepRail(dt){slowPulse(dt);if(G.tier<RAIL.from){G.railC=G.railN=0;return}
  const due=railDue(dt,G.railN>0?.3:.1);if(G.railN>0&&due){G.railG=0;railOne(RBURST[G.tier]-G.railN>0?RBURST[G.tier]-G.railN:1);G.railN--}
  if(G.railC>0){G.railC+=dt;if(due)railShot()}else if(G.railT>0&&(G.railT-=dt)<=0){G.railT=0;const[x,y]=arch(G.u,84*unit);pop(x,y,'RAILGUN READY',190,1);fxRing(...arch(G.u,22*unit),90*unit,190,.5,7)}}
-function railHud(){const b=$('rail'),on=G.tier>=RAIL.from;if(b.hidden==on)b.hidden=!on;if(!on)return;const k=1-clamp(G.railT/RAIL.rest[G.tier]),s=G.railC>0?'Armed':G.railN>0?`${G.railN} more`:G.railT>0?`${Math.ceil(G.railT)}`:RBURST[G.tier]>1?`Rail x${RBURST[G.tier]}`:'Rail';b.style.setProperty('--k',k.toFixed(2));b.classList.toggle('ready',G.railT<=0||G.railN>0);if($('rl').textContent!=s)$('rl').textContent=s}
+function railHud(){const b=$('rail'),on=G.tier>=RAIL.from;if(b.hidden==on)b.hidden=!on;$('kr').hidden=!on;if(!on)return;$('kr').classList.toggle('ready',G.railT<=0||G.railN>0);const k=1-clamp(G.railT/RAIL.rest[G.tier]),s=G.railC>0?'Armed':G.railN>0?`${G.railN} more`:G.railT>0?`${Math.ceil(G.railT)}`:RBURST[G.tier]>1?`Rail x${RBURST[G.tier]}`:'Rail';b.style.setProperty('--k',k.toFixed(2));b.classList.toggle('ready',G.railT<=0||G.railN>0);if($('rl').textContent!=s)$('rl').textContent=s}
 $('rail').addEventListener('pointerdown',e=>{e.preventDefault();railPull()});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k=='w'||k=='arrowup'||k=='e'||k=='f')&&!e.repeat&&G.mode=='play'){railPull();e.preventDefault()}});
 
 const BLUR=matchMedia('(pointer:fine)').matches;

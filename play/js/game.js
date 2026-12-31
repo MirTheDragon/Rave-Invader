@@ -42,7 +42,7 @@ const LANES=[-.84,-.42,0,.42,.84],COLS=[-.93,-.62,-.31,0,.31,.62,.93],NC=COLS.le
 // So a hit slows everything down, and form 1 is always a place to recover.
 const flowTo=()=>clamp([0,0,.18,.34,.48,.57,.65,.72,.78][G.tier]+min(.28,G.combo*.007));
 // Stars, fleets and the swarm are long flights, so that there is time to be part of them.
-const waveLen=w=>w%4==0&&(!G.mix||['orbit','deep','hole'].includes(routeOf(w)[0]))?16:({star:72,battle:64,dyson:64,pulsar:64,relay:144,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
+const waveLen=w=>w%4==0&&routeOf(w)[0]!='ring'&&(!G.mix||['orbit','deep','hole'].includes(routeOf(w)[0]))?16:({star:72,battle:64,dyson:64,pulsar:64,relay:144,unmaker:64,ring:96,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
 const hard=()=>min(1,(G.wave-1)/5+.25)*(.2+.8*G.flow);
 const rockRow=(gap,wide=0)=>COLS.flatMap((u,i)=>abs(i-gap)<=wide?[]:[['rock',u,{sz:.95,r:.14,hp:1}]]);
 const PATS={
@@ -161,7 +161,7 @@ function onNewBeat(n){
  }else if(!G.ents.some(e=>e.z>0)||++G.wait>24){ // the count is a safety net: a wave always ends
   if((G.lab?.place||G.lab?.foe||G.lab?.al)&&G.wave!=8&&routeOf(G.wave)[0]!='kerr')labEnd(`${G.lab.n}: flown through`);
   else if(bossOf(G.wave)&&!G.bossDone&&!G.lab?.tr)startBoss();
-  else{G.rest=8;const gift=100*G.wave;G.score+=gift;G.ammo=clip();G.rel=0;say('Wave clear',`+${gift}. Do not rest.`);if(G.lives==1&&G.wave<6)G.regen=max(G.regen,.7);warnPlace(G.wave+1);hud()}}}
+  else{G.rest=PLC.now=='ring'?16:8;const gift=100*G.wave;G.score+=gift;G.ammo=clip();G.rel=0;say('Wave clear',`+${gift}. Do not rest.`);if(G.lives==1&&G.wave<6)G.regen=max(G.regen,.7);warnPlace(G.wave+1);hud()}}}
 function nextWave(){if(G.lab&&!(G.lab.tr&&G.wave==G.lab.tr))return labEnd(`${G.lab.n}: done`);G.world=null;for(const e of G.ents)if(isMother(e))e.gone=1;G.wave++;G.left=G.len=waveLen(G.wave);if(G.mix&&routeOf(G.wave)[0]=='hole')G.left=G.len=16;G.q=[];G.wait=G.rest=0;G.bossDone=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
 // Phones and rooms add delay, so this window is a little wider than onBeat().
 const inGroove=()=>{const p=((M.pos%1)+1)%1;return onBeat()||p<.26||p>.78};
@@ -179,7 +179,7 @@ const WEAVE=[a=>sin(a),a=>2/PI*Math.asin(sin(a)),a=>Math.tanh(3*sin(a)),a=>sin(a
 const fan=(s,z)=>{const d=max(0,z-(s.mz||0));return s.u0+s.du*(1-Math.exp(-d*s.k))+(s.am?s.am*min(1,d*4.5)*WEAVE[s.wv](d*s.fq+s.ph0):0)};
 function shoot(){
  if(G.rel>0||G.cool>0)return;const t=G.tier,g=TIERS[t];
- if(G.ammo<=0){if(auto)return startReload(false,true);G.cool=.3;const[x,y]=arch(G.u,70*unit);pop(x,y,BLUR?'EMPTY, PRESS R':'EMPTY, TAP TO RELOAD',0,.75);return}
+ if(G.ammo<=0){if(auto)return startReload(false,true);G.cool=.3;const[x,y]=arch(G.u,70*unit);pop(x,y,KEYS.on?'EMPTY, PRESS S':'EMPTY, TAP TO RELOAD',0,.75);return}
  const zf=G.zip>0?ZIP.fire:1,st=floor(G.ph*4*zf);if(st==G.st)return; // lightning: the same groove at twice the speed, and the magazine lasts as long
 const first=T-(G.shotT??-9)>.3,step=((st%16)+16)%16,bar=((floor(st/16)%60)+60)%60,tick=15/M.bpm;
  const L=GUN[t].filter(q=>first?q.m:plays(t,q,bar,step));G.st=st;if(!L.length)return; // the first pull of the trigger always answers at once

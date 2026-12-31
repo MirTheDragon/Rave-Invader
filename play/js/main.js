@@ -1,5 +1,5 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.5.2'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.0'+(n?'.'+n:''))})();
 /* ---------- LOOP ---------- */
 let lastT=performance.now(),slow=0;const letters=[];
 // The title tears into red, green and blue on the bass. Mellow, the reduced motion default, keeps the tear small and the letters still.
@@ -7,15 +7,18 @@ function titleFx(){
  const v=TR[trip].v,calm=trip==0,d=1.5+(M.bass*7+M.pulse*3)*v*(calm?.4:1),H=[$('title').style,$('ep').style];
  for(const h of H){h.setProperty('--d',d.toFixed(1)+'px');h.setProperty('--y',(calm?0:sin(T*1.7)*d*.35).toFixed(1)+'px')}
  letters.forEach((s,i)=>{const b=calm?0:M.bands[(i*5+2)%NB]*v;s.style.transform=calm?'':`translateY(${(-b*9).toFixed(1)}px) scaleY(${(1+b*.16).toFixed(3)})`})}
+// Saving power: sixty pictures a second at most, however fast the screen is, and thirty while nobody is playing.
+let nextF=0;
 function frame(now){
- requestAnimationFrame(frame);const real=(now-lastT)/1000,dt=clamp(real,.001,.05);lastT=now;T+=dt;
+ requestAnimationFrame(frame);const every=1000/(G.mode=='play'||LN.on?60:30);if(now<nextF-4)return;nextF=max(nextF+every,now-every*.5);
+ const real=(now-lastT)/1000,dt=clamp(real,.001,.05);lastT=now;T+=dt;
  const beat=music(dt,now/1000);hear(dt,beat);
  if(LN.on)launchFrame(dt);else{
  view(G.mode=='pause'?0:dt);if(beat)onNewBeat(M.last);if(G.mode!='pause')step(dt);draw();drawBg(dt);
  if(G.mode=='play')hudLive();else if(!$('menu').hidden)titleFx();
  }
  // Slow phone: give the background fewer pixels.
- slow=real<.2?lerp(slow,real,.03):slow;if(slow>.026&&bgScale>.2){bgScale*=.75;res3=max(.8,res3*.82);slow=.016;resize()}
+ if(G.mode=='play'||LN.on)slow=real<.2?lerp(slow,real,.03):slow;if(slow>.026&&bgScale>.2){bgScale*=.75;res3=max(.8,res3*.82);slow=.016;resize()}
 }
 for(const w of['Rave','Invader']){const d=document.createElement('div');for(const ch of w){const s=document.createElement('span');s.textContent=ch;d.append(s);letters.push(s)}$('title').append(d)}
 
@@ -41,7 +44,7 @@ st.addEventListener('pointermove',e=>{if(e.pointerId===sid&&!TILT.held)steer(e)}
 for(const n of['pointerup','pointercancel','lostpointercapture'])st.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;tiltEnd();IN.x=0;$('knob').style.transform=''}});
 // The gun stick: hold it forward to fire. Pull it back twice from the middle, like working a bolt, to reload. A double tap anywhere on it reloads too.
 const gun=$('gun'),bolt={id:null,tap:-1e4,armed:true,n:0,at:0};
-const gunLabel=()=>{$('reload').querySelector('span').textContent=MAGE.need?BLUR?'R to reload':'Tap to reload':bolt.n?'Once more':auto?'Auto':'Tap x2'};
+const gunLabel=()=>{$('reload').querySelector('span').textContent=MAGE.need?'Tap to reload':bolt.n?'Once more':auto?'Auto':'Tap x2'};
 function rack(){const t=performance.now();if(t-bolt.at>1500)bolt.n=0;bolt.at=t;bolt.n++;IN.cock=1;try{navigator.vibrate?.(18)}catch{}
  if(G.rel>0&&G.relAuto||bolt.n>1){bolt.n=0;reload()}gunLabel();setTimeout(()=>{if(bolt.n&&performance.now()-bolt.at>1450){bolt.n=0;gunLabel()}},1500)}
 const gunMove=e=>{const r=gun.getBoundingClientRect(),y=clamp((e.clientY-r.top-r.height/2)/(r.height*.32),-1,1);$('bolt').style.transform=`translateY(${y*r.height*.29}px)`;
@@ -55,14 +58,27 @@ for(const n of['pointerup','pointercancel','lostpointercapture']){gun.addEventLi
 st.addEventListener('pointerdown',hold);
 $('tap').addEventListener('pointerdown',e=>{e.preventDefault();if(!M.mic&&TUNE.live())TUNE.toggle();else if(!M.mic||M.silent)tapBeat()});
 $('pause').onclick=pause;$('rtap').addEventListener('pointerdown',e=>{e.preventDefault();if(G.rel<=0)IN.cock=1;try{navigator.vibrate?.(18)}catch{}reload()});
-addEventListener('keydown',e=>{if(G.mode!='play')return;const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=1;else if(k=='arrowright'||k=='d')IN.r=1;else if(k==' ')IN.fire=true;else if(k=='shift'){if(!e.repeat)dodge(IN.l?-1:IN.r?1:G.u>0?-1:1)}else if(k=='r'||k=='arrowdown')reload();else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='n'&&TUNE.live())TUNE.next();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=0;if(k=='arrowright'||k=='d')IN.r=0;if(k==' ')IN.fire=false});
+/* THE KEYBOARD. WASD and the arrows do the same: forward fires, back reloads, the sides steer. The space bar fires too, and a tap on it reloads when the magazine is red or empty.
+   #keys shows them as small keys that light up with the real ones and can be clicked. KEYS.on: this look is chosen (main menu), or the touch pads for a phone. */
+const KEYS={on:false,down:new Set(),as:{arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'f',w:'f',' ':'f',arrowdown:'b',s:'b',r:'b',shift:'q',e:'g',f:'g'}};
+const keyLit=(k,v)=>{const e=document.querySelector(`#keys [data-k="${k}"]`);if(e)e.classList.toggle('on',v)},keyHeld=n=>[...KEYS.down].some(k=>KEYS.as[k]==n);
+const keyBack=()=>{if(G.rel<=0)IN.cock=1;reload()};
+function keyDown(k){const n=KEYS.as[k];if(!n||G.mode!='play'||KEYS.down.has(k))return;KEYS.down.add(k);keyLit(k,true);
+ if(n=='l')IN.l=1;else if(n=='r')IN.r=1;else if(n=='b')keyBack();else if(n=='g')railPull();else if(n=='q')dodge(IN.l?-1:IN.r?1:G.u>0?-1:1);
+ else{if(k==' '&&!auto&&G.rel<=0&&G.ammo<=max(2,clip()*.2)||MAGE.need)keyBack();if(!IN.fire){IN.fire=true;if(G.rel<=0)shoot()}}}
+function keyUp(k){if(!KEYS.down.delete(k))return;keyLit(k,false);const n=KEYS.as[k];if(n=='l')IN.l=keyHeld('l')?1:0;if(n=='r')IN.r=keyHeld('r')?1:0;if(n=='f'&&!keyHeld('f'))IN.fire=false}
+const keysOff=()=>{for(const k of[...KEYS.down])keyUp(k)};addEventListener('blur',keysOff);
+addEventListener('keydown',e=>{if(G.mode!='play'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(KEYS.as[k])keyDown(k);else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='n'&&TUNE.live())TUNE.next();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
+addEventListener('keyup',e=>keyUp(e.key.toLowerCase()));
+for(const b of document.querySelectorAll('#keys [data-k]')){b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}keyDown(b.dataset.k)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keyUp(b.dataset.k))}
+function setKeys(v){KEYS.on=v;keysOff();$('game').classList.toggle('laptop',v);$('ctl').textContent='Controls: '+(v?'Laptop':'Phone');$('ctl').setAttribute('aria-label',(v?'Laptop':'Phone')+' controls. Press to swap');$('esc').textContent=v?'Escape (X)':'Escape';$('rtap').textContent=v?'S or Space to reload':'Tap to reload';gunLabel()}
+$('ctl').onclick=()=>{setKeys(!KEYS.on);store.set('ri-ctl',KEYS.on?'laptop':'phone')};
 // A phone may keep the sound asleep until a finger has touched the page
 for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,()=>{if(M.ctx&&M.ctx.state!='running'&&!document.hidden&&(TUNE.on||M.mic))M.ctx.resume()},true);
 addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();remember();if(TUNE.on)M.ctx?.suspend();FILES.el?.pause()}else {M.ctx?.resume();if(M.mic&&M.kind=='file')FILES.el?.play().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();remember();M.ctx?.suspend();FILES.el?.pause()}else {M.ctx?.resume();if(M.mic&&M.kind=='file')FILES.el?.play().catch(()=>{})}});
 addEventListener('resize',resize);
-const setAuto=()=>{$('auto').textContent='Auto reload: '+(auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
+const setAuto=()=>{$('auto').textContent='Auto reload: '+(auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();setKeys((store.get('ri-ctl')||(BLUR?'laptop':'phone'))=='laptop');$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
 const setTrip=()=>$('trip').textContent='Trip: '+TR[trip].n;setTrip();$('trip').onclick=()=>{trip=(trip+1)%3;store.set('ri-trip',trip);setTrip()};
 const resume=()=>{TUNE.clear=false;if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else{begin();startLaunch()}};
 if(Date.now()-(+store.get('ri-mic')||0)<20000){$('msg').textContent='Mic allowed? Tap once more to enter.'}

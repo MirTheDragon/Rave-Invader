@@ -27,19 +27,21 @@ function drawFx(){
  for(const p of FXV.rings){const k=p.t/p.l,q=1-(1-k)*(1-k),r=max(.1,p.r*q),w=max(.6,p.w*(1-k));c.globalAlpha=1-k;P();c.arc(p.x,p.y,r,0,TAU);c.lineWidth=w+3;c.strokeStyle=INK;c.stroke();c.lineWidth=w;c.strokeStyle=hs(p.h<0?-1:p.h+k*90,100,66);c.stroke()}
  for(const p of FXV.sparks){const k=1-p.t/p.l,l=.055;c.globalAlpha=min(1,k*1.6);P();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*l,p.y-p.vy*l);c.lineWidth=5*k*unit+1;c.strokeStyle=hs(p.h,100,64);c.stroke();P();c.arc(p.x,p.y,(2.6*k+.6)*unit,0,TAU);c.fillStyle='#fff';c.fill()}
  c.globalAlpha=1}
-// A blast is a rainbow comet: a white head, a long tail that runs through every colour, and strands coiling round it.
+// A blast is a rainbow comet: a head of pure colour with a second colour inside it, a long tail that runs through every colour, and strands coiling round it.
 const BLAST=9;
 function drawShot(s){
  const n=s.edge?max(4,BLAST-3):BLAST,len=(.1+(s.tier||1)*.012)*(s.edge?.6:1),k0=(s.w||1)*(s.hot?6.4:4.6)*(1+((s.tier||1)-1)*.06),pt=[];
  for(let i=0;i<=n;i++){const z=max(s.mz??0,s.z-len*i/n);pt.push(place(fan(s,z),z,(GUNY+(s.dy||0))*clamp(1-(z-(s.mz||0))*(s.dy?3:6))))}
- c.lineCap='round';const line=(off,w,l,sh)=>{for(let i=n;i>0;i--){const p=pt[i],q=pt[i-1],f=1-i/(n+1),dx=q[0]-p[0],dy=q[1]-p[1],L=hypot(dx,dy)||1,o=off?sin(T*30-i*1.1)*off*k0*2*unit:0,o2=off?sin(T*30-(i-1)*1.1)*off*k0*2*unit:0;
+ c.lineCap='round';const line=(off,w,l,sh,e=1)=>{for(let i=n;i>0;i-=e){const p=pt[i],q=pt[max(0,i-e)],f=1-i/(n+1),dx=q[0]-p[0],dy=q[1]-p[1],L=hypot(dx,dy)||1,o=off?sin(T*30-i*1.1)*off*k0*2*unit:0,o2=off?sin(T*30-(i-e)*1.1)*off*k0*2*unit:0;
    P();c.moveTo(p[0]-dy/L*o*p[2],p[1]+dx/L*o*p[2]);c.lineTo(q[0]-dy/L*o2*q[2],q[1]+dx/L*o2*q[2]);c.lineWidth=max(1,w*k0*unit*q[2]*(.25+.75*f));c.strokeStyle=hs(s.h+sh+i*38-T*500+3600*9,100,l);c.stroke()}};
- c.globalAlpha=.35;line(0,3.6,58,0);c.globalAlpha=1;line(0,1.9,60,0);if(!s.edge){line(1,.55,68,120);line(-1,.55,68,240)}
- const[x,y,k]=pt[0],r=max(1.6,k0*k*unit);P();c.arc(x,y,r*1.5,0,TAU);c.fillStyle=hs(s.h+T*500,100,66);c.fill();P();c.arc(x,y,r*.85,0,TAU);c.fillStyle='#fff';c.fill()}
+ c.globalAlpha=.42;line(0,3.6,52,0,3);c.globalAlpha=1;line(0,1.9,54,0);line(0,.6,62,70,3);
+ // each strand is one stroke in one colour: drawing them in pieces cost more than the rest of the shot
+ if(!s.edge)for(const o of[1,-1]){P();for(let i=n;i>=0;i--){const p=pt[i],q=pt[max(0,i-1)],r=pt[min(n,i+1)],dx=q[0]-r[0],dy=q[1]-r[1],L=hypot(dx,dy)||1,a=sin(T*30-i*1.1)*o*k0*2*unit*p[2],X=p[0]-dy/L*a,Y=p[1]+dx/L*a;i<n?c.lineTo(X,Y):c.moveTo(X,Y)}c.lineWidth=max(1,.5*k0*unit*(pt[0][2]+pt[n][2])*.5);c.strokeStyle=hs(s.h+(o>0?120:240)-T*500+3600*9,100,60);c.stroke()}
+ const[x,y,k]=pt[0],r=max(1.6,k0*k*unit);P();c.arc(x,y,r*1.5,0,TAU);c.fillStyle=hs(s.h+T*500,100,55);c.fill();P();c.arc(x,y,r*.85,0,TAU);c.fillStyle=hs(s.h+T*500+70,100,64);c.fill();P();c.arc(x,y,r*.3,0,TAU);c.fillStyle='#fff';c.fill()}
 // Muzzle flash: petals of colour that open at the nose of the ship.
 function drawFlash(){for(const f of FXV.flash){for(const m of f.ms){const k=f.t/.16,[x,y]=place(G.u+m.du,m.z,GUNY+(m.dy||0)),R=(f.tier==1?17:12)*(m.w||1)*unit*(.5+k*.9)*(f.hot?1.35:1);c.globalAlpha=1-k;
   for(let i=0;i<9;i++){const a=i/9*TAU+f.r,w=.2;P();c.moveTo(x,y);c.lineTo(x+cos(a-w)*R*.55,y+sin(a-w)*R*.55);c.lineTo(x+cos(a)*R*(i%2?1:1.5),y+sin(a)*R*(i%2?1:1.5));c.lineTo(x+cos(a+w)*R*.55,y+sin(a+w)*R*.55);c.closePath();c.fillStyle=hs(i*40+f.h,100,62);c.fill()}
-  P();c.arc(x,y,R*.3,0,TAU);c.fillStyle='#fff';c.fill()}}c.globalAlpha=1}
+  P();c.arc(x,y,R*.26,0,TAU);c.fillStyle=hs(f.h+T*500,100,78);c.fill()}}c.globalAlpha=1}
 // Lightning: while it lasts, sparks run round the ship, and an arc over it shows how much is left.
 function drawZip(){if(!(G.zip>0)||G.mode=='over')return;const[x,y]=arch(G.u,24*unit),k=G.zip/ZIP.t,w=SHS*VW.p*1.15;c.lineCap='round';c.lineJoin='round';
  for(let i=0;i<4;i++){const a=(floor(T*14+i*.7)*2.4+i*1.57)%TAU,n=5;P();for(let j=0;j<=n;j++){const b=a+j*.2,r=w*(.8+.3*random()),X=x+cos(b)*r,Y=y+sin(b)*r*.5;j?c.lineTo(X,Y):c.moveTo(X,Y)}c.globalAlpha=.55*min(1,G.zip*2);c.lineWidth=5*unit;c.strokeStyle='#ffd21f';c.stroke();c.globalAlpha=min(1,G.zip*2);c.lineWidth=1.8*unit;c.strokeStyle='#fffbe0';c.stroke()}
@@ -50,8 +52,8 @@ function drawWarn(){
  for(const e of G.ents){if(isPick(e)||e.dead||e.under||e.touched||e.hold||e.z<.05)continue;const d=abs(e.u-G.u)-e.r-HITW,t=e.z/(sp*e.spd),w=clamp((2-t)*1.6)*clamp(1-d/.08);if(w>.05)near.push([t,w,e])}
  near.sort((a,b)=>a[0]-b[0]);c.lineCap='round';c.lineJoin='round';
  for(const[t,w,e]of near.slice(0,3)){const n=near.length>1?9:14,to=.035,hot=clamp(1.3-t);
-  for(let i=0;i<n;i++){const s=i*7.13%1,k=(i/n+T*(.9+hot*.8))%1,z=lerp(e.z,to,k),u=clamp(e.u+(s-.5)*(e.r*2.8),-1,1),[x,y,q]=place(u,z,low),[x2,y2]=place(u,z+.03+.02*hot,low),r=(3+3*s+3*hot)*unit*(.4+q);
-   c.globalAlpha=w*min(1,k*5,(1-k)*5);P();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=r*2.4;c.strokeStyle='#ff102855';c.stroke();c.lineWidth=r;c.strokeStyle=i%3?'#ff2436':'#ff8a3c';c.stroke();P();c.arc(x,y,r*.6,0,TAU);c.fillStyle='#fff';c.fill()}}
+  for(let i=0;i<n;i++){const s=i*7.13%1,k=(i/n+T*(.9+hot*.8))%1,z=lerp(e.z,to,k),u=clamp(e.u+(s-.5)*(e.r*2.8),-1,1),[x,y,q]=place(u,z,low),[x2,y2]=place(u,z+.03+.02*hot,low),r=(2.2+2.2*s+2.4*hot)*unit*(.4+q);
+   c.globalAlpha=w*min(1,k*5,(1-k)*5);P();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=r*2.4;c.strokeStyle='#ff102855';c.stroke();c.lineWidth=r;c.strokeStyle=i%3?'#ff2436':'#ff8a3c';c.stroke();P();c.arc(x,y,r*.5,0,TAU);c.fillStyle='#ffa060';c.fill()}}
  c.globalAlpha=1}
 function draw(){
  const I=TR[trip].v,dt=clamp(T-FXV.t,0,.05);FXV.t=T;watchFx(dt);draw3(dt);warmStep(dt);
@@ -68,7 +70,7 @@ function draw(){
  // Every word of the game stands in one column at the very top, the newest first. Nothing is written over the road.
  {const b0=banner.t>0&&WARN.t<=0,y0=G.mode!='play'?60:B?.def?.drive||B?.def?.survive||G.sling?b0?(W<600?126:116):82:B?b0?(W<600?92:82):50:WARN.t>0?66:b0?(W<600?62:50):20;G.wy=lerp(G.wy??y0,y0,min(1,dt*12));G.texts.slice(-3).reverse().forEach((p,i)=>{const k=min(1,p.t*8);c.save();c.globalAlpha=clamp((p.l-p.t)*3)*(1-i*.3);c.translate(W/2,G.wy+(B&&G.mode=='play'?HBAR.dy:0)+i*16);c.scale(k,k);txt(p.s,0,0,i?10.5:12.5,hs(p.h,90,80));c.restore()})}
  if(G.mode=='play'){
-  {const w=162,x=min(W*.28,150)-w/2,y=H-140,k=1-G.dodge/DODGE.rest;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*k),4,2);c.fillStyle=k<1?'#4a6f9c':'#7ff0ff';c.fill()} // the dodge, charging
+  {const w=162,x=min(W*.28,150)-w/2,y=H-140-(KEYS.on?22:0),k=1-G.dodge/DODGE.rest;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*k),4,2);c.fillStyle=k<1?'#4a6f9c':'#7ff0ff';c.fill()} // the dodge, charging
   drawDefences(dt);
   // One quiet line under the score. The middle of the screen belongs to the game.
   if(banner.t>0&&WARN.t<=0){c.globalAlpha=clamp((1.9-banner.t)*6)*clamp(banner.t*2)*.9;const y=(B?.def?.drive||B?.def?.survive||G.sling?80:B?46:18)+(B?HBAR.dy:0);txt(banner.a,W/2,y,14,'#fff');if(banner.b){const w=banner.b.split(' '),m=W<600&&banner.b.length>24?Math.ceil(w.length/2):99;txt(w.slice(0,m).join(' '),W/2,y+16,10,'#aeb6d6');if(w.length>m)txt(w.slice(m).join(' '),W/2,y+28,10,'#aeb6d6')}c.globalAlpha=1}}

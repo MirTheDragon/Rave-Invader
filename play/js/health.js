@@ -16,7 +16,7 @@ const LAY={shell:'fa',leech:'fa',brood:'fa',metronome:'fa',gate:'fa',widow1:'fa'
  SEGD=[.5,5,8.5,12.5,18.5,29,34,52.5,82.5],
  SEG=(o=>{for(const k in o)o[k]=o[k].split('/').map(s=>s.split(' ').map(Number));return o})({ripjaw:'7',ball:'8',echo:'8',twins:'9',conductor:'10',sub:'11',hydra:'12',shell:'3 6',leech:'5 5',brood:'6 3',metronome:'3 8',
   knot:'5 5',lantern:'6 4',static:'4 6',firstlight:'12 7/6',taker:'8 11/6',serpent:'15 12/9',
-  choir:'20',gate:'9 13',widow1:'13 6/10 4 7',wyrm:'9 11/8 7 7',god:'16 9/12 6 8',vesper:'21/21 12 9',
+  choir:'20',gate:'9 13',widow1:'13 6/10 4 7',wyrm:'9 11/8 7 7',god:'16 9/12 6 8',vesper:'27/27 12 9',
   cube:'4 6 6/2 2 3 4',litany:'7 13',throne:'4 6 10',mandate:'5 8 8',uninvited:'5 12',hive:'13 6',concord:'3 6 11',queen:'7 9 8 6',wreck:'3 17',scourge:'12 8',eater:'11 12 10/8',void:'48 5/48 32 22/48 32 22 22 22'}),
  segsOf=B=>{const S=SEG[B.type]||[[10]],f=B.ev||(B.two||B.uni?1:0),L=B.unf?[...S[0],...S[1]]:S[f];return B.wild?L.map(n=>Math.round(n*1.3)):L},
  segSum=B=>segsOf(B).reduce((a,b)=>a+b,0),

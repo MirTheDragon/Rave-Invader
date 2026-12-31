@@ -3,7 +3,7 @@
    The camera is set up so that place(u,z) in core.js and this scene agree to the pixel, which lets the
    2D overlay (beams, sparks, words) sit on top of 3D things. */
 const RR=6,CD=12,DEPTH=CD*4.2;
-const glc=$('gl3');let R3=null,S3,cam,U3,res3=1.5,pxu=1;
+const glc=$('gl3');let R3=null,S3,cam,U3,res3=matchMedia('(pointer:fine)').matches?1.5:1.3,pxu=1;
 const scroll3={road:0,gate:0};
 const BEND=`vec3 surf(float a,float h){float p=a*.375;return vec3(sin(p)*(16.-h),16.-cos(p)*(16.-h),p);}uniform vec4 uPh,uAmp;vec3 bendF(float d){d=max(0.,d);float w=d*d/(d*d+900.);return vec3(w*uAmp.x*(sin(uPh.x+d*.042)-sin(uPh.x)*.5),w*(uAmp.y*(sin(uPh.y+d*.055)-sin(uPh.y)*.5)),w*uAmp.z*sin(uPh.z+d*.03));}
 vec2 roadP(vec2 s,float d){d=max(0.,d);float r=d*d/(d*d+900.)*uAmp.w*(sin(uPh.w+d*.04)-sin(uPh.w)*.5),C=cos(r),S=sin(r);s.y-=3.5;return vec2(s.x*C-s.y*S,s.x*S+s.y*C+3.5)+bendF(d).xy;}`;

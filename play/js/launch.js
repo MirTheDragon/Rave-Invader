@@ -204,7 +204,7 @@ function launchFrame(dt){
   const g=mgS((t-LNT.sep3-.5)/1.8)*(1-wp),d=L.k;p.x+=g*(-2.4*cos(d*.16)-1.2*sin(d*.23));p.y+=g*(.75+.45*sin(d*.19));p.z-=g*.6*(1-cos(d*.16));q.x+=g*2.2*cos(d*.16);q.y-=g*.75}
  const sh=(t>LNT.fire&&t<LNT.sep1?(t<LNT.chase?.13:.055+.10*exp2((t-LNT.maxq)/.9)):0)*u.uTh.value+(wp*.05)+max(0,...since.map(x=>t>x&&t<x+.4?.10*(1-(t-x)/.4):0));{const z=sh*(.25+.75*I);p.x+=z*(sin(T*41)+sin(T*67))*.6;p.y+=z*(sin(T*47+1)+sin(T*73))*.6}
  C.up.copy(up);C.position.copy(p);C.lookAt(q);C.fov=f;C.aspect=W/HH;C.updateProjectionMatrix();C.updateMatrixWorld();
- const m=C.matrixWorld.elements,h=Math.tan(f*PI/360);u.uX.value.set(m[0],m[1],m[2]).multiplyScalar(h*C.aspect);u.uY.value.set(m[4],m[5],m[6]).multiplyScalar(h);u.uPx.value=2*h/max(1,R3.domElement.height);u.uQ.value=bgScale<.35?5:bgScale<.5?8:12;u.uZ.value.set(-m[8],-m[9],-m[10]);
+ const m=C.matrixWorld.elements,h=Math.tan(f*PI/360);u.uX.value.set(m[0],m[1],m[2]).multiplyScalar(h*C.aspect);u.uY.value.set(m[4],m[5],m[6]).multiplyScalar(h);u.uPx.value=2*h/max(1,R3.domElement.height);u.uQ.value=bgScale<.27?5:bgScale<.38?8:12;u.uZ.value.set(-m[8],-m[9],-m[10]);
  R3.render(L.s,C);
  // words: small, at the very top. A white flash ends it
  c.clearRect(0,0,W,HH+2);let w='';for(const[a,n]of LNSAY)if(t>=a&&t<a+2.4)w=n;c.globalAlpha=.9;if(w&&!hold)txt(w,W/2,land?26:40,land?15:14,'#dfeaff');lnScale(t,land,HH);

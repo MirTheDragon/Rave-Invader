@@ -130,7 +130,7 @@ function initGL(){if(!gl)return;U=null;PROGS.length=0;
  if(buildWorld(0))U=PROGS}
 initGL();bg.addEventListener('webglcontextlost',e=>{e.preventDefault();U=null});bg.addEventListener('webglcontextrestored',initGL);
 // Smoothed music for everything on screen: beats swell instead of strobing, and rings never start more than 3 times a second.
-const VIBE={b:0,m:0,h:0,d:.5,w:0,t:0,z:0,ring:9,now:0,next:1,open:1,n:0};let bgScale=.55;
+const VIBE={b:0,m:0,h:0,d:.5,w:0,t:0,z:0,ring:9,now:0,next:1,open:1,n:0};let bgScale=.42; // soft patterns: more pixels don't show
 function drawWorld(i,x){const g=PROGS[i]||PROGS[0],u=g.u,v=VIBE,I=TR[trip].v,h=WORLDS[i].hue;
  gl.useProgram(g.pr);gl.uniform2f(u.R,bg.width,bg.height);gl.uniform2f(u.V,vx/W*bg.width,(1-VW.vy/H)*bg.height);gl.uniform2f(u.C,h[0]+sin(v.t*.07)*.05,h[1]);
  const a=.35+.65*I;for(const[k,n]of[['T',v.t],['Z',v.z],['B',v.b*a],['M',v.m*a],['H',v.h*a],['D',v.d-.5],['I',I],['W',v.w*a],['K',v.ring*2.1],['Q',v.ring<1?min(1,v.ring*7)*(1-v.ring)*a:0],['X',x]])gl.uniform1f(u[k],n);

@@ -62,9 +62,9 @@ The rarest ones wait far out. The rest are yours to find.
 <p><img src="media/headers/versions.jpg" width="100%" alt="Versions"></p>
 
 <!-- versions: newest first, only three -->
+- **5.6** New ringworld flight, fiercer Vespers, wingman mid-fight, rainbow bullets, laptop controls, easier on the battery
 - **5.5.1** Every boss falls twice as fast
 - **5.5** Fight black hole bosses as long as you like, two very rare giants, new bosses and designs, a new launch, boss bars that shatter
-- **5.4.1** The start screen fits phones held sideways
 
 [All versions](https://mirthedragon.github.io/Rave-Invader/#versions)
 

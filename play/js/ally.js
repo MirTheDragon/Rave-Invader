@@ -1,5 +1,5 @@
 /* ---------- THE WINGMAN ----------
-   A form 5 pilot who comes in at the side of the screen in one case only: right at the start of a boss fight, when the ship is smaller than form 4 (ALMAX).
+   A form 5 pilot who comes in at the side of the screen in boss fights only, when the ship is smaller than form 4 (ALMAX): at the start, or in the middle of the fight when the ship drops below that. Once in a fight.
    Never near a black hole. When the boss is dead it has an excuse, and leaves. It fires like the ship does, with a slower reload (G.shots), watches the ship and the boss, and talks about what it sees.
    G.al: {st: in, on, out, sd: side of the screen, t: time in this state, hole: came for the black hole, n: shots left in the burst, cd}.
    Its place is set in screen pixels, so it can never cover the road ahead. */
@@ -8,7 +8,7 @@ const ALMAX=4,AL={o:null,m:null,f:[],x:0,y:0,bub:null,said:-99},HOLES={hole:1,ke
  // boss: against a boss it does about as much as the ship it helps
  ALGUN={form:5,reload:2.4,boss:.36},
  // What it says on the radio. Short, the way a pilot talks, and every line has a reason on the screen
- ALSAY={hello:['Did someone call in the fleet?','Heard you calling. I\'m in.'],helloL:['On your left. Hi.'],helloR:['On your right. Hi.'],six:['I got your 6.'],giant:['This guy is no joke.','That thing is huge.'],ship:['Warship. Stick with me.'],
+ ALSAY={hello:['Did someone call in the fleet?','Heard you calling. I\'m in.'],hurt:['You\'re falling apart. I\'m coming in.','Hang on, I\'m on my way.'],helloL:['On your left. Hi.'],helloR:['On your right. Hi.'],six:['I got your 6.'],giant:['This guy is no joke.','That thing is huge.'],ship:['Warship. Stick with me.'],
   armor:['Armor\'s off! Hit it!'],hull:['Hull\'s open, pour it in!'],shields:['Shields are down!'],pdcs:['Its guns are gone. Missiles!'],warp:['Whatever that was, it broke.'],energy:['It\'s losing power!'],second:['Oh come on, it got back up?'],unfold:['Uh. It just got bigger.'],
   low:['Almost! Don\'t stop!','One more push!'],hit:['You okay?','Ouch. Still with me?'],last:['You\'re burning. Careful.'],rel:['I\'m out. Two seconds.','Reloading!'],cover:['Reload, I\'ll keep it busy.','You\'re dry? I got this.'],left:['Left! Go left!'],right:['Right! Go right!'],
   save:['Got him off you.','That one was close.'],rail:['Okay, that was loud.'],roll:['Nice dodge.'],zip:['Hey, wait up!'],win:['Ha! Got it!','Scratch one. Good flying.'],
@@ -36,7 +36,7 @@ function stepAlly(dt){
  if(G.lab?.ally){labAlly(dt);if(G.mode!='play')return}
  let A=G.al;const B=G.boss,near=alHole(G.wave),edge=near?alEdge():0;
  if(!A){
-  if(near||routeOf(G.wave)[0]=='quarry')return;if(B&&!B.dying&&B.t>4)B.helped=1;if(B&&!B.dying&&!B.helped&&B.t>1.2&&G.tier<ALMAX&&!G.voy&&!G.fall&&!G.sling&&!B.def?.survive&&!B.def?.drive&&B.type!='hole'){B.helped=1;allyCall()}return}
+  if(near||routeOf(G.wave)[0]=='quarry')return;if(B&&!B.dying&&!B.helped&&B.t>1.2&&G.tier<ALMAX&&!G.voy&&!G.fall&&!G.sling&&!B.def?.survive&&!B.def?.drive&&B.type!='hole'){B.helped=1;allyCall();if(B.t>4)alTalk('hurt',1)}return}
  A.t+=dt;A.spin=max(0,A.spin-dt/.75);
  if(A.st=='out'){if(A.t>2.2)G.al=null;return}
  if(edge==2){if(A.bye==null)alTalk('bye',1,2.6);return alGo()}

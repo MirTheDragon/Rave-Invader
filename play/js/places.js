@@ -42,7 +42,7 @@ const LVT=5.2,ART=5.2,FADES={battle:1,relay:1,deep:1,hole:1,inside:1},arK=()=>1-
 const orbit=(o,R)=>{const P=PLC,a=arK(),l=P.lv||0,sd=P.sd||1;if(a<1){const k=1-a,c=sin(PI*a)*k;o.x+=sd*(44*k*k+34*c);o.y+=22*k*k+8*c;o.z=lerp(o.z,-200,k*k)}
  if(l>0){const t=l*l*(1.6-.6*l),u=1-t,cx=sd*(R*.75+12),ex=sd*(R*1.12+20);o.x=u*u*o.x+2*u*t*cx+t*t*ex;o.y=u*u*o.y+2*u*t*(o.y*.6+3)+t*t*(R*.12);o.z=u*u*o.z+2*u*t*min(o.z*.4,-R*.6)+t*t*(R+75)}return lerp(.06,1,a**1.3)};
 function stepOrbit(dt){const P=PLC,p=P.warp>0?1-P.warp/WARPT:1;let go=!!P.next;if(!go&&G.mode=='play'&&G.rest>0&&P.wave==G.wave){const n=routeOf(G.wave+1),r=routeOf(G.wave);go=n[0]!=r[0]||n[0]=='orbit'}
- if(go){if(!P.lv)P.sd=P.sx?Math.sign(P.sx):flip();P.lv=min(1,(P.lv||0)+dt/LVT)}else P.lv=0;
+ if(go){if(!P.lv)P.sd=P.sx?Math.sign(P.sx):flip();P.lv=min(1,(P.lv||0)+dt/(P.now=='ring'?ROT[0]+ROT[1]:LVT))}else P.lv=0;
  if(P.ar==null)P.ar=1;if(P.ar<1&&(p>=.56||p<.3))P.ar=min(1,P.ar+dt/(P.now=='ring'?RINGT:ART))}
 const WARPT=6.5,warpK=()=>PLC.warp>0?sin(PI*(1-PLC.warp/WARPT))**2:0; // 0 to 1 and back
 function makePlaces(){
@@ -134,7 +134,7 @@ function drawDefences(dt){
   for(let i=0;i<5;i++){const a=(k*1.6+i*.2)%1,b=min(1,a+.14);P();c.moveTo(lerp(sx,p.x,a),lerp(sy,p.y,a));c.lineTo(lerp(sx,p.x,b),lerp(sy,p.y,b));c.lineWidth=3.5*unit;c.strokeStyle='#ffc56b';c.stroke()}}
  c.globalAlpha=1;for(let i=TRACE.length;i--;)if(TRACE[i].t>.4)TRACE.splice(i,1);
  // One short bar for each defence the ship has, above the dodge bar.
- const x0=min(W*.28,150)-81,w=50;Object.keys(DEF).forEach((k,i)=>{const D=DEF[k];if(G.tier<D.tier)return;const q=1-G.def[k]/D.rest,x=x0+i*(w+6),y=H-152;rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*q),4,2);c.globalAlpha=q<1?.5:1;c.fillStyle=D.c;c.fill();c.globalAlpha=1})}
+ const x0=min(W*.28,150)-81,w=50;Object.keys(DEF).forEach((k,i)=>{const D=DEF[k];if(G.tier<D.tier)return;const q=1-G.def[k]/D.rest,x=x0+i*(w+6),y=H-152-(KEYS.on?22:0);rr(x-2,y-2,w+4,8,4);c.fillStyle=INK;c.fill();rr(x,y,max(4,w*q),4,2);c.globalAlpha=q<1?.5:1;c.fillStyle=D.c;c.fill();c.globalAlpha=1})}
 
 /* Shortcuts for testing: a row of places in the menu, and keys 1 to 9 and 0 on a computer. */
 const JUMP=[['Planet',1],['Fleet battle',2],['Star',10],['Mothership',2,21],['Dyson swarm',5],['Black hole',8,9],['New universe',8,0],['Big bang',8,0],['Galactic relay',6],['Neutron star',9],['Stellar deconstructor',11],['Ringworld',4],['Black hole quarry',3],['War worlds',7],['Spinning black hole',13],['Open dark',32],...WORLDNAMES.slice(1).map((n,i)=>[n,1,null,i+1])];

@@ -1,5 +1,5 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.5.2'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.0'+(n?'.'+n:''))})();
 const $=i=>document.getElementById(i),TAU=Math.PI*2,{sin,cos,abs,min,max,floor,random,PI,hypot}=Math;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -10,7 +10,7 @@ const SPAN=1.09,WK=SPAN/.86,KU=.66/SPAN; // WK: how much wider the road is than 
 // SPAN: half the field's width in lane units, and the factor that keeps things their own size on a wider field
 let SHS=.8; // the ship's size, set in resize()
 function resize(){
- const r=$('game').getBoundingClientRect(),d=min(devicePixelRatio||1,2);W=max(1,r.width);H=max(1,r.height);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+ const r=$('game').getBoundingClientRect(),d=min(devicePixelRatio||1,1.75);W=max(1,r.width);H=max(1,r.height);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  bg.width=max(1,W*d*bgScale|0);bg.height=max(1,H*d*bgScale|0);
  const land=W>H*1.05;PW=land?min(max(W-420,W*.4),H*1.15):W;Ra=PW*(land?.58:.5);SHS=land?.8:.88;vx=W/2;
  const a0=land?H-92:H-256;ay=a0+H*(land?.055:.10);vy=max(82,a0*.3)+H*.10;unit=clamp(PW*.00185,.5,1.15);view(0);if(window.THREE&&typeof resize3=='function')resize3();
