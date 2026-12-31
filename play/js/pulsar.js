@@ -31,11 +31,11 @@ function makePulsar(){
  add(instanced(bg2,6,i=>[i%2?-1:1,floor(i/2)],2),mat({transparent:true,premultipliedAlpha:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:U,vertexShader:`attribute vec2 aI;varying vec3 q;`+HD+`void main(){float t=position.x*position.x,l=4.+t*230.;vec3 d=uA*aI.x,p=uP+d*l;vec3 b=normalize(cross(d,cameraPosition-p)+vec3(1e-4));float k=aI.y;
   p+=b*position.y*(.7+l*(k<.5?.028:k<1.5?.07:.15));q=vec3(position.x,position.y,k);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
  fragmentShader:HD+`varying vec3 q;void main(){float e=pow(1.-abs(q.y),q.z<.5?1.2:2.4),n=.75+.25*sin(q.x*q.x*90.-uT*60.);vec3 k=q.z<.5?vec3(.9,.97,1.):q.z<1.5?vec3(.35,.62,1.):vec3(.45,.25,1.);vec3 c=k*e*n*(q.z<.5?.75:.34)*pow(1.-q.x,.8)*smoothstep(0.,.03,q.x)*uW*(1.+.6*uF);gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}`}),2)}
-function drawPulsar(dt,I,w){for(const o of PU.o)o.visible=w>.01;if(w<=.01)return;const u=PU.u,k=w*w*(3-2*w),q=PLC.q;
+function drawPulsar(dt,I,w){for(const o of PU.o)o.visible=w>.01;if(w<=.01)return;const u=PU.u,k=w*w*(3-2*w)*max(.03,mgS(arK()*1.1)),q=PLC.q;
  // it comes from far ahead, hangs over the road, and slides off to the side as the road swings round it
- const n=k*(.25+.75*min(1,q*3)),b=bend(80);const x=b[0]*.6+24*sin(q*4.4+.5),y=max(b[1]*.6,-6)+lerp(17,12.5,n),z=-lerp(170,78,n);PU.x=lerp(PU.x??x,x,min(1,dt*1.5));PU.y=lerp(PU.y??y,y,min(1,dt*1.5));u.uP.value.set(PU.x,PU.y,z);
+ const n=k*(.25+.75*min(1,q*3)),b=bend(80);const x=b[0]*.6+24*sin(q*4.4+.5),y=max(b[1]*.6,-6)+lerp(17,12.5,n),z=-lerp(170,78,n);PU.x=lerp(PU.x??x,x,min(1,dt*1.5));PU.y=lerp(PU.y??y,y,min(1,dt*1.5));{const o=u.uP.value.set(PU.x,PU.y,z);if(!PLC.lv)PLC.sx=PU.x;orbit(o,15)}
  // half a turn on every beat: the axis leans, so that a beam comes down over the road each time
  const f=G.ph-floor(G.ph),ease=f+.10*sin(TAU*f),a=(floor(G.ph)+ease)*PI;PU.sp+=dt*24;u.uSpin.value=PU.sp%TAU;const L=.42;
- const d=V3(-PU.x*.9,-PU.y-3,-z).normalize();u.uA.value.set(sin(a)*cos(L),-sin(L)*cos(a),cos(a)*cos(L)).addScaledVector(d,.0).normalize();
+ const d=V3(-u.uP.value.x*.9,-u.uP.value.y-3,-u.uP.value.z).normalize();u.uA.value.set(sin(a)*cos(L),-sin(L)*cos(a),cos(a)*cos(L)).addScaledVector(d,.0).normalize();
  const hit=Math.exp(-Math.pow((f>.5?f-1:f)*7,2));u.uW.value=k;u.uF.value=hit*I;
  if(G.mode=='play'&&k>.7){const n=floor(G.ph);if(n!=PU.n){PU.n=n;flare(G.u+rnd(-.5,.5),.12,215,3.2*I,.28);flare(rnd(-.8,.8),.4,225,4*I,.3)}}}

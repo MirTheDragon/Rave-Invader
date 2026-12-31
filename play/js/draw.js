@@ -10,7 +10,7 @@ const fxRing=(x,y,r,h,l=.5,w=9)=>{if(FXV.rings.length<14)FXV.rings.push({x,y,r,h
 function fxSparks(x,y,n,v,h){for(let i=0;i<n&&FXV.sparks.length<90;i++){const a=(i+random()*.8)/n*TAU,k=v*rnd(.55,1.2);FXV.sparks.push({x,y,vx:cos(a)*k,vy:sin(a)*k,h:h+rnd(-40,40),t:0,l:rnd(.2,.42)})}}
 function watchFx(dt){
  const I=TR[trip].v,F=FXV;
- let shot=null;const ms=[];for(const x of G.shots)if(!x.fx){x.fx=1;if(!shot||!x.edge)shot=x;ms.push({du:x.u0-G.u,z:x.mz,w:x.w})}if(shot&&F.flash.length<4)flare(G.u,.035,T*400,shot.hot?3.2:2.3,.13);if(shot&&F.flash.length<4)F.flash.push({u:G.u,t:0,r:random()*TAU,h:random()*360,tier:shot.tier||1,hot:shot.hot,ms});for(const f of F.flash)f.t+=dt;F.flash=F.flash.filter(f=>f.t<.16);
+ let shot=null;const ms=[];for(const x of G.shots)if(!x.fx){x.fx=1;if(!shot||!x.edge)shot=x;ms.push({du:x.u0-G.u,z:x.mz,w:x.w,dy:x.dy})}if(shot&&F.flash.length<4)flare(G.u,.035,T*400,shot.hot?3.2:2.3,.13);if(shot&&F.flash.length<4)F.flash.push({u:G.u,t:0,r:random()*TAU,h:random()*360,tier:shot.tier||1,hot:shot.hot,ms});for(const f of F.flash)f.t+=dt;F.flash=F.flash.filter(f=>f.t<.16);
  for(const e of G.ents)if(e.flash===1&&e.hp>0){if(e.kind=='foe')bleed(e.u,e.z,7,.6,.8);const[x,y,k]=place(e.u,e.z);fxSparks(x,y,6,(160+260*k)*unit,e.hue);fxRing(x,y,46*k*unit,e.hue+180,.25,6)}
  if(F.seen.length)for(const e of F.seen)if(e.hp<=0&&e.dead){if(e.kind=='foe'){bleed(e.u,e.z,26,1,1.15);splat(e.u,e.z);flare(e.u,e.z,e.hue,3.4,.35)}const[x,y,k]=place(e.u,e.z),s=(.35+k)*unit;
   fxRing(x,y,95*s,e.hue,.45,13*s);if(I>.5)fxRing(x,y,150*s,e.hue+140,.65,7*s);fxSparks(x,y,11,430*s,e.hue+60)}
@@ -31,15 +31,19 @@ function drawFx(){
 const BLAST=9;
 function drawShot(s){
  const n=s.edge?max(4,BLAST-3):BLAST,len=(.1+(s.tier||1)*.012)*(s.edge?.6:1),k0=(s.w||1)*(s.hot?6.4:4.6)*(1+((s.tier||1)-1)*.06),pt=[];
- for(let i=0;i<=n;i++){const z=max(s.mz??0,s.z-len*i/n);pt.push(place(fan(s,z),z,GUNY*clamp(1-(z-(s.mz||0))*6)))}
+ for(let i=0;i<=n;i++){const z=max(s.mz??0,s.z-len*i/n);pt.push(place(fan(s,z),z,(GUNY+(s.dy||0))*clamp(1-(z-(s.mz||0))*(s.dy?3:6))))}
  c.lineCap='round';const line=(off,w,l,sh)=>{for(let i=n;i>0;i--){const p=pt[i],q=pt[i-1],f=1-i/(n+1),dx=q[0]-p[0],dy=q[1]-p[1],L=hypot(dx,dy)||1,o=off?sin(T*30-i*1.1)*off*k0*2*unit:0,o2=off?sin(T*30-(i-1)*1.1)*off*k0*2*unit:0;
    P();c.moveTo(p[0]-dy/L*o*p[2],p[1]+dx/L*o*p[2]);c.lineTo(q[0]-dy/L*o2*q[2],q[1]+dx/L*o2*q[2]);c.lineWidth=max(1,w*k0*unit*q[2]*(.25+.75*f));c.strokeStyle=hs(s.h+sh+i*38-T*500+3600*9,100,l);c.stroke()}};
  c.globalAlpha=.35;line(0,3.6,58,0);c.globalAlpha=1;line(0,1.9,60,0);if(!s.edge){line(1,.55,68,120);line(-1,.55,68,240)}
  const[x,y,k]=pt[0],r=max(1.6,k0*k*unit);P();c.arc(x,y,r*1.5,0,TAU);c.fillStyle=hs(s.h+T*500,100,66);c.fill();P();c.arc(x,y,r*.85,0,TAU);c.fillStyle='#fff';c.fill()}
 // Muzzle flash: petals of colour that open at the nose of the ship.
-function drawFlash(){for(const f of FXV.flash){for(const m of f.ms){const k=f.t/.16,[x,y]=place(G.u+m.du,m.z,GUNY),R=(f.tier==1?17:12)*(m.w||1)*unit*(.5+k*.9)*(f.hot?1.35:1);c.globalAlpha=1-k;
+function drawFlash(){for(const f of FXV.flash){for(const m of f.ms){const k=f.t/.16,[x,y]=place(G.u+m.du,m.z,GUNY+(m.dy||0)),R=(f.tier==1?17:12)*(m.w||1)*unit*(.5+k*.9)*(f.hot?1.35:1);c.globalAlpha=1-k;
   for(let i=0;i<9;i++){const a=i/9*TAU+f.r,w=.2;P();c.moveTo(x,y);c.lineTo(x+cos(a-w)*R*.55,y+sin(a-w)*R*.55);c.lineTo(x+cos(a)*R*(i%2?1:1.5),y+sin(a)*R*(i%2?1:1.5));c.lineTo(x+cos(a+w)*R*.55,y+sin(a+w)*R*.55);c.closePath();c.fillStyle=hs(i*40+f.h,100,62);c.fill()}
   P();c.arc(x,y,R*.3,0,TAU);c.fillStyle='#fff';c.fill()}}c.globalAlpha=1}
+// Lightning: while it lasts, sparks run round the ship, and an arc over it shows how much is left.
+function drawZip(){if(!(G.zip>0)||G.mode=='over')return;const[x,y]=arch(G.u,24*unit),k=G.zip/ZIP.t,w=SHS*VW.p*1.15;c.lineCap='round';c.lineJoin='round';
+ for(let i=0;i<4;i++){const a=(floor(T*14+i*.7)*2.4+i*1.57)%TAU,n=5;P();for(let j=0;j<=n;j++){const b=a+j*.2,r=w*(.8+.3*random()),X=x+cos(b)*r,Y=y+sin(b)*r*.5;j?c.lineTo(X,Y):c.moveTo(X,Y)}c.globalAlpha=.55*min(1,G.zip*2);c.lineWidth=5*unit;c.strokeStyle='#ffd21f';c.stroke();c.globalAlpha=min(1,G.zip*2);c.lineWidth=1.8*unit;c.strokeStyle='#fffbe0';c.stroke()}
+ c.globalAlpha=.9;P();c.arc(x,y-w*.15,w*1.05,-PI/2-.75*k,-PI/2+.75*k);c.lineWidth=3.5*unit;c.strokeStyle=G.zip<1.5&&T*8%2<1?'#fff':'#ffd21f';c.stroke();c.globalAlpha=1}
 // Danger ahead: your own shots can hide what is coming down your lane, so red embers run down the road towards you beneath them.
 function drawWarn(){
  if(G.mode!='play')return;const sp=pace(),low=-19*unit*6/Ra,near=[];
@@ -57,7 +61,7 @@ function draw(){
   const f=VW.f,r=(G.u*2.2-G.v*1.3)*f*(.4+.6*I);FXV.roll=lerp(FXV.roll||0,r,1-Math.exp(-dt*7)); // the chase view banks into turns
   const rad=abs(FXV.roll)*PI/180,z=`rotate(${FXV.roll.toFixed(2)}deg) scale(${(1+M.pulse*.014*I+q*.004+sin(rad)*max(W/H,H/W)).toFixed(4)})`;cv.style.transform=z;{const g=abs(VW.tilt),b=cos(g)+sin(g)*max(W/H,H/W);bg.style.transform=`rotate(${(VW.tilt*180/PI+FXV.roll).toFixed(1)}deg) scale(${(b*(1.06+.02*HA.hit[3]*I)).toFixed(3)})`}glc.style.transform=q>.3?`${z} translate(${sx}px,${sy}px)`:z}
  c.save();c.translate(sx,sy);const B=G.boss;
- drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawAlly2();drawStun();drawTough();drawDog();drawHard();drawDrain();
+ drawWarn();drawBooms2();for(const s of G.shots)drawShot(s);drawFlash();drawStray(dt);drawWeapons2();drawWing2();drawZip();drawStun();drawTough();drawDog();drawHard();drawDrain();
  drawBossBar(B);
  drawFx();drawLens(dt);
  for(const p of G.parts){c.globalAlpha=1-p.t/p.l;c.fillStyle=hs(p.h+p.t*200,100,65);const r=p.r;c.save();c.translate(p.x,p.y);c.rotate(p.t*8);P();p.k==0?c.arc(0,0,r,0,TAU):p.k==1?c.rect(-r,-r*.4,r*2,r*.8):(c.moveTo(0,-r),c.lineTo(r,r),c.lineTo(-r,r));c.fill();c.restore()}c.globalAlpha=1;

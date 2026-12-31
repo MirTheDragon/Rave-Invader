@@ -28,6 +28,7 @@ const say2=s=>$('msg').textContent=s,phone=/Android|iPhone|iPad|Mobile/i.test(na
  srcOk=()=>SRC=='game'||deaf||M.mic&&M.kind==SRC;
 function srcPaint(){for(const k in SRCN)$({mic:'smic',sys:'sys',file:'files',game:'nomic'}[k]).setAttribute('aria-pressed',SRC==k);
  $('go').hidden=!SRC;$('gol').textContent=SRC?`with ${SRCN[SRC]}`:'';$('ask').textContent=SRC?'Change the music':'What are you listening to?';
+ $('song').hidden=SRC!='game';$('song').innerHTML=`${TUNE.on&&TUNE.clear?'Playing':'Song'}: ${TUNE.name()}<small>Tap for the next song</small>`;
  $('lagb').hidden=!(M.mic&&M.kind!='mic')}
 async function tryMic(){store.set('ri-mic',Date.now());try{await micOn();return true}catch{return false}finally{store.set('ri-mic',0)}} // allowing the mic can reload the page, so the next load knows why
 const pickSongs=()=>new Promise(ok=>{const f=$('pickf');f.onchange=()=>{const l=[...f.files];f.value='';ok(l)};f.oncancel=()=>ok([]);f.click()});
@@ -45,4 +46,4 @@ function makeSources(){
  if(phone)$('sys').hidden=true;if(!SRCN[SRC]||phone&&SRC=='sys')SRC='';
  for(const[id,k]of[['smic','mic'],['sys','sys'],['files','file'],['nomic','game']])$(id).onclick=async()=>{if(k=='file'&&M.mic&&M.kind=='file')micOff();if(await listenTo(k))resume()};
  $('go').onclick=async()=>{if(srcOk()||await listenTo(SRC))resume()};
- srcPaint()}
+ $('song').onclick=()=>{TUNE.next();srcPaint()};srcPaint();setTimeout(TUNE.warm,900)}

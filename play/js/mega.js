@@ -7,12 +7,12 @@ const MGN=`uniform sampler2D uN;vec4 tri(vec3 p,vec3 n){vec3 w=n*n;w*=w;w/=w.x+w
 
 /* THE RING */
 const RWL=4000, // the length after which the ground repeats
-RWV=`uniform float uS,uW,uT,uBeat,uBass,uNar;const vec3 RR=vec3(150.,430.,-110.);// half height, half depth, where its middle is
+RWV=`uniform vec3 uOf;uniform float uS,uW,uT,uBeat,uBass,uNar;const vec3 RR=vec3(150.,430.,-110.);// half height, half depth, where its middle is
  // t: angle round the ring from the lowest point, x: across, h: over the ground
- vec3 rw(float t,float x,float h){vec3 n=normalize(vec3(0.,cos(t)*RR.y,sin(t)*RR.x));return vec3(x,-19.-90.*(1.-uW)*(1.-uW)+RR.x*(1.-cos(t)),RR.z-RR.y*sin(t))+n*h;}
+ vec3 rw(float t,float x,float h){vec3 n=normalize(vec3(0.,cos(t)*RR.y,sin(t)*RR.x));return vec3(x+uOf.x,-19.-uOf.y+RR.x*(1.-cos(t)),RR.z-uOf.z-RR.y*sin(t))+n*h;}
  // everything here lies behind the road, however the road bends
  vec4 far(vec3 p){vec4 q=projectionMatrix*viewMatrix*vec4(p,1.);q.z=q.w*min(.99999,.998+.0019*q.z/q.w);return q;}`;
-function makeRing(){const u=MG.r.u={uS:{value:0},uW:{value:0},uNar:{value:1},uN:CO.u.uN},U={...common(),...u};
+function makeRing(){const u=MG.r.u={uOf:{value:V3(0,0,0)},uS:{value:0},uW:{value:0},uNar:{value:1},uN:CO.u.uN},U={...common(),...u};
  const add=(g,m,ro)=>{const o=add3(g,m);o.renderOrder=ro;o.visible=false;MG.r.o.push(o);return o};
  const g=new THREE.PlaneGeometry(1,1,46,230);
  add(g,mat({side:THREE.DoubleSide,uniforms:U,vertexShader:RWV+`varying vec3 q,w;varying float vT;void main(){float k=position.y+.5,t=-.36+3.3*pow(k,1.25),v=position.x*2.,a=abs(v),x,h;
@@ -49,7 +49,7 @@ function makeRing(){const u=MG.r.u={uS:{value:0},uW:{value:0},uNar:{value:1},uN:
  // the sun in the middle, with its row of shadow panels
  add(new THREE.PlaneGeometry(2,2),mat({...MGglow,uniforms:U,vertexShader:`varying vec2 q;void main(){q=position.xy*4.;vec4 p=projectionMatrix*viewMatrix*vec4(vec3(26.,96.,-205.)+vec3(position.xy*58.,0.),1.);gl_Position=p;}`,
   fragmentShader:`varying vec2 q;uniform float uW,uT,uBeat;void main(){float r=length(q),e=max(r-.62,0.);float bar=step(.30,abs(fract(q.x*.62+uT*.035)-.5))*step(abs(q.y+.05*q.x),.30),core=smoothstep(.64,.60,r);vec3 c=vec3(1.,.90,.70)*core*1.2+(vec3(1.,.70,.36)*exp(-e*2.6)*.55+vec3(.5,.7,1.)*exp(-e*1.1)*.13)*smoothstep(4.,2.6,r)*(.85+.25*uBeat);c*=1.-.93*bar*smoothstep(2.6,1.2,abs(q.x));c*=uW;${MGout}}`}),-3.7)}
-function drawRing(dt,v,w){const R=MG.r;for(const o of R.o)o.visible=w>.01;if(w<=.01)return;const u=R.u;u.uS.value=(u.uS.value+dt*v*1.5)%(RWL*4);u.uW.value=mgS(w*1.15);u.uNar.value=H>W?.8:1}
+function drawRing(dt,v,w){const R=MG.r;for(const o of R.o)o.visible=w>.01;if(w<=.01)return;const u=R.u;u.uS.value=(u.uS.value+dt*v*1.5)%(RWL*4);u.uW.value=mgS(w*1.15);{const k=1-arK(),l=(PLC.lv||0)**2,s=PLC.sd||1;u.uOf.value.set(s*(70*k*k+170*l),150*k*k+430*l,130*k*k-260*l)}u.uNar.value=H>W?.8:1}
 
 /* THE QUARRY: one black hole. The road comes in from above, goes down to the disk and then round along it, close over the glowing gas.
    Machines stand round the jets and drink from them, and others skim the disk and leave dark furrows of light behind them. */
@@ -94,7 +94,7 @@ function makeQuarry(){const Q=MG.q,u=Q.u={uH:{value:[new THREE.Vector4(0,0,-150,
   fragmentShader:MGN+`varying vec3 q;varying float vD;uniform float uV,uW,uBeat;void main(){vec4 a=texture2D(uN,vec2(q.x*2.4+uV*.35,q.y*.2+q.z*.37));float y=abs(q.y),e=(exp(-pow((y-.72)*7.,2.))+.45*exp(-y*y*9.))*(1.-smoothstep(.85,1.,y));vec3 c=mix(vec3(1.,.95,.85),vec3(1.,.46,.16),smoothstep(0.,.5,q.x))*e*(.25+1.1*a.b)*pow(1.-q.x,1.5)*uW*(.8+.5*uBeat)*smoothstep(2.,14.,vD);${MGout}}`}),-2.55)}
 function drawQuarry(dt,I,w){const Q=MG.q;for(const o of Q.o)o.visible=w>.01;if(w<=.01){Q.x=null;return}const u=Q.u,q=PLC.q,S=(a,b)=>mgS((q-a)/(b-a)),nar=H>W?.62:1,b=bend(70);u.uW.value=mgS(w*1.2);u.uV.value+=dt*(.8+.8*I+M.bass*.5);
  // down: from high over the disk to just above it. round: the hole goes from straight ahead to our left side, and at the end it swings back before us
- const dn=S(.08,.50),rd=S(.26,.62),bk=S(.74,1),R=lerp(lerp(14,20,dn),25,S(.5,1))*(H>W?.85:1),cx=(lerp(lerp(8,-66,rd),-26,bk))*nar+b[0]*.35,cz=lerp(lerp(-165,-62,rd),-88,bk),hgt=lerp(lerp(58,9,dn),6.5,bk)+1.5*sin(T*.4);
+ const dn=S(.08,.50),rd=S(.26,.62),bk=S(.74,1),ar=arK(),k2=(1-ar)**2,lv=mgS((PLC.lv||0)*1.05),R=lerp(lerp(14,20,dn),25,S(.5,1))*(H>W?.85:1)*lerp(.05,1,ar**1.3),cx=lerp((lerp(lerp(8,-66,rd),-26,bk))*nar+b[0]*.35+(PLC.sd||1)*40*k2,-62,lv),cz=lerp(lerp(lerp(lerp(-165,-62,rd),-88,bk),-200,k2),70,lv*lv),hgt=lerp(lerp(lerp(58,9,dn),6.5,bk),24,lv)+30*k2+1.5*sin(T*.4);
  const nx=lerp(lerp(-.06,-.17,rd),.05,bk),nz=lerp(lerp(.44,.36,dn),.33,bk),n=V3(nx,1,nz).normalize(),e=1-Math.exp(-dt*2);Q.x=lerp(Q.x??cx,cx,e);Q.n=(Q.x==cx&&!Q.n?n.clone():Q.n||n.clone()).lerp(n,e).normalize();
  const cy=-hgt+(Q.n.x*(cam.position.x-Q.x)+Q.n.z*(cam.position.z-cz))/Q.n.y+b[1]*.25;Q.y=lerp(Q.y??cy,cy,e);if(w<.05)Q.y=cy;
  u.uH.value[0].set(Q.x,Q.y,cz,R);u.uAX.value.copy(Q.n);u.uX.value.set(1,0,0).addScaledVector(Q.n,-Q.n.x).normalize();u.uZ.value.crossVectors(u.uX.value,Q.n);
@@ -131,8 +131,8 @@ function makeWarworlds(){const w=MG.w,Y=V3(0,1,0),E=new THREE.Euler(),q=new THRE
  // crews: small craft round every world
  const dg=new THREE.PlaneGeometry(1,2,8,1);dg.translate(.5,0,0);w.d=add3(instanced(dg,300,i=>[i%3,random(),random(),random()],4),mat({...MGglow,uniforms:{...common(),uWp:w.uWp={value:[0,1,2].map(()=>new THREE.Vector4(0,0,-900,0))}},vertexShader:`attribute vec4 aI;uniform vec4 uWp[3];uniform float uT;varying vec3 q;vec3 at(float t){vec4 h=uWp[int(aI.x+.5)];float a=aI.y*6.2832+uT*(.35+.4*aI.w)-t*.10,r=h.w*(1.25+.6*aI.z);vec3 p=vec3(cos(a)*r,(aI.w-.5)*h.w,sin(a)*r);float i=aI.w*4.;p.yz=mat2(cos(i),sin(i),-sin(i),cos(i))*p.yz;return h.xyz+p;}void main(){vec4 h=uWp[int(aI.x+.5)];float t=position.x;vec3 p=at(t),e=cameraPosition-p,b=normalize(cross(at(t+.03)-p,e));p+=b*position.y*max(.08,length(e)*.0019)*(1.-.6*t);q=vec3(position.xy,aI.x);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);if(h.w<.1||p.z>4.)gl_Position=vec4(2.,2.,2.,1.);}`,fragmentShader:`varying vec3 q;void main(){float g=(1.-abs(q.y))*pow(1.-q.x,2.);vec3 c=(q.z<.5?vec3(.45,.9,.6):q.z<1.5?vec3(1.,.7,.35):vec3(1.,.35,.25))*g*.85;${MGout}}`}));w.d.visible=false}
 function drawWarworlds(dt,v,I,w){const Z=MG.w,on=w>.01;Z.d.visible=on;if(!on){for(const s of Z.s)s.g.visible=false;for(const b of Z.b)b.o.visible=false;return}
- const e=mgS(w*1.3),tall=H>W;
- Z.s.forEach((s,i)=>{s.q+=dt*min(1,v/6)*.030;if(s.q>1.12){s.q=0;s.sd=-s.sd}const q=s.q,z=lerp(-190,46,q**1.25),R=s.R*(tall?.72:1),b=bend(clamp(-z,0,125)),n=mgS((z+190)/60),off=lerp(30,13,mgS(q*1.4))+R;
+ const e=mgS(w*1.3)*lerp(.05,1,arK()**1.3),tall=H>W,past=PLC.lv?.10+.55*PLC.lv:0;
+ Z.s.forEach((s,i)=>{s.q+=dt*(min(1,v/6)*.030+past);if(s.q>1.12&&past)s.q=1.12;else if(s.q>1.12){s.q=0;s.sd=-s.sd}const q=s.q,z=lerp(-190,46,q**1.25),R=s.R*(tall?.72:1),b=bend(clamp(-z,0,125)),n=mgS((z+190)/60),off=lerp(30,13,mgS(q*1.4))+R;
   const x=b[0]+s.sd*off,y=lerp(4,R*.55+4,q)+b[1]*.8+2*sin(T*.2+i*2);s.g.visible=true;s.g.position.set(x,y,z);s.g.scale.setScalar(max(.001,R/10*e*n));s.R1=R*e*n;Z.uWp.value[i].set(x,y,z,s.R1);
   // the gun follows the world it is fighting
   const t=Z.s[(i+1)%3].g,yaw=Math.atan2(t.position.x-x,t.position.z-z),pit=-Math.asin(clamp((t.position.y-y)/max(1,hypot(t.position.x-x,t.position.y-y,t.position.z-z)),-.8,.8)),d=((yaw-s.g.rotation.y+PI)%TAU+TAU)%TAU-PI;s.g.rotation.y+=d*min(1,dt*.5);s.g.rotation.x=lerp(s.g.rotation.x,pit,min(1,dt*.5));s.g.rotation.z=.18*sin(T*.1+i*2);

@@ -196,10 +196,10 @@ const rockGeos=[];function buildRock(){
  const m=litMat(`float k=sin(vO.x*5.+sin(vO.y*4.)*1.5)+sin(vO.y*6.+vO.z*5.);c=rgbLit(n,v,uHue,vec3(.09));c+=hue2(uHue+.1*k)*smoothstep(.22,.0,abs(k))*(.75+uBeat*.6);`);
  const obj=new THREE.Mesh(pick(rockGeos),m),ax=V3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize();
  return{obj,update(t,b,h,hurt,e){m.uniforms.uHue.value=h/360;m.uniforms.uHurt.value=hurt;obj.quaternion.setFromAxisAngle(ax,t*(e?.spin||1))}}}
-const PICKS={power:{h:.14,n:'GUNS UP'},heart:{h:.97,n:'LIFE'}};
+const PICKS={power:{h:.14,n:'GUNS UP'},bolt:{h:.13,n:'LIGHTNING'}};
 function buildPick(kind){
  const o=new THREE.Group(),p=PICKS[kind]||PICKS.power,m=litMat(`c=hue2(${p.h.toFixed(2)})*(.55+uBeat*.3)+rgbLit(n,v,${p.h.toFixed(2)},vec3(.1))*.6+pow(max(n.y,0.),3.)*.4;`),wm=litMat(`c=vec3(1.);`);let g;
- if(kind=='heart'){const s=new THREE.Shape();s.moveTo(0,-.7);s.bezierCurveTo(-1.1,.05,-.55,.95,0,.35);s.bezierCurveTo(.55,.95,1.1,.05,0,-.7);g=new THREE.ExtrudeGeometry(s,{depth:.3,bevelSize:.08,bevelThickness:.1,bevelSegments:2,curveSegments:8});g.translate(0,0,-.15)}
+ if(kind=='bolt'){const s=new THREE.Shape();[[.30,1.0],[-.52,-.12],[-.06,-.12],[-.30,-1.0],[.52,.16],[.06,.16]].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));g=new THREE.ExtrudeGeometry(s,{depth:.26,bevelSize:.05,bevelThickness:.06,bevelSegments:1});g.translate(0,0,-.13)}
  
  else{const s=new THREE.Shape();[[0,.8],[.72,.05],[.3,.05],[.3,-.7],[-.3,-.7],[-.3,.05],[-.72,.05]].forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));g=new THREE.ExtrudeGeometry(s,{depth:.28,bevelSize:.05,bevelThickness:.05,bevelSegments:1});g.translate(0,0,-.14)}
  const core=new THREE.Mesh(g,m),ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.07,4,28),wm);o.add(core,ring);
@@ -244,12 +244,12 @@ function draw3(dt){
   const pz=boss?max(M.pulse*.55,HA.hit[1]*.9,HA.r4):e.kind=='foe'?lerp(M.pulse,HA.hit[e.hb??=1+floor(random()*6)],.7):e.kind=='rock'?HA.hit[2]:HA.r1;
   if(e.under)e.lift=lerp(e.lift||0,1,1-Math.exp(-dt*16));at3(b.obj,e.u,(boss?e.type=='hole'?4:1.7:e.f?.mother?3.2:22*unit/pxu+.1)+(e.lift||0)*2.1,e.z);b.obj.rotation.z=e.u*SPAN*LEAN*(boss?.5:1)+rollAt(DEPTH*e.z);b.obj.rotation.x=boss?0:-.12;
   b.obj.scale.setScalar((boss?(e.type=='hole'?2.5:1.15)*(1+.13*((e.stage||1)-1+(e.shift>0?sin(e.shift*30)*.35:0))):e.kind=='rock'?.72*e.sz:e.kind=='foe'?e.f.hard?1:e.f.mother?1.5:e.f.tough?1.1:1.35:.85)*(1+pz*.10*I)*min(1,(e.t0??e.t)*2.5));
-  if(e.f?.mother)e.launch=lerp(e.launch,e.open?1:0,min(1,dt*5));if(e.def){poseTitan(b.obj,e);b.obj.scale.setScalar(titanS(e.def)*(e.wild&&e.def.grow!==0?1.18+.05*pz:1))}const mon=boss?e.type!='hole'&&!e.def:e.kind=='foe'&&!e.f.mother&&!e.f.hard&&!e.f.fly;let vt=e.t;
+  if(e.f?.mother)e.launch=lerp(e.launch,e.open?1:0,min(1,dt*5));if(e.def){poseTitan(b.obj,e);b.obj.scale.setScalar(titanS(e.def)*(e.wild&&e.def.grow!==0?1.18+.05*pz:1)*ascScale(e))}const mon=boss?e.type!='hole'&&!e.def:e.kind=='foe'&&!e.f.mother&&!e.f.hard&&!e.f.fly;let vt=e.t;
   if(mon){ // Time itself moves in beats: a hard lurch on the beat, then a hang. They hop, land, squash and lean the other way.
    const hr=boss?1:e.hr??=pick([.5,1,1,2]),p=G.ph*hr,n=floor(p),f=p-n,q=1-(1-f)**3,sd=n%2?1:-1;vt=(e.seed??=random()*9)+(n+q)*.62/hr;
    const sq=pz*(.1+.12*I),k=b.obj.scale;b.obj.position.y+=4*f*(1-f)*(boss?.3:.42)/hr**.5*(.5+.5*I);k.set(k.x*(1+sq*.7),k.y*(1-sq),k.z*(1+sq*.7));b.obj.rotation.z+=sd*(2*q-1)*(boss?.09:.2)*(.4+.6*I)}
   b.seen=true;b.vt=vt;if(b.uX&&e.hp>0){if(boss){const g=(1-e.hp/e.max)*8;b.uX.set(lerp(b.uX.x,g,min(1,dt*3)),14,2)}else if(!e.f?.tough&&!e.f?.hard&&e.f.hp>1&&e.hp<e.f.hp)b.uX.set(b.uX.x+dt,.2,.4);else b.uX.set(0,0,0)}
-  b.update(vt,pz,(e.hue||0)*.35+(e.stage||0)*95+T*22*I*(e.stage||1)*(e.wild?9:1),boss&&e.shift>0?max(e.flash,.5+.5*sin(e.shift*26)):e.flash||0,e)}
+  b.update(vt,pz,(e.hue||0)*.35+(e.stage||0)*95+T*22*I*(e.stage||1)*(e.wild?9:1),boss&&e.shift>0?max(e.flash,.5+.5*sin(e.shift*26)):e.flash||0,e);if(e.def&&e.two)ascDraw(b.obj,e,pz,(e.hue||0)*.35+285+T*22*I,e.flash||0)}
  drawStrikes();drawGaps();stageFx(B?.def?null:B,dt);
  for(const[e,b]of live){if(!b.seen){live.delete(e);if(b.uK&&e.cut){ // cut in half: a twin body in the same pose shows the other half
   const w=pool.get(b.key).pop()||e.f.build();inFront(w.obj);w.key=b.key;w.seed=b.seed;S3.add(w.obj);b.uX.set(0,0,0);const a=e.cut*.38;b.uK.set(-sin(a),cos(a),1,0);w.uK.set(-sin(a),cos(a),-1,0);corpses.push({b,w,e,t:0,vt:b.vt||0,rz:b.obj.rotation.z,s:b.obj.scale.x})}

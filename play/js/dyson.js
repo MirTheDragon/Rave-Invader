@@ -27,7 +27,7 @@ function makeDyson(){
   float i=k*1.13+.3,j=k*2.1;p.yz=mat2(cos(i),sin(i),-sin(i),cos(i))*p.yz;p.xz=mat2(cos(j),sin(j),-sin(j),cos(j))*p.xz;vec3 c=uSun+p;float b=uBands[int(k*3.)];
   vT=mod(k,5.);vK=b*b*.8;vR=.9;put(c,normalize(-p+cross(p,vec3(.3,1.,.2))*.35*sin(uT*.4+aI.w*6.)),(.45+aI.w*.8)*uW*uR/30.,aI.w*6.);if(c.z>8.)gl_Position=vec4(2.,2.,2.,1.);}`));
  DY.o=[near,far,...stations(U)];for(const o of DY.o){o.visible=false;o.renderOrder=-2.6}}
-function drawDyson(w){for(const o of DY.o)o.visible=w>.01;DY.u.uW.value=w*w*(3-2*w);const S=CO.u.uS.value[0];DY.u.uSun.value.set(S.x,S.y,S.z);DY.u.uR.value=S.w}
+function drawDyson(w){for(const o of DY.o)o.visible=w>.01;w*=mgS(arK()*1.2);DY.u.uW.value=w*w*(3-2*w);const S=CO.u.uS.value[0];DY.u.uSun.value.set(S.x,S.y,S.z);DY.u.uR.value=S.w}
 
 // Builds one geometry out of many parts. The callback gets add(shape, place, turn, scale, kind).
 const dyKit=(()=>{const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler();

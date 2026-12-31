@@ -31,7 +31,7 @@ function drawInside(dt,w){const u=BH.u,D=cam.position.z-BHin.z,e=1-Math.exp(-dt*
 let APP=null;
 function drawApproach(w,q){const on=w>.02&&!G.voy&&!G.fall&&!G.bossDone&&routeOf(G.wave)[0]=='hole';if(!on){if(APP)APP.obj.visible=false;return}
  if(!APP){APP=buildHole();S3.add(APP.obj)}poseApproach(w,q)}
-function poseApproach(w,q){const s=(1.2+2.6*q*q)*BHss(0,.8,w),z=-lerp(92,56,q);APP.obj.visible=true;APP.obj.scale.setScalar(max(.01,s));APP.obj.position.set(surf(0,0)[0],lerp(9,11,q)-1.8*s,z);APP.update(T,M.pulse,14,0,{stage:2})}
+function poseApproach(w,q){const s=(1.2+2.6*q*q)*BHss(0,.8,w)*lerp(.06,1,arK()**1.3),z=-lerp(92,56,q);APP.obj.visible=true;APP.obj.scale.setScalar(max(.01,s));APP.obj.position.set(surf(0,0)[0],lerp(9,11,q)-1.8*s,z);APP.update(T,M.pulse,14,0,{stage:2})}
 
 function startFall(trial){G.fall={t:0,s:0,trial:!!trial};G.q=[];G.bars=[];G.left=0;G.bossDone=true;G.rest=G.wait=0;G.shake=.8;for(const e of G.ents)if(!isPick(e)&&e.z>.25)e.dead=1;
  const P=PLC;P.wave=P.warned=G.wave;if(P.now!='hole'||P.next){P.now='hole';P.next=null;P.warp=0;trial=1}

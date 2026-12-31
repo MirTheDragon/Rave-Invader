@@ -1,9 +1,9 @@
 /* ---------- BOSS HEALTH ----------
-   Bars at the top, one under the other. The upper one has to go before the one under it: creatures have one, warships an orange hull over a red
+   Second forms (ascend.js) have a white bar over a red one. Bars at the top, one under the other. The upper one has to go before the one under it: creatures have one, warships an orange hull over a red
    core, The Sum a green shield over both. That Which Waits has one green bar, and its last form white over purple over blue. */
 const SHIPS=new Set(['cube','hive','litany','throne','concord','mandate','uninvited','queen','wreck','scourge']);
 const HB={red:['#ff5a5f','#e0102c','#5a0614'],orange:['#ffc06a','#ff7a10','#6a2c00'],blue:['#a6d8ff','#1f86ff','#062a66'],green:['#a8ffc0','#16d860','#04491f'],purple:['#d9a6ff','#9a2cff','#33085e'],white:['#ffffff','#dfe6f5','#5d6478']};
-const layersOf=B=>B.def?.survive?B.ev?['blue','purple','white']:['green']:B.type=='cube'?['red','orange','green']:SHIPS.has(B.type)?['red','orange']:['red'];
+const layersOf=B=>B.def?.survive?B.ev?['blue','purple','white']:['green']:B.two?['red','white']:B.type=='cube'?['red','orange','green']:SHIPS.has(B.type)?['red','orange']:['red'];
 
 /* That Which Waits, as the player left it. p: how much of the green bar is left. n: meetings, won: how often its last form was killed.
    Its wounds stay from one meeting to the next, also between games. A ship at its last form that hits it without a pause from the first beat
@@ -18,7 +18,7 @@ function voidStart(B){B.vp=voidReal()?VOID.p:G.lab.vp??1;B.max=1;B.hp=B.vp;B.len
 // Its last form. B.vk: the bars left under the one that B.hp stands for
 function voidLast(B){B.ev=1;B.vk=2;B.hp=1;B.near=.1;B.left=B.len;B.stage=2;B.mad=true;B.st=[];B.busy=4;B.name='What It Was Hiding';say(B.name,'This one can be killed')}
 function voidBurst(B,n){const[x,y]=place(B.u,min(.95,B.z),2);for(let i=0;i<n;i++)fxRing(x,y,(260+190*i)*unit,[0,275,205][i%3],.8+i*.25,13);fxSparks(x,y,40,900*unit,205);flare(B.u,B.z,275,9,1);G.shake=1;for(const e of G.ents)if(!isPick(e)&&!e.f?.hard&&e.z>.05){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,e.hue)}}
-const voidDrop=(B,n)=>{for(let i=0;i<n;i++)spawn(i==0&&G.lives<3?'heart':'power',clamp((i-(n-1)/2)*.62+rnd(-.1,.1),-.85,.85),.8-.12*i)};
+const voidDrop=(B,n)=>{for(let i=0;i<n;i++)spawn(i==0&&boltOK()&&random()<.4?'bolt':'power',clamp((i-(n-1)/2)*.62+rnd(-.1,.1),-.85,.85),.8-.12*i)};
 function voidHit(B,dmg){B.took=(B.took||0)+dmg;
  if(!B.ev){B.vp=B.hp=max(0,B.vp-dmg/VOIDPOOL);if(voidReal()){VOID.p=B.vp;if(T-(B.saved||0)>2||!B.vp){B.saved=T;voidSave()}}if(!B.vp){B.turn=0;B.shift=VOIDTURN;B.st=[];B.near=.1;G.stop=.12;voidBurst(B,1);say('It stops pretending','')}return}
  B.hp-=dmg/VOIDBAR[B.vk];if(B.hp>0)return;
@@ -38,11 +38,11 @@ const HBH=64,HBOPEN=[.35,.85,1.5]; // height of the canvas; seconds before the f
 function drawBossBar(B){const el=$('bb'),W0=min(260,W-250)+8,r=min(2,devicePixelRatio||1),on=!!B&&G.mode=='play';$('game').classList.toggle('boss',on);if(!on){if(!B)HBAR.dy=0;return}
  if(HBAR.w!=W0*r){HBAR.w=W0*r;el.width=W0*r;el.height=HBH*r;el.style.width=W0+'px';HBAR.c=el.getContext('2d')}const c=HBAR.c,dt=clamp(T-HBAR.t,0,.05);HBAR.t=T;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,W0,HBH);
  const surv=B.def?.survive,L=B.pack?B.pack.map(p=>p.s.c):layersOf(B),N=L.length;let R;
- if(HBAR.B!==B||HBAR.rows.length<N||surv&&HBAR.ev!=!!B.ev){HBAR.B=B;HBAR.ev=!!B.ev;HBAR.born=T;HBAR.top=N-1;HBAR.rows=L.map(()=>({bar:0,hit:0,fl:0,sh:1}))}
+ if(HBAR.B!==B||HBAR.rows.length<N||HBAR.ev!=!!(B.ev||B.two)){HBAR.B=B;HBAR.ev=!!(B.ev||B.two);HBAR.born=T;HBAR.top=N-1;HBAR.rows=L.map(()=>({bar:0,hit:0,fl:0,sh:1}))}
  if(B.pack)R=B.pack.map(p=>({k:p.dying?0:clamp(p.hp/p.max),live:!p.dying,flash:p.flash>.6}));
  else{const f=clamp(B.hp/B.max),pos=surv?(B.ev?B.vk:0)+f:f*N,i=clamp(Math.ceil(pos-1e-6)-1,0,N-1);
-  if(i<HBAR.top){HBAR.top=i;const[x,y]=place(B.u,min(.95,B.vz??B.z),1.5);HBAR.rows[N-1-i-1].hit=1;fxRing(x,y,260*unit,i?145:28,.8,12);fxRing(x,y,170*unit,0,.6,8);G.shake=max(G.shake,.6);pop(x,y,B.ev?i?'ITS WHITE BAR IS GONE':'ITS PURPLE BAR IS GONE':i==N-2&&N==3?'ITS SHIELD IS DOWN':'ITS ARMOR IS GONE',i?145:28)}
-  const m=B.stages||1;R=L.map((_,q)=>{const j=N-1-q;return{k:j>i?0:j<i?1:f<=0&&!surv?0:pos-i,live:j==i,gone:j>i,flash:j==i&&B.flash>.6&&!(B.shift>0),j}});
+  if(i<HBAR.top){HBAR.top=i;const[x,y]=place(B.u,min(.95,B.vz??B.z),1.5);HBAR.rows[N-1-i-1].hit=1;fxRing(x,y,260*unit,i?145:28,.8,12);fxRing(x,y,170*unit,0,.6,8);G.shake=max(G.shake,.6);pop(x,y,B.ev?i?'ITS WHITE BAR IS GONE':'ITS PURPLE BAR IS GONE':B.two?'ITS WHITE BAR IS GONE':i==N-2&&N==3?'ITS SHIELD IS DOWN':'ITS ARMOR IS GONE',i?145:28)}
+  const m=B.two?1:B.stages||1;R=L.map((_,q)=>{const j=N-1-q;return{k:j>i?0:j<i?1:f<=0&&!surv?0:pos-i,live:j==i,gone:j>i,flash:j==i&&B.flash>.6&&!(B.shift>0),j}});
   if(!surv)for(const o of R)o.marks=Array.from({length:m-1},(_,a)=>(a+1)/m*N-o.j).filter(t=>t>.02&&t<.98)}
  const w=W0-8,X=4,H=N>1?9:12,age=T-HBAR.born;let y=4;
  R.forEach((o,q)=>{const S=HBAR.rows[q],C=HB[L[B.pack?q:o.j]],a=(age-HBOPEN[0]-q*HBOPEN[1])/HBOPEN[2],g=mgS(a);if(a<=0)return;

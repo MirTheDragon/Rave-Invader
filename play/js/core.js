@@ -1,5 +1,5 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.2'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.3'+(n?'.'+n:''))})();
 const $=i=>document.getElementById(i),TAU=Math.PI*2,{sin,cos,abs,min,max,floor,random,PI,hypot}=Math;
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+random()*(b-a),pick=a=>a[floor(random()*a.length)];
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -13,7 +13,7 @@ function resize(){
  const r=$('game').getBoundingClientRect(),d=min(devicePixelRatio||1,2);W=max(1,r.width);H=max(1,r.height);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
  bg.width=max(1,W*d*bgScale|0);bg.height=max(1,H*d*bgScale|0);
  const land=W>H*1.05;PW=land?min(max(W-420,W*.4),H*1.15):W;Ra=PW*(land?.58:.5);SHS=land?.8:.88;vx=W/2;
- ay=land?H-92:H-256;vy=max(82,ay*.3);unit=clamp(PW*.00185,.5,1.15);view(0);if(window.THREE&&typeof resize3=='function')resize3();
+ const a0=land?H-92:H-256;ay=a0+H*(land?.055:.10);vy=max(82,a0*.3)+H*.10;unit=clamp(PW*.00185,.5,1.15);view(0);if(window.THREE&&typeof resize3=='function')resize3();
 }
 
 /* The camera. f slides from the wide view (0) to a low chase view over the ship's shoulder (1).
@@ -23,11 +23,12 @@ const VW={ti:0,spd:0,tilt:0,gv:0,ox:0,f:0,d:12,p:1,vy:0,ay:0,cx:0,hc:7};
 const nearK=d=>lerp(1,clamp((d+1)/11,.12,1),clamp(VW.spd*1.6));
 function view(dt){
  // Playing well pulls the camera in, and so does fast, loud music. A hit or a quiet part lets it drift back out.
- const beatF=clamp((M.bpm-100)/45)*clamp((M.fast-.25)/.35),go=G.mode!='play'?0:clamp(G.flow*.78+beatF*.34+(G.frenzy>0?.2:0));
- // Real speed, 0 to 1. Going fast pulls the camera right down behind the ship and stretches the view.
- {const s=G.mode!='play'?0:clamp((pace()-.27)/.36+(G.boost>0?.45:0)+warpK()*.6+(G.voy?.25:0));VW.spd=lerp(VW.spd,s,1-Math.exp(-dt*(s>VW.spd?2.2:1.1)))}const q=clamp(VW.spd*1.4)**1.3*(TR[trip].v<.5?.5:1);
+ const beatF=clamp((M.bpm-100)/45)*clamp((M.fast-.25)/.35),go=G.mode!='play'?0:clamp(G.flow*.42+beatF*.16+(G.frenzy>0?.2:0));
+ // Real speed, 0 to 1. Getting faster pulls the camera in behind the ship and stretches the view. VW.av is what the eye got used to in the
+ // last seconds: when the speed stays, the camera goes back out.
+ {const s=G.mode!='play'?0:clamp((pace()-.27)/.36+(G.boost>0?.45:0)+warpK()*.6+(G.voy?.25:0));VW.av=lerp(VW.av||0,s,1-Math.exp(-dt/2.6));const k=clamp(s-.72*VW.av);VW.spd=lerp(VW.spd,k,1-Math.exp(-dt*(k>VW.spd?2.2:1.5)))}const q=clamp(VW.spd*1.4)**1.3*(TR[trip].v<.5?.5:1);
  VW.f=lerp(VW.f,go*(TR[trip].v<.5?.5:1),1-Math.exp(-dt*.9));const f=VW.f*VW.f*(3-2*VW.f),P0=Ra/6*(1-(W>H?.06:.24)*abs(sin(VW.tilt)));
- VW.d=lerp(lerp(12,5.6,f),2.9,q);VW.p=P0*lerp(lerp(1,1.3,f),1.6,q)*(1+.025*q*M.pulse+.014*(HA.r4+HA.r16)*TR[trip].v);{VW.ti=lerp(VW.ti,G.boss?.def?.mini?.35:G.boss?.def||G.fall?.t>2?1:0,1-Math.exp(-dt*1.1));const v=lerp(vy,max(vy,ay*(W>H?.47:.42)),VW.ti);VW.vy=lerp(v,lerp(v,ay,lerp(.46,.60,q)*(1-.45*VW.ti)),max(f,q))} // a titan needs sky, so the horizon sinks
+ VW.d=lerp(lerp(12,7.6,f),5.2,q);VW.p=P0*lerp(lerp(1,1.14,f),1.3,q)*(1+.025*q*M.pulse+.014*(HA.r4+HA.r16)*TR[trip].v);{VW.ti=lerp(VW.ti,G.boss?.def?.mini?.35:G.boss?.def||G.fall?.t>2?1:0,1-Math.exp(-dt*1.1));const v=lerp(vy,max(vy,ay*(W>H?.47:.42)),VW.ti);VW.vy=lerp(v,lerp(v,ay,lerp(.26,.36,q)*(1-.45*VW.ti)),max(f,q))} // a titan needs sky, so the horizon sinks
  VW.ay=ay+16*unit*f;VW.hc=(VW.ay-VW.vy)/VW.p;
  {const e=W>H?.38:.68;VW.cx=surf(G.u*SPAN,0)[0]*lerp(e,.8,f)+.35*f} // the view slides along with the ship, more on a narrow screen
  // In a steep bank the low side of the road would sink under the buttons, so the view rides up with the ship.

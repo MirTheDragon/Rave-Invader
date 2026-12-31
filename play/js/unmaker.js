@@ -61,14 +61,14 @@ const HARV=()=>{const box=new THREE.BoxGeometry(1,1,1),cyl=new THREE.CylinderGeo
  a=>{a(tor(2.2,.34,30),[0,.4,0],[PI/2,0,0]);a(tor(2.2,.12,30),[0,1.1,0],[PI/2,0,0]);a(oct,[0,1.6,0],[0,.6,0],[.9,1.3,.9]);for(let i=0;i<6;i++){const t=i/6*TAU;a(cyl,[cos(t)*1.2,.9,sin(t)*1.2],[-sin(t)*1.3,0,cos(t)*1.3],[.09,2,.09]);a(new THREE.SphereGeometry(1,10,7),[cos(t)*2.2,.75,sin(t)*2.2],[0,0,0],[.5,.5,.5],1);a(box,[cos(t+.5)*2.6,.4,sin(t+.5)*2.6],[0,-t-.5,0],[.2,.1,.4],2)}jaws(a,9,2,2.5,-1);eng(a,0,1.6,-1.6,.5)},
  a=>{for(let i=0;i<6;i++){const s=1-.09*i;a(box,[0,.7+.12*sin(i),2.4-i*1.15],[.08*(i%2?1:-1),0,PI/4],[1.35*s,1.35*s,.8]);if(i<5)a(cyl,[0,.7,1.85-i*1.15],[PI/2,0,0],[.5*s,.5,.5*s],1);for(const q of[-1,1])a(cone,[q*1.3*s,-.4,2.4-i*1.15],[0,0,q*.5+PI],[.12,1.9,.12],4)}jaws(a,5,.9,1.8,-1.1);a(oct,[0,.9,3.3],[0,0,0],[.5,.35,.6]);a(box,[0,1.1,3.6],[0,0,0],[.6,.08,.2],2);eng(a,0,.7,-4.2,.45)}]};
 function drawUnmaker(dt,v,I,w){for(const o of UM.o)o.visible=w>.01;if(w<=.01){UM.out=0;UM.x=null;return}
- const u=UM.u,S=x=>{x=clamp(x);return x*x*(3-2*x)},q=PLC.q,e=S(q*1.02),leave=PLC.now=='unmaker'&&!PLC.next?0:1,tall=H>W;
- UM.out=leave&&PLC.now=='unmaker'||UM.out?UM.out+dt/2.1:0;const x=UM.out;u.uW.value=S(w*3);
+ const u=UM.u,S=x=>{x=clamp(x);return x*x*(3-2*x)},q=PLC.q,e=S(q*1.02),leave=PLC.now=='unmaker'&&!PLC.next&&!PLC.lv?0:1,ar=arK(),sc=lerp(.06,1,ar**1.3),tall=H>W;
+ UM.out=leave&&PLC.now=='unmaker'||UM.out?UM.out+dt/2.8:0;const x=UM.out;u.uW.value=S(w*3*ar);
  UM.t+=dt*(.55+.75*I)*(1+x);u.uCt.value=UM.t%1000;
  // it swells while they thin it out; the volume falls all the way
- const R=lerp(25,43,e),r=lerp(12.5,3.4,Math.pow(e,.8));u.uRg.value.set(R,r,S(q*1.1-.1),lerp(7.6,10,e));
+ const R=lerp(25,43,e)*sc,r=lerp(12.5,3.4,Math.pow(e,.8))*sc;u.uRg.value.set(R,r,S(q*1.1-.1),lerp(7.6,10,e)*sc);
  const z=lerp(-175,tall?-88:-74,S(q*1.5))+(x*x*1.6+x*.4)*110,b=bend(clamp(-z,0,125)),y=b[1]+lerp(14,9,e)*(1-S(x*1.6)*.6);
  UM.x=lerp(UM.x??b[0],b[0],min(1,dt*2.5));UM.y=lerp(UM.y??y,y,min(1,dt*2.5));if(x>0){UM.x=lerp(UM.x,b[0],S(x*1.6));UM.y=lerp(UM.y,y,S(x*1.6))}
- u.uC.value.set(UM.x,UM.y,z);
+ {const k=(1-ar)**2;u.uC.value.set(UM.x+(PLC.sd||1)*48*k,UM.y+22*k,lerp(z,-195,k))}
  // the axis: leaning at first, so that the ring reads as a ring, and square to the road for the way through
  const t=lerp(.74,.40,e)*(1-S(x*2)),s=lerp(.5,.32,e)*sin(UM.t*.09+.8)*(1-S(x*2));u.uA.value.set(sin(s)*cos(t),sin(t),cos(s)*cos(t)).normalize();
  if(G.mode=='play'&&w>.7){const n=floor(G.ph);if(n!=UM.n){UM.n=n;if(n%2==0)flare(rnd(-.8,.8),.3,lerp(32,215,q),3*I,.35)}if(x&&UM.zz<-6&&z>=-6)G.shake=max(G.shake,.3)}UM.zz=z}

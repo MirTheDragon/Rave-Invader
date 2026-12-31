@@ -1,5 +1,5 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.2'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.3'+(n?'.'+n:''))})();
 /* ---------- LOOP ---------- */
 let lastT=performance.now(),slow=0;const letters=[];
 // The title tears into red, green and blue on the bass. Mellow, the reduced motion default, keeps the tear small and the letters still.
@@ -55,14 +55,14 @@ for(const n of['pointerup','pointercancel','lostpointercapture']){gun.addEventLi
 st.addEventListener('pointerdown',hold);
 $('tap').addEventListener('pointerdown',e=>{e.preventDefault();if(!M.mic&&TUNE.live())TUNE.toggle();else if(!M.mic||M.silent)tapBeat()});
 $('pause').onclick=pause;$('rtap').addEventListener('pointerdown',e=>{e.preventDefault();if(G.rel<=0)IN.cock=1;try{navigator.vibrate?.(18)}catch{}reload()});
-addEventListener('keydown',e=>{if(G.mode!='play')return;const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=1;else if(k=='arrowright'||k=='d')IN.r=1;else if(k==' ')IN.fire=true;else if(k=='shift'){if(!e.repeat)dodge(IN.l?-1:IN.r?1:G.u>0?-1:1)}else if(k=='r'||k=='arrowdown')reload();else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
+addEventListener('keydown',e=>{if(G.mode!='play')return;const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=1;else if(k=='arrowright'||k=='d')IN.r=1;else if(k==' ')IN.fire=true;else if(k=='shift'){if(!e.repeat)dodge(IN.l?-1:IN.r?1:G.u>0?-1:1)}else if(k=='r'||k=='arrowdown')reload();else if(k=='p'||k=='escape')pause();else if(k=='m')TUNE.toggle();else if(k=='n'&&TUNE.live())TUNE.next();else if(k=='t'&&!TUNE.live())tapBeat();else return;e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')IN.l=0;if(k=='arrowright'||k=='d')IN.r=0;if(k==' ')IN.fire=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();remember();if(TUNE.on)M.ctx?.suspend();FILES.el?.pause()}else {M.ctx?.resume();if(M.mic&&M.kind=='file')FILES.el?.play().catch(()=>{})}});
 addEventListener('resize',resize);
 const setAuto=()=>{$('auto').textContent='Auto reload: '+(auto?'On':'Off');$('auto').setAttribute('aria-pressed',auto);gunLabel()};setAuto();$('auto').onclick=()=>{auto=!auto;store.set('ri-auto',auto?'1':'0');setAuto()};
 const setTrip=()=>$('trip').textContent='Trip: '+TR[trip].n;setTrip();$('trip').onclick=()=>{trip=(trip+1)%3;store.set('ri-trip',trip);setTrip()};
-const resume=()=>{if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else{begin();startLaunch()}};
+const resume=()=>{TUNE.clear=false;if(G.mode=='pause'){G.mode='play';TUNE.play();$('menu').hidden=true;$('hud').hidden=$('pads').hidden=false}else if(LAB.next)labStart(LAB.next);else{begin();startLaunch()}};
 if(Date.now()-(+store.get('ri-mic')||0)<20000){$('msg').textContent='Mic allowed? Tap once more to enter.'}
 makeSources();
 const hot=window.claude?.hot,boot=d=>{init3();resize();if(d&&d.score>0){Object.assign(G,d);G.tier=clamp(floor(d.tier)||1,1,MAXT);G.ammo=clip();G.armor=ARMOR[G.tier];G.mode='pause';menu(`${G.score} points`,'The game was updated. Your run is still here.','Continue')}requestAnimationFrame(frame)};

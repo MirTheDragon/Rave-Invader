@@ -73,7 +73,7 @@ function drawKerr(dt,I,w){for(const o of KR.o)o.visible=w>.01;if(w<=.01){KR.said
  const B=G.boss?.def?.drive,sg=G.sling,on=B||sg;KR.orb=sg?1:clamp(KR.orb+(on?dt/5:-dt/5));const O=mgS(KR.orb),J=slK(),near=J.dive,past=mgS(((sg?.t||0)-3.7)/.6),out=J.out;
  u.uV.value+=dt*(1+.7*I+M.bass*.8)*(1+1.2*J.pass+2.5*near+3*out);u.uW.value=mgS(w*1.2)*(1-mgS(((sg?.t||0)-11.6)/1.3)*.6);u.uIn.value=i;u.uEat.value=S(0,.45);u.uDeep.value=S(.80,.98)*(1-past);u.uOrb.value=O;u.uSl.value=out;
  // the hole comes up slowly, then all at once
- const R=(8.5+9*S(0,.34)+17*S(.26,.50)+230*S(.46,.65)**2)*(port?.8:1),hx=lerp(-16*nar,0,S(.1,.45))+KR.X,hy=lerp(30,24,S(0,.45))+KR.Y;
+ const R=(8.5+9*S(0,.34)+17*S(.26,.50)+230*S(.46,.65)**2)*(port?.8:1)*(KR.ar=lerp(.05,1,arK()**1.3)),hx=lerp(-16*nar,0,S(.1,.45))+KR.X,hy=lerp(30,24,S(0,.45))+KR.Y;
  // the ring: far down in the dark at first. Then the ship goes round it: it hangs inside the curve of the road and turns, seen from every side
  const x=clamp((q-.66)/.34),ph=(KR.ph=(KR.ph||0)+dt*(.16+.10*M.bass)*O),nr=port?.62:1;
  let rr=3+8*mgS(x),c=lerp(.30,.62,mgS(x)),roll=lerp(-.34,.35,S(.6,1)),tx=lerp(hx,KR.X*.6,i),ty=lerp(hy,lerp(29,22,mgS(x)),i),tz=lerp(-120,-92,i);
@@ -84,7 +84,7 @@ function drawKerr(dt,I,w){for(const o of KR.o)o.visible=w>.01;if(w<=.01){KR.said
  u.uH.value.set(tx,ty,tz,R);const inc=lerp(.287,c,i),ca=cos(roll),sa=sin(roll),dp=-Math.sqrt(1-inc*inc);u.uX.value.set(ca,sa,0);u.uY.value.set(-sa*inc,ca*inc,dp);
  u.uE.value.set(lerp(min(R*3.7,95),rr*3.1+5,i),lerp(min(R*1.5,60),rr,i),lerp(1.35,1.6,i),lerp(.35,-.5,i));u.uC.value=c;
  // the star slides past on the right while it is used up
- const a=S(.05,.50);u.uS.value.set(lerp(lerp(60,46,a),14,i)*nar+KR.X*(1-a),lerp(lerp(33,27,a),20,i),lerp(-132,34,a),lerp(lerp(17,9.5,S(.1,.55)),8,i));
+ const a=S(.05,.50);u.uS.value.set(lerp(lerp(60,46,a),14,i)*nar+KR.X*(1-a),lerp(lerp(33,27,a),20,i),lerp(-132,34,a),lerp(lerp(17,9.5,S(.1,.55)),8,i)*KR.ar);
  KR.star.visible=KR.cor.visible=a<.999&&w>.01;KR.hole.visible=i<.999;KR.hole.position.set(tx,ty,tz);KR.hole.rotation.z=roll;KR.hole.scale.setScalar(R/1.06);
  KR.ring.visible=u.uDeep.value>.005;KR.ring.position.set(tx,ty,tz);KR.ring.rotation.z=roll;KR.ring.scale.setScalar(rr);
  if(q>.53&&!KR.said&&G.mode=='play'&&PLC.now=='kerr'&&!on){KR.said=1;say('The horizon','Follow the strands down');G.shake=max(G.shake,.5)}}

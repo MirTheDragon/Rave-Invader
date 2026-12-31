@@ -16,7 +16,7 @@ const TITANS=[],TI={mesh:[],heads:[],pool:new Map()};
    survive   beats to hold out. Hits push it back (B.near, 0..1), and when it gets to 1 it takes a bite. Its health is in health.js. */
 function titan(d){d={h:6,vz:1,steady:.6,hw:.5,hp:1,stages:3,breed:10,move:(B,ph)=>sin(ph*PI/16)*.35,...d};TITANS.push(d);BOSS3D[d.type]=d.build;return d}
 const titanOf=t=>TITANS.find(d=>d.type==t);
-const bossW=(B,w)=>B.def?B.def.hw:w,bossK=B=>clamp((G.wave-4)/24+(B.stage-1)*.18+G.heat*.3+(B.wild?.2:0),0,1.2);
+const bossW=(B,w)=>B.def?B.def.hw:w,bossK=B=>clamp((B.two?.35:0)+(G.wave-4)/24+(B.stage-1)*.18+G.heat*.3+(B.wild?.2:0),0,1.2);
 /* strike(B,o): one blow down one lane. Times are in beats.
    u, u1     lane at the start, and at the end for a sweep (default the same). w: half width in lane units (default .16; the ship is .04).
    warn      how long the lane is marked, default 3. Never less than about a second. delay: beats before the marking starts.
@@ -54,21 +54,21 @@ function titanStart(d,trial){const wild=G.wave>16&&!trial?1:0;G.boss={wild,type:
  const B=G.boss,hp=(300+G.wave*8)*d.hp*(1+wild*.35)*(1+max(0,G.tier-3)*.2+G.heat*.7);B.hp=B.max=d.survive||hp;G.q=[];G.bossDone=true;G.trial=trial?d.type:null;for(const e of G.ents)if(isMother(e))e.gone=1;say(d.name,d.line);if(d.survive)voidStart(B)}
 function titanBeat(B){if(B.stun>0)return;const d=B.def,b=B.beat++;if(B.dying||B.shift>0)return;
  d.beat?.(B,b);
- if(d.survive&&b%(B.ev?17:21)==9)spawn(G.lives<3&&random()<.4?'heart':'power',rnd(-.7,.7),B.z);
+ if(d.survive&&b%(B.ev?17:21)==9)spawn(boltOK()&&random()<.35?'bolt':'power',rnd(-.7,.7),B.z);
  if(d.survive&&!B.ev){B.left--;const st=min(3,1+floor(3*(1-B.left/B.len)));if(st>B.stage){B.stage=st;B.mad=true;G.shake=.6;say(B.name,['','','It is closer','Almost there. Hold on.'][st])}if(B.left<=0){B.dying=.001;B.st=[];voidDone(B);return}}
- if(b>3&&b%d.breed==d.breed-2)(d.brood||(B=>brood(B,1+B.stage)))(B);
+ if(b>3&&(!B.two||B.born)&&b%d.breed==d.breed-2)(d.brood||(B=>brood(B,1+B.stage)))(B);
  if(!d.survive&&b%26==25)treat(rnd(-.6,.6),B.z);
  // Unchained: it throws one more blow at the ship between its attacks, as long as a way out stays open.
- if(B.wild&&b%8==2&&!craft()&&!B.st.some(s=>s.w>.3)&&B.st.length<5){const u=lead(.2),w=.12,L=[...B.st,{u,u1:u,w}],free=u=>!L.some(s=>u>min(s.u,s.u1)-s.w-.06&&u<max(s.u,s.u1)+s.w+.06);let n=0,m=0;for(let x=-.95;x<=.95;x+=.05){n=free(x)?n+1:0;m=max(m,n)}if(m>=5)strike(B,{u,w,warn:2.5,hold:.3,extra:1})}
- if(--B.busy<=0){const L=d.atk.filter(a=>(a.from||1)<=B.stage),i=L.length>1?(()=>{let i;do i=floor(random()*L.length);while(L[i]===B.last);return i})():0,a=L[i];B.last=a;const k=bossK(B);B.busy=max(2,(a.run(B,k)||5)+(k>.8?0:1));const[x,y]=arch(G.u,104*unit);pop(x,y,a.n,8,1)}
+ if((B.wild||B.two&&B.born)&&b%8==2&&!craft()&&!B.st.some(s=>s.w>.3)&&B.st.length<5){const u=lead(.2),w=.12,L=[...B.st,{u,u1:u,w}],free=u=>!L.some(s=>u>min(s.u,s.u1)-s.w-.06&&u<max(s.u,s.u1)+s.w+.06);let n=0,m=0;for(let x=-.95;x<=.95;x+=.05){n=free(x)?n+1:0;m=max(m,n)}if(m>=5)strike(B,{u,w,warn:2.5,hold:.3,extra:1})}
+ if(--B.busy<=0){const L=atksOf(B).filter(a=>(a.from||1)<=B.stage),i=L.length>1?(()=>{let i;do i=floor(random()*L.length);while(L[i]===B.last);return i})():0,a=L[i];B.last=a;const k=bossK(B);B.busy=max(2,(a.run(B,k)||5)+(k>.8?0:1));const[x,y]=arch(G.u,104*unit);pop(x,y,a.n,8,1)}
  if(!d.survive&&b>150){B.hp-=B.max/40;if(b==151)say('It is bleeding out','Finish it')}}
-function titanStep(B,dt){if(B.stun>0&&!B.dying){B.stun-=dt;B.flash=max(0,B.flash-dt*6);if(B.hp>B.max*(1-B.stage/B.stages)+.02)return;B.stun=0}const d=B.def,ph=G.ph;B.t+=dt;B.flash=max(0,B.flash-dt*6);B.shift=max(0,B.shift-dt);B.ping=max(0,(B.ping||0)-dt*5);d.step?.(B,dt,B.t*M.bpm/60);
+function titanStep(B,dt){if(B.stun>0&&!B.dying){B.stun-=dt;B.flash=max(0,B.flash-dt*6);if(B.hp>B.max*(1-B.stage/B.stages)+.02)return;B.stun=0}const d=B.def,ph=G.ph;B.t+=dt;B.flash=max(0,B.flash-dt*6);B.shift=max(0,B.shift-dt);B.ping=max(0,(B.ping||0)-dt*5);d.step?.(B,dt,B.t*M.bpm/60);ascStep(B,dt);
  B.u=lerp(B.u,clamp(d.move(B,B.t*M.bpm/60),-1,1),1-Math.exp(-dt*3));
  if(B.dying){const was=B.dying;B.dying+=dt/(G.sling?3.2:2.6);if(floor(was*9)!=floor(B.dying*9)){const u=B.u+rnd(-.6,.6);boom(clamp(u,-1,1),B.z-.05);const[x,y]=place(clamp(u,-1,1),B.z,rnd(0,d.h));burst(x,y,.8,14,rnd(0,360));flare(u,B.z,rnd(0,360),7,.5);G.shake=max(G.shake,.5)}
   if(B.dying>=1){const w=d.survive;bossDown(B);if(G.trial&&!G.sling)titanDone(B.won)}return}
  if(d.survive){voidStep(B,dt);if(!(B.shift>0))B.near=clamp(B.near+dt*(.05+.025*B.stage)*(B.ev?1.2:1)*(G.tier<6?.65:1));if(B.near>=1){B.near=.3;B.bite=1;G.shake=1;hurt({});say('It touched you','Keep firing to hold it back')}B.bite=max(0,(B.bite||0)-dt)}
  else{const n=B.stages,cut=B.max*(1-B.stage/n);if(B.stage<n&&B.hp<=cut+.01){B.hp=cut;B.stage++;B.mad=true;B.shift=1.5;B.st=[];B.busy=3;G.shake=.8;for(const e of G.ents)if(!isPick(e)&&!e.f?.hard){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.5,4,e.hue)}flare(B.u,B.z,B.stage*90,7,.9);say(B.name,`Stage ${B.stage} of ${n}`);treat(B.u,B.z);gapEdges(B)}
-  else if(B.hp<=0)return void(B.dying=.001,B.st=[],G.stop=.12)}
+  else if(B.hp<=0){if(!B.two&&ascOf(B))return ascend(B);return void(B.dying=.001,B.st=[],G.stop=.12)}}
  if(G.mode!='play')return;
  referee(B);for(const s of B.st){const t=ph-s.b-s.delay;s.p=t<0?-1:t<s.warn?t/s.warn:1+(t-s.warn)/s.fly; // -1 waiting, 0..1 marked, 1..2 on its way, 2.. at the ship
   if(s.p<1)continue;const h=(t-s.warn-s.fly)/s.hold;s.k=clamp(h);const e=s.k*s.k*(3-2*s.k);s.x=lerp(s.u,s.u1,s.u1==s.u?0:e);
@@ -79,7 +79,7 @@ function titanStep(B,dt){if(B.stun>0&&!B.dying){B.stun-=dt;B.flash=max(0,B.flash
  B.st=B.st.filter(s=>!s.dead)}
 // The fight against a boss that is being tried out ends in the menu.
 function titanDone(won){const t=G.trial,n=t&&titanOf(t)?.name;setTimeout(()=>{if(G.mode!='play'||G.trial!=t||G.boss)return;if(G.lab)return labEnd(titanOf(t)?.survive&&!won?`You survived it`:`${n} is beaten`);G.mode='over';G.trial=null;IN.fire=false;IN.x=IN.l=IN.r=0;G.boss=null;menu(titanOf(t)?.survive&&!won?`You survived ${n}`:`${n} is beaten`,'Try another one below, or meet them all in the game.','Play the game')},1500)}
-function tryTitan(i,wave=TITANS[i]?.wave||[4,4,12,16,20,8][i]||12){const d=TITANS[i];if(!d)return;PLC.warp=0;PLC.next=null;PLC.wave=0;PLC.quick=1;BHsky=0;begin({wave,tier:d.mini?4:6,lives:5,left:0});G.ents=[];PLC.warned=wave;WARN.t=0;if(d.type=='void'){PLC.wave=wave;PLC.now='hole';for(const k in PLC.w)PLC.w[k]=0;return startFall(1)}if(d.drive){PLC.wave=wave;PLC.now='kerr';for(const k in PLC.w)PLC.w[k]=k=='kerr'?1:0;PLC.q=1;PLC.land=0;PLC.bg=PLACES.kerr.bg;BHclear=PLACES.kerr.clear}titanStart(d,1)}
+function tryTitan(i,wave=TITANS[i]?.wave||[4,4,12,16,20,8][i]||12){const d=TITANS[i];if(!d)return;PLC.warp=0;PLC.next=null;PLC.wave=0;PLC.quick=1;BHsky=0;begin({wave,tier:d.mini?4:6,lives:5,left:0});G.ents=[];PLC.warned=wave;WARN.t=0;if(d.type=='void'){PLC.wave=wave;PLC.now='hole';for(const k in PLC.w)PLC.w[k]=0;return startFall(1)}if(d.drive){PLC.wave=wave;PLC.now='kerr';for(const k in PLC.w)PLC.w[k]=k=='kerr'?1:0;PLC.q=1;PLC.ar=1;PLC.lv=0;PLC.land=0;PLC.bg=PLACES.kerr.bg;BHclear=PLACES.kerr.clear}titanStart(d,1)}
 
 /* Where a titan stands. */
 function poseTitan(o,B){const d=B.def;const h=d.h*titanS(d);const vz=B.vz??d.vz;at3(o,B.u,h,vz);const D=DEPTH*vz;o.position.x=lerp(o.position.x,surf(B.u*SPAN,0)[0]*1.6,d.steady);o.position.y=lerp(o.position.y,h,d.steady);o.position.y-=(1-min(1,B.t*.55))**2*h*2.2;o.rotation.set(0,0,rollAt(D)*(1-d.steady));if(B.stun>0){const k=min(1,B.stun*2);o.position.x+=sin(T*61)*.10*k;o.position.y+=(sin(T*53)*.08-.5)*k;o.rotation.z+=.14*k+.03*sin(T*47)*k}}

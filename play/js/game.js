@@ -9,7 +9,7 @@ let auto=store.get('ri-auto')=='1';
 // Everything a new run starts from. begin() applies it whole, so nothing leaks from the last run.
 // q: spawn rows waiting for their beat. rest: quiet beats left between waves. ph: a smooth copy of M.pos that the foes dance to.
 const fresh=()=>({mode:'menu',score:0,lives:4,wave:1,left:32,len:32,combo:0,ammo:CLIPS[1],armor:0,tier:1,rel:0,relT:1,relAuto:false,relTry:false,cool:0,u:0,v:0,hit:0,frenzy:0,slow:0,shield:0,dash:0,dir:1,inv:0,dodge:0,shake:0,stop:0,flow:0,mercy:0,mis:[],misT:0,rail:null,railT:0,railC:0,
- boss:null,bossDone:false,wait:0,rest:0,q:[],lastPat:'',bars:[],picks:0,trial:null,seen:{},pw:0,boost:0,ph:M.pos,near:0,voy:null,fall:null,sling:null,al:null,gaps:[],world:null,lab:null,universe:1,heat:0,vhit:0,def:{shd:0,pdc:0,warp:0},ents:[],clouds:[],shots:[],parts:[],texts:[]});
+ boss:null,bossDone:false,wait:0,rest:0,q:[],lastPat:'',bars:[],picks:0,trial:null,seen:{},pw:0,boost:0,ph:M.pos,near:0,zip:0,regen:0,alW:0,voy:null,fall:null,sling:null,al:null,gaps:[],world:null,lab:null,universe:1,heat:0,vhit:0,def:{shd:0,pdc:0,warp:0},ents:[],clouds:[],shots:[],parts:[],texts:[]});
 const G={...fresh(),best:+(store.get('ri-best')||0)};
 const IN={l:0,r:0,x:0,fire:false};
 function begin(from){
@@ -30,8 +30,8 @@ function spawn(kind,u=rnd(-.95,.95),z=1.05,extra){
   if(kind=='shield')e.path=e=>sin(G.ph*PI/4)*.5; // the shield floats from side to side
   if(kind=='slow'){e.spd=.6;e.path=e=>sin(e.t0*5)*.1}} // the slow field takes its time and wobbles
  e.r*=KU;G.ents.push(e);return e}
-// Only two pickups exist: life and guns. Life comes when it is needed, guns fill in below full tier. Power also has its own schedule in onNewBeat().
-const treatKind=()=>G.lives<4&&random()<(G.lives<=2?.3:.1)?'heart':G.tier<MAXT&&random()<(G.tier>3?.17:.1)?'power':null;
+// Only two pickups exist: guns, and lightning, which makes everything faster for a while. Health comes back by itself. Power also has its own schedule in onNewBeat().
+const ZIP={t:7,pace:1.5,fire:2},REGEN={t:40,wait:5,to:4},boltOK=()=>!(G.zip>0)&&!G.ents.some(e=>e.kind=='bolt'),gift=()=>G.tier<MAXT&&(random()<.65||!boltOK())?'power':'bolt',treatKind=()=>G.tier<MAXT&&random()<(G.tier>3?.17:.1)?'power':random()<.13&&boltOK()?'bolt':null;
 const treat=(u,z)=>{const k=treatKind();if(k)spawn(k,u,z)};
 
 /* Encounters. A pattern returns rows, one per beat. A row is a list of [kind, u, props].
@@ -125,7 +125,7 @@ function bossDown(B){
  burst(x,y,1.4,60,0);burst(x,y,.8,30,180);G.score+=500+G.wave*50;G.shake=.8;G.stop=.05;G.ammo=clip();G.rel=0;
  for(const e of G.ents)if(!isPick(e)){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.6,5,e.hue)}
  if(B.type=='hole'||B.def?.survive&&!G.trial){if(B.won)G.lives=min(MAXL,G.lives+2);G.ents=G.ents.filter(isPick);hud();return startVoyage(B.def?5.5:0)}
- if(B.def?.drive){startSling(true);return hud()}say(`${B.name} is dead`,'More are coming');spawn(G.lives<4?'heart':'power',0,.6);hud()}
+ if(B.def?.drive){startSling(true);return hud()}say(`${B.name} is dead`,'More are coming');spawn(gift(),0,.6);hud()}
 
 function onNewBeat(n){
  if(G.mode=='menu'||G.mode=='over'){if(n%2==0&&G.ents.length<7)spawn(random()<.75?'foe':'rock',pick([-1.5,-1.1,-.6,.6,1.1,1.5]));return}
@@ -150,7 +150,7 @@ function onNewBeat(n){
   // One power a wave. In wave 1 it comes early and close to the ship, so that everyone meets it.
   if(G.wave==1?G.left==24:G.left==(G.wave%4?22:7))spawn('power',G.wave==1?clamp(G.u+rnd(-.2,.2),-.8,.8):rnd(-.75,.75));
   if(G.left==52||G.left==88)spawn('power',rnd(-.75,.75));
-  if(G.left==12&&G.wave%2==0)treat(rnd(-.7,.7));
+  if(G.wave>1&&(G.left==13||G.left==40)&&boltOK())spawn('bolt',rnd(-.7,.7));
   // A mothership from wave 2 on, and a second one for a ship at its last form.
   if(!hy&&G.wave>1&&G.wave%4&&(G.left==48||G.left==20||G.left==9&&G.tier==MAXT)&&G.ents.filter(isMother).length<2)sendMother();
   // Staying at the last form heats things up: hunters fill the gaps, everything is tougher and a little faster. One hit cools it down.
@@ -160,9 +160,9 @@ function onNewBeat(n){
   if(G.left==0){G.q=[];G.wait=0}
  }else if(!G.ents.some(e=>e.z>0)||++G.wait>24){ // the count is a safety net: a wave always ends
   if((G.lab?.place||G.lab?.foe||G.lab?.al)&&G.wave!=8&&routeOf(G.wave)[0]!='kerr')labEnd(`${G.lab.n}: flown through`);
-  else if(bossOf(G.wave)&&!G.bossDone)startBoss();
-  else{G.rest=5;const gift=100*G.wave;G.score+=gift;G.ammo=clip();G.rel=0;say('Wave clear',`+${gift}. Do not rest.`);if(G.lives==1&&G.wave<6)spawn('heart',0,.6);warnPlace(G.wave+1);hud()}}}
-function nextWave(){if(G.lab)return labEnd(`${G.lab.n}: done`);G.world=null;for(const e of G.ents)if(isMother(e))e.gone=1;G.wave++;G.left=G.len=waveLen(G.wave);G.q=[];G.wait=G.rest=0;G.bossDone=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
+  else if(bossOf(G.wave)&&!G.bossDone&&!G.lab?.tr)startBoss();
+  else{G.rest=8;const gift=100*G.wave;G.score+=gift;G.ammo=clip();G.rel=0;say('Wave clear',`+${gift}. Do not rest.`);if(G.lives==1&&G.wave<6)G.regen=max(G.regen,.7);warnPlace(G.wave+1);hud()}}}
+function nextWave(){if(G.lab&&!(G.lab.tr&&G.wave==G.lab.tr))return labEnd(`${G.lab.n}: done`);G.world=null;for(const e of G.ents)if(isMother(e))e.gone=1;G.wave++;G.left=G.len=waveLen(G.wave);G.q=[];G.wait=G.rest=0;G.bossDone=false;say(`Wave ${G.wave}`,NAMES[(G.wave-1)%NAMES.length]);hud()}
 // Phones and rooms add delay, so this window is a little wider than onBeat().
 const inGroove=()=>{const p=((M.pos%1)+1)%1;return onBeat()||p<.26||p>.78};
 /* The guns play a groove. Every form has a few strong main guns in the middle, and each upgrade stacks weaker ones on towards the wing tips.
@@ -180,10 +180,11 @@ const fan=(s,z)=>{const d=max(0,z-(s.mz||0));return s.u0+s.du*(1-Math.exp(-d*s.k
 function shoot(){
  if(G.rel>0||G.cool>0)return;const t=G.tier,g=TIERS[t];
  if(G.ammo<=0){if(auto)return startReload(false,true);G.cool=.3;const[x,y]=arch(G.u,70*unit);pop(x,y,BLUR?'EMPTY, PRESS R':'EMPTY, TAP TO RELOAD',0,.75);return}
- const st=floor(G.ph*4);if(st==G.st)return;const first=T-(G.shotT??-9)>.3,step=((st%16)+16)%16,bar=((floor(st/16)%60)+60)%60,tick=15/M.bpm;
+ const zf=G.zip>0?ZIP.fire:1,st=floor(G.ph*4*zf);if(st==G.st)return; // lightning: the same groove at twice the speed, and the magazine lasts as long
+const first=T-(G.shotT??-9)>.3,step=((st%16)+16)%16,bar=((floor(st/16)%60)+60)%60,tick=15/M.bpm;
  const L=GUN[t].filter(q=>first?q.m:plays(t,q,bar,step));G.st=st;if(!L.length)return; // the first pull of the trigger always answers at once
  G.shotT=T;const hot=inGroove(),mz=muzzles(t),nm=GUN[t].filter(q=>q.m).length,ne=t-nm;
- G.clipK=(G.clipK||0)+clamp(st-(G.st0??st-1),1,2)*tick/g.cool;G.st0=st;while(G.clipK>=1&&G.ammo>0){G.clipK--;G.ammo--}
+ G.clipK=(G.clipK||0)+clamp(st-(G.st0??st-1),1,2)*tick/g.cool/zf;G.st0=st;while(G.clipK>=1&&G.ammo>0){G.clipK--;G.ammo--}
  const share=ne?.66:1,k=tick/g.cool,pm=FIRE[t]*share*k*(nm<2?16/12:2)/nm,pe=ne?FIRE[t]*(1-share)*k*4/ne:0,fk=tick/.117;
  for(const q of L){const i=GUN[t].indexOf(q),m=mz[i],e=!q.m;G.shots.push({u:G.u+m.du,u0:G.u+m.du,du:q.to-m.du,k:e?6.5:9,z:m.z+.012,mz:m.z,hot,edge:e,w:e?.56:1,h:e?T*300%360+180+q.k*40:T*300%360+i*50,tier:min(t,4),
   dmg:e?pe:pm,foe:max(1,(e?1.05:nm<2?1.5:2.1)*fk),am:t<2?.012:e?.05:.026,wv:bar%WEAVE.length,fq:TAU*2*M.bpm/60/1.5,ph0:(q.sd<0?PI:0)+(e?q.k*.9:0),pierce:e?0:clamp(t-1,0,3),last:null})}
@@ -208,7 +209,7 @@ function moveClouds(dt,sp){
 function shatter(e){if(G.clouds.length>=NCL)G.clouds.shift();G.clouds.push({u:e.u,z:e.z,t:0,s:clamp(.75+e.sz*.3,.8,1.2),h:random()*9,cut:new Set([e])});flare(e.u,e.z,24,2.6,.25)}
 function kill(e,x,y,s,hot){
  if(e.kind=='rock')shatter(e);
- if(e.f?.tough){boom(e.u,e.z);e.f.down?.(e);if(e.f.mother){boom(e.u-.22,e.z-.04);boom(e.u+.22,e.z-.04);G.shake=.9;G.stop=.06;say('Mothership down','');spawn(G.lives<3?'heart':'power',e.u,min(.6,e.z))}}
+ if(e.f?.tough){boom(e.u,e.z);e.f.down?.(e);if(e.f.mother){boom(e.u-.22,e.z-.04);boom(e.u+.22,e.z-.04);G.shake=.9;G.stop=.06;say('Mothership down','');spawn(gift(),e.u,min(.6,e.z))}}
  addCombo();G.score+=e.pts*multi()*(hot?2:1);burst(x,y,s,16,e.hue);G.shake=max(G.shake,.15);
  if(G.stop<=-.2)G.stop=hot||e.f?.hp>1?.035:.018; // at most a few tiny freezes a second
  const g=e.grp;if(g&&++g.k==g.n&&g.n>=4){G.score+=200;pop(x,y+40*unit,'PACK SLAIN +200',60,1);if(G.lastPat=='conga'||random()<.12)treat(e.u,max(.3,e.z))}
@@ -221,7 +222,7 @@ function hurt(e){
  if(G.armor>0){G.armor--;G.hit=1.1;G.shake=.35;G.combo=floor(G.combo*.75);fxSparks(x,y,26,480*unit,45);fxRing(x,y,95*unit,45,.45,7);burst(x,y,.7,14,40);flare(G.u,.03,40,4,.35);pop(x,y,G.armor?'ARMOR HIT, ONE LEFT':'ARMOR GONE',40);try{navigator.vibrate?.(35)}catch{}hud();return}
  if(wingSaves(e))return;
  if(G.tier>1){G.tier--;G.pw=0;G.ammo=min(G.ammo,clip());G.hit=1.35;if(G.tier==1)G.mercy=12;G.combo=floor(G.combo/2);G.shake=.5;burst(x,y,.9,24,20);pop(x,y-50,'DEVOLVED',20,1);try{navigator.vibrate?.(50)}catch{}hud();return}
- G.lives--;G.hit=1.6;G.mercy=10;G.combo=floor(G.combo/2);G.shake=.6;burst(x,y,1,30,T*100);pop(x,y-50,'HIT',340,1.2);try{navigator.vibrate?.(80)}catch{}
+ G.lives--;G.regen=0;G.hit=1.6;G.mercy=10;G.combo=floor(G.combo/2);G.shake=.6;burst(x,y,1,30,T*100);pop(x,y-50,'HIT',340,1.2);try{navigator.vibrate?.(80)}catch{}
  hud();if(G.lives<=0)over()}
 // The dodge: a fast roll of a bit more than one lane. Nothing can touch the ship while it rolls. Then it needs a long rest.
 const DODGE={t:.24,inv:.45,rest:7};
@@ -233,7 +234,7 @@ function slice(e){const[x,y,q]=place(e.u,e.z);e.cut=G.dir;e.hp=0;e.dead=1;kill(e
  FXV.cuts.push({x,y,a:-G.dir*.38,t:0,r:120*unit*(.4+q)});bleed(e.u,e.z,30,1.2,1.1);try{navigator.vibrate?.([12,20,30])}catch{}}
 function collect(e){
  const[x,y]=place(e.u,e.z),b=60/M.bpm;e.dead=1;burst(x,y,1,20,50);
- if(e.kind=='heart'){if(G.lives<MAXL){G.lives++;pop(x,y-40,'+1 LIFE',340)}else{G.score+=250;pop(x,y-40,'LIFE FULL +250',340)}}
+ if(e.kind=='bolt'){G.zip=ZIP.t;G.ammo=clip();G.rel=0;say('Lightning','1.5x speed, 2x fire');fxRing(x,y,120*unit,52,.5,9);flare(G.u,.03,52,6,.5);try{navigator.vibrate?.([15,25,15])}catch{}}
  else if(e.kind=='shield'){G.shield=1;pop(x,y-40,'SHIELD UP',190,1.1)}
  else if(e.kind=='slow'){G.slow=b*12;pop(x,y-40,'TIME BLEEDS',270,1.1)}
  else if(G.tier<MAXT&&++G.pw<pcost()){plate();pop(x,y-40,`UPGRADE ${G.pw} OF ${pcost()}`,50,1.1);fxRing(x,y,90*unit,50,.5,8)}
@@ -246,18 +247,19 @@ function over(why){G.mode='over';G.shots=[];G.mis=[];G.rail=null;G.railC=0;G.q=[
  menu(`${G.score} points, wave ${G.wave}`,(why?why+' ':'')+(nb?'Your deepest run yet. They will remember.':`Your best is ${G.best}. They are still hungry.`),'Go back in')}
 function menu(stat,msg,go){$('stat').textContent=stat;$('msg').textContent=msg;$('got').textContent=go;srcPaint();{const q=$('qr');$('ask').before(q);q.hidden=G.mode!='pause';$('more').hidden=!q.hidden} // friends can scan it while the game waits
  $('menu').hidden=false;$('hud').hidden=$('pads').hidden=true}
+const livesHud=()=>{const l=$('lives'),k=G.lives<REGEN.to&&G.lives>0?floor(G.regen*20)*5:-1,s=G.lives+'/'+k;if(l.k==s)return;l.k=s;l.textContent='♥'.repeat(max(0,G.lives));if(k>=0){const i=document.createElement('i');i.textContent='♥';i.style.setProperty('--k',k+'%');l.append(i)}};
 function pause(){if(G.mode!='play')return;G.mode='pause';IN.fire=false;IN.x=IN.l=IN.r=0;if(G.lab)return labOpen(`${G.lab.n}: paused`);menu(`${G.score} points`,'Paused. They are waiting.','Continue')}
-function hud(){$('score').textContent=G.score;$('combo').textContent=G.combo>=6?`Combo x${min(8,1+floor(G.combo/6))}`:'';$('lives').textContent='♥'.repeat(max(0,G.lives));$('lives').setAttribute('aria-label',`${G.lives} lives`);$('tier').dataset.t=G.tier;[...$('arm').children].forEach((e,i)=>{e.hidden=i>=ARMOR[G.tier];e.className=i<G.armor?'on':''});[...$('tier').children].forEach((e,i)=>{e.classList.toggle('on',i<G.tier);e.classList.toggle('part',i==G.tier&&G.pw>0);e.style.setProperty('--p',`${100-100*G.pw/max(1,pcost())}%`)});$('tier').setAttribute('aria-label',`Gun tier ${G.tier}, ${TIERS[G.tier].n}`)}
+function hud(){$('score').textContent=G.score;$('combo').textContent=G.combo>=6?`Combo x${min(8,1+floor(G.combo/6))}`:'';livesHud();$('lives').setAttribute('aria-label',`${G.lives} lives`);$('tier').dataset.t=G.tier;[...$('arm').children].forEach((e,i)=>{e.hidden=i>=ARMOR[G.tier];e.className=i<G.armor?'on':''});[...$('tier').children].forEach((e,i)=>{e.classList.toggle('on',i<G.tier);e.classList.toggle('part',i==G.tier&&G.pw>0);e.style.setProperty('--p',`${100-100*G.pw/max(1,pcost())}%`)});$('tier').setAttribute('aria-label',`Gun tier ${G.tier}, ${TIERS[G.tier].n}`)}
 // The magazine: one bullet for each shot, stacked beside the gun stick. Fired ones jump out, and a reload stacks them up again.
 let magK='';const MAGE=[];function magHud(){const n=clip(),k=G.rel>0?floor(n*(1-G.rel/G.relT)):G.ammo,key=n+'/'+k;if(key==magK)return;magK=key;const m=$('mag');
  while(MAGE.length<CLIPS[MAXT]){const e=document.createElement('i');m.append(e);MAGE.push(e)}
  MAGE.forEach((e,i)=>{const w=i>=n?'no':i<k?'':'out';if(e.className!=w)e.className=w});m.classList.toggle('low',k<=n*.25);m.setAttribute('aria-label',`${k} of ${n} bullets`)}
-let pill='';function hudLive(){railHud();magHud();
- const s=M.mic?(n=>M.silent?`${n} hears silence`:M.conf>.2?`${n} ${Math.round(M.bpm)} BPM`:`${n} listening`)({mic:'Mic',sys:'System',file:'Music'}[M.kind]):TUNE.live()?(TUNE.mute?'Music off':'Music on'):M.taps.length>2?`${Math.round(M.bpm)} BPM, tap to sync`:SRC=='game'?'Music on':'Tap the beat';if(s!=pill)$('tap').textContent=pill=s;
+let pill='';function hudLive(){railHud();magHud();livesHud();
+ const s=M.mic?(n=>M.silent?`${n} hears silence`:M.conf>.2?`${n} ${Math.round(M.bpm)} BPM`:`${n} listening`)({mic:'Mic',sys:'System',file:'Music'}[M.kind]):TUNE.live()?(TUNE.mute?'Music off':TUNE.name()):M.taps.length>2?`${Math.round(M.bpm)} BPM, tap to sync`:SRC=='game'?'Music on':'Tap the beat';if(s!=pill)$('tap').textContent=pill=s;
  const need=!auto&&G.ammo<=0&&G.rel<=0;if(need!=MAGE.need){MAGE.need=need;$('rtap').hidden=!need;$('mag').classList.toggle('empty',need);$('reload').classList.toggle('need',need);gunLabel()}$('reload').firstElementChild.style.transform=`scaleX(${G.rel>0?1-G.rel/G.relT:0})`}
 const HITW=.038; // the ship's half width on the arch, a little kinder than it looks
 // Speed of everything that flies in. It follows the tempo, so rows land in time at any BPM.
-const pace=()=>min(.62+.08*G.heat,(.06*G.heat+.19+.2*G.flow+min(.22,(G.wave-1)*.025)*(.3+.7*G.flow))*(.9+M.fast*.25)*clamp(M.bpm/128,.85,1.12)*(G.slow>0?.55:1)); // the cap keeps over a second and a half between seeing and meeting
+const pace=()=>(G.zip>0?ZIP.pace:1)*min(.62+.08*G.heat,(.06*G.heat+.19+.2*G.flow+min(.22,(G.wave-1)*.025)*(.3+.7*G.flow))*(.9+M.fast*.25)*clamp(M.bpm/128,.85,1.12)*(G.slow>0?.55:1)); // the cap keeps over a second and a half between seeing and meeting
 function step(dt){
  if(G.voy?.ice&&(dt=freeze(dt))==null)return;
  const play=G.mode=='play';
@@ -272,7 +274,7 @@ function step(dt){
   G.heat=G.tier==MAXT&&!G.voy?min(1,G.heat+dt/18):max(0,G.heat-dt/4);if(G.boss?.type=='hole'&&G.boss.t>2)G.u+=clamp(G.boss.u-G.u,-1,1)*dt*(.15+.2*G.boss.stage);
   G.u+=G.v*dt;if(abs(G.u)>1){G.u=clamp(G.u,-1,1);G.v=0}if(auto&&G.ammo<=0&&G.rel<=0)startReload(false,true);if(IN.fire)shoot()}
  if(play){const w=flowTo();G.flow=lerp(G.flow,w,1-Math.exp(-dt*(w<G.flow?3.5:.55)))}
- const sp=pace();if(play){stepBars(dt,sp);microPull(dt);G.boost=max(0,G.boost-dt);stepWing(dt);stepAlly(dt);stepGaps(dt);stepRail(dt);if(G.voy)stepVoyage(dt);if(G.fall)stepFall(dt);if(G.sling)stepSling(dt);defences(dt)}
+ const sp=pace();if(play){G.zip=max(0,G.zip-dt);if(G.hit>0)G.calm=0;else G.calm=(G.calm||0)+dt;if(G.lives<REGEN.to&&G.calm>REGEN.wait&&(G.regen+=dt/REGEN.t)>=1){G.regen=0;G.lives++;pop(0,0,'+1 LIFE',340);const[a,b]=arch(G.u,22*unit);fxRing(a,b,90*unit,340,.6,6);hud()}stepBars(dt,sp);microPull(dt);G.boost=max(0,G.boost-dt);stepWing(dt);stepAlly(dt);stepGaps(dt);stepRail(dt);if(G.voy)stepVoyage(dt);if(G.fall)stepFall(dt);if(G.sling)stepSling(dt);defences(dt)}
  for(const e of G.ents){
   e.t+=dt;e.t0+=dt;e.flash=max(0,e.flash-dt*6);const z0=e.z;if(e.f?.ai&&play)e.f.ai(e,dt,sp);else if(e.f?.mother){e.hold=1;e.z=lerp(e.z,e.gone?1.6:.56,1-Math.exp(-dt*(e.gone?.7:1.1)));if(e.gone&&e.z>1.3)e.dead=1}else e.z-=dt*sp*e.spd*(play?1:.8)*(e.f===WRECK?lockRate():1);if(e.hunt&&e.z>.12)e.u0=lerp(e.u0,G.u,min(1,dt*.7));
   const base=e.from==null?e.u0:lerp(e.from,e.u0,1-(1-min(1,e.t0*1.8))**2),u=base+(e.path?e.path(e):0)+(e.f?e.f.sway(e.t)*e.sway:0)*min(1,e.t0);e.u=play?clamp(u,-1,1):u;

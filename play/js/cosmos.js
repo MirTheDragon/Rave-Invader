@@ -162,7 +162,8 @@ function drawCosmos(dt,v,I,w,hero){
    const S=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},q=hero.q;let R,x,y,z;
    if(hero.dyson){const n=S(0,1,q);R=lerp(24,46,n);z=lerp(-165,-92,n);const b=bend(125);x=b[0]*.5+26*sin(q*5+.6);y=b[1]*.5+lerp(10,30,n)}
    else{const n=S(0,.22,q),out=S(.88,1,q),a=lerp(.2,-PI-.35,S(.16,.9,q)),b=bend(55);R=60;const g=R+7+4*abs(cos(a));z=lerp(-205,-50,n)+out*95;ar=S(.12,.26,q)*(1-S(.86,.95,q));ax=cos(a);ay2=sin(a);x=b[0]+cos(a)*g*lerp(.5,1,n);y=b[1]+2+sin(a)*g}
-   if(s.hz==null||abs(s.hz-z)>60){s.hx=x;s.hy=y}s.hz=z;s.hx=lerp(s.hx,x,min(1,dt*2));s.hy=lerp(s.hy,y,min(1,dt*2));
+   {const o={x,y,z};R*=hero.dyson?orbit(o,R*1.7):lerp(.05,1,arK()**1.3);if(hero.dyson){if(!PLC.lv)PLC.sx=x;x=o.x;y=o.y;z=o.z}else{const k=(1-arK())**2;x+=(PLC.sd||1)*50*k;y+=24*k}}
+  if(s.hz==null||PLC.lv||abs(s.hz-z)>60){s.hx=x;s.hy=y}s.hz=z;s.hx=lerp(s.hx,x,min(1,dt*2));s.hy=lerp(s.hy,y,min(1,dt*2));
    u.uS.value[0].set(s.hx,s.hy,z,R);u.uK.value[0].set(w,s.seed,CO.t*(hero.dyson?.04:.022)+s.seed*6,s.side);continue}
   if(w>0)s.z+=dt*(v*.62);if(s.z>38)coBirth(s,s.c+1+floor(random()*2));
   // It climbs as it comes: level with the road or below it far out, high over the player at the end. The road pushes it aside.
