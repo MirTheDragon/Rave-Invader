@@ -2,9 +2,11 @@
 
 <p align="center"><a href="https://mirthedragon.github.io/Rave-Invader/play/"><img src="media/play-button.png" width="300" alt="Play now"></a></p>
 
-<p align="center"><b><a href="https://mirthedragon.github.io/Rave-Invader/">mirthedragon.github.io/Rave-Invader</a></b><br>Free, in the browser, on a phone or a computer. Install it as an app from the start screen if you like.</p>
+<p align="center"><b><a href="https://mirthedragon.github.io/Rave-Invader/">mirthedragon.github.io/Rave-Invader</a></b><br><b>Episode 5</b> is out. Free, in the browser, on a phone or a computer. Install it as an app from the start screen if you like.</p>
 
 <p align="center"><a href="#play">How to play</a> &nbsp;·&nbsp; <a href="#worlds">Worlds</a> &nbsp;·&nbsp; <a href="#bosses">Bosses</a> &nbsp;·&nbsp; <a href="#versions">Versions</a> &nbsp;·&nbsp; <a href="#share">Share</a></p>
+
+<p><img src="media/showoff.gif" width="100%" alt="The rocket launch, a dive past a star, a black hole and the World Eater"></p>
 
 <a name="play"></a>
 <p><img src="media/headers/play.jpg" width="100%" alt="How to play"></p>
@@ -30,11 +32,7 @@ On a computer: <kbd>A</kbd> <kbd>D</kbd> steer, <kbd>Space</kbd> fires, <kbd>R</
 <a name="worlds"></a>
 <p><img src="media/headers/worlds.jpg" width="100%" alt="Worlds"></p>
 
-Every run starts with a launch and takes a different route.
-
-<p><img src="media/worlds/launch.webp" width="100%" alt="A rocket lifting off from the Space Y launch site"></p>
-
-A few of the places you might cross:
+Every run starts with a launch and takes a different route. A few of the places you might cross:
 
 <table>
 <tr>
@@ -64,7 +62,7 @@ The rarest ones wait far out. The rest are yours to find.
 <p><img src="media/headers/versions.jpg" width="100%" alt="Versions"></p>
 
 <!-- versions: newest first, only three -->
-- **5.5.1** Every boss falls twice as fast, and the start screen says Episode 5.
+- **5.5.1** Every boss falls twice as fast
 - **5.5** Fight black hole bosses as long as you like, two very rare giants, new bosses and designs, a new launch, boss bars that shatter
 - **5.4.1** The start screen fits phones held sideways
 
