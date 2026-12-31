@@ -45,9 +45,8 @@ The rarest ones wait far out. The rest are yours to find.
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="media/bosses/final-form.webp" alt=""><br><b>That Which Waits</b></td>
-<td width="33%" valign="top"><img src="media/bosses/first-light.webp" alt=""><br><b>The First Light</b></td>
-<td width="33%" valign="top"><img src="media/bosses/captive-quasar.webp" alt=""><br><b>The Captive Quasar</b></td>
+<td width="50%" valign="top"><img src="media/bosses/final-form.webp" alt=""><br><b>That Which Waits</b></td>
+<td width="50%" valign="top"><img src="media/bosses/first-light.webp" alt=""><br><b>The First Light</b></td>
 </tr>
 </table>
 
