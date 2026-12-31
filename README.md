@@ -54,6 +54,7 @@ The rarest ones wait far out. The rest are yours to find.
 <a name="versions"></a>
 <p><img src="media/headers/versions.jpg" width="100%" alt="Versions"></p>
 
+<!-- versions: newest first, only three -->
 - **5.4.1** The start screen fits phones held sideways
 - **5.4** Energy beings in the galactic warp, music that follows the boss fight, a simple start screen
 - **5.3.2** The music plays from the first second of the launch.
