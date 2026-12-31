@@ -96,6 +96,7 @@ Move when you see red embers in your lane. **Previews** on the start screen lets
 
 ## Latest versions
 
+- **5.4** Energy beings in the galactic warp, music that follows the boss fight, a simple start screen
 - **5.3.2** The music plays from the first second of the launch.
 - **5.3.1** a new ringworld round its star, a random route on every start, and a changelog
 - **5.3** five songs, three bosses with a second form, orbital approaches, hearts that grow back, lightning, a sharper wingman

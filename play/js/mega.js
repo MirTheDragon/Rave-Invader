@@ -75,17 +75,17 @@ function makeQuarry(){const Q=MG.q,u=Q.u={uH:{value:[new THREE.Vector4(0,0,-150,
  const JV=`uniform vec4 uH[1];uniform vec3 uAX,uX,uZ;uniform float uV,uW,uJ,uT,uBeat,uBass;\n#define AX uAX\n#define BK (uH[0].w/8.4)\nvec4 kf(vec3 p){vec4 q=projectionMatrix*viewMatrix*vec4(p,1.);q.z=q.w*.9998;return q;}`;
  // the disk, as a real surface in three thin sheets. ha 0: the half behind the hole, 1: the half before it
  const ring=new THREE.PlaneGeometry(1,1,200,46);
- for(const ha of[0,1])add(instanced(ring,3,i=>[i],1),mat({...BHglass,side:THREE.DoubleSide,uniforms:{...U,uHa:{value:ha}},vertexShader:`attribute float aI;varying vec3 q;varying float vN,vL,vD,vS;`+JV+`void main(){float a=position.x*6.28318531,k=position.y+.5,r=mix(1.5,10.,k*k*.6+k*.4),R=uH[0].w;vec3 d=uX*cos(a)+uZ*sin(a),t=-uX*sin(a)+uZ*cos(a),p=uH[0].xyz+d*r*R+uAX*aI*R*.035*(1.+r*.25);
+ for(const ha of[0,1])add(instanced(ring,2,i=>[i*1.6],1),mat({...BHglass,side:THREE.DoubleSide,uniforms:{...U,uHa:{value:ha}},vertexShader:`attribute float aI;varying vec3 q;varying float vN,vL,vD,vS;`+JV+`void main(){float a=position.x*6.28318531,k=position.y+.5,r=mix(1.5,10.,k*k*.6+k*.4),R=uH[0].w;vec3 d=uX*cos(a)+uZ*sin(a),t=-uX*sin(a)+uZ*cos(a),p=uH[0].xyz+d*r*R+uAX*aI*R*.035*(1.+r*.25);
    vec3 e=cameraPosition-uH[0].xyz;e-=uAX*dot(e,uAX);vN=dot(p-uH[0].xyz,normalize(e));q=vec3(cos(a),sin(a),r);vL=aI;vec3 c=cameraPosition-p;vD=length(c);vS=dot(t,c/vD);gl_Position=kf(p);}`,
   fragmentShader:`varying vec3 q;varying float vN,vL,vD,vS;uniform float uHa,uW,uV;uniform sampler2D uN;${GLSL_LIT}${BHN}
-  void main(){if((vN>0.)!=(uHa>.5))discard;float r=q.z,a=atan(q.y,q.x)/TAU,k=0.,fi=0.;
-   for(int i=0;i<2;i++){float f=fract(uV*.05+float(i)*.5),w=1.-abs(f*2.-1.),s=a-(f-.5)*7./(r*sqrt(r));k+=w*(bhP(vec2(s*11.+r*.5,r*1.9+float(i)*7.+vL*3.),11.)*.5+bhP(vec2(s*47.+r*1.3,r*6.+float(i)*5.+vL),47.)*.5);
+  void main(){if((vN>0.)!=(uHa>.5)||q.z<1.56||q.z>9.38)discard;bool top=vL<.5;float r=q.z,a=atan(q.y,q.x)/TAU,k=0.,fi=0.;
+   for(int i=0;i<2;i++){float f=fract(uV*.05+float(i)*.5),w=1.-abs(f*2.-1.),s=a-(f-.5)*7./(r*sqrt(r));float k1=bhP(vec2(s*11.+r*.5,r*1.9+float(i)*7.+vL*3.),11.);if(!top){k+=w*(k1*.8+.1);fi+=w*.5;continue;}k+=w*(k1*.5+bhP(vec2(s*47.+r*1.3,r*6.+float(i)*5.+vL),47.)*.5);
     fi+=w*(texture2D(uN,vec2(s*30.,r*1.7+vL*.31)).b*.55+texture2D(uN,vec2(s*96.,r*5.3+vL*.17)).g*.45);}
    float d=SS(1.55,1.95,r)*(1.-SS(6.6,9.4,r+k*1.6)),gap=.62+.38*sin(r*7.+k*6.),x=(r-1.6)/6.4,near=1.-SS(60.,8.,vD)*.35,fine=mix(.55,fi,SS(150.,30.,vD));
    float e=d*(.26+2.1*k*k)*gap*(.35+1.5*fine*fine)*(1.+.55*vS)*mix(1.,.45,step(.5,vL));
    float hot=clamp((1.08-x*.95)*(.5+.6*k)*(.85+.25*vS),0.,1.);vec3 c=mix(bhHeat(hot),vec3(.72,.82,1.)*hot,SS(.72,1.,hot)*.6)+vec3(.30,.05,.02)*SS(.35,1.,x)*k;
    c*=e*(1.0+.85*uSing)*near;c+=bhHeat(.75)*exp(-pow(fract(r*.5-uV*.22)-.5,2.)*90.)*d*.16*uBeat;
-   c=c/(1.+.42*dot(c,vec3(.33)));gl_FragColor=vec4(c,clamp(d*(.15+.8*k),0.,.9)*mix(1.,.3,step(.5,vL)))*uW;}`}),ha?-2.62:-2.70);
+   c=c/(1.+.42*dot(c,vec3(.33)));gl_FragColor=vec4(c,clamp(d*(.15+.8*k),0.,.9)*mix(1.,.42,step(.5,vL)))*uW;}`}),ha?-2.62:-2.70);
  // the hole: its shadow, the ring of light round it, and the far side of the disk bent up over the top
  Q.hole=add(new THREE.PlaneGeometry(7,7),mat({...BHglass,uniforms:U,vertexShader:BHQV.replace(/}$/,'gl_Position.z=gl_Position.w*.9998;}'),fragmentShader:`varying vec2 vU;varying vec3 vP;uniform float uW,uV;${GLSL_LIT}${BHN}
   void main(){vec2 p=vU;float r=length(p)+.001,ed=1.-SS(2.7,3.4,r);if(ed<=0.)discard;float a=atan(p.y,p.x)/TAU,up=SS(-.35,.55,p.y/r),aa=clamp(fwidth(r),.003,.2),side=.5-.5*p.x/r;

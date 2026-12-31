@@ -33,7 +33,7 @@ function ostDesk(ctx,dest,C,R,solo){
  const fold=(()=>{const w=ctx.createWaveShaper(),c=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i/2048-1)*2.6;c[i]=.6*Math.sin(x*Math.PI)+.4*Math.sign(x)*Math.min(1,Math.abs(x)*1.4)}w.curve=c;w.oversample='4x';return w})(),grindG=G(0);cn(duckD,G(1.5),fold,F('highpass',170,.7),F('peaking',1300,.8,4),F('lowpass',5200,.8),grindG,bus.low);
  const acidIn=G(1.5);cn(acidIn,Sh(4),F('highpass',170),G(.42),bus.acid);
  const gtrIn=G(1);cn(gtrIn,F('highpass',95),Sh(14),F('peaking',1700,.9,5),F('lowpass',5600,.8),F('highpass',110),G(.30),bus.mus);
- const leadIn=G(1);const leadOut=cn(leadIn,Sh(3.2),F('lowpass',8200),F('highpass',420),F('peaking',2600,.7,3),G(C.lead));leadOut.connect(bus.mus);
+ const leadIn=G(1);const leadOut=cn(leadIn,F('lowpass',8200),F('highpass',420),F('highshelf',3600,.7,7),G(C.lead));leadOut.connect(bus.mus);
  const growlIn=G(1);cn(growlIn,Sh(7),F('peaking',170,.8,5),F('lowpass',7600),F('highpass',75),G(.46),bus.low);
  const echo=G(1),rev=G(1);if(bake){echo.channelCount=1;echo.channelCountMode='explicit';echo.connect(mg,0,4)}
  const send=(n,e,r)=>{if(e)cn(n,G(e),echo);if(r)cn(n,G(r),rev)};
@@ -67,7 +67,10 @@ function ostDesk(ctx,dest,C,R,solo){
   acid(t,n,acc,cut,from,d,g=1,sq){const o=O(sq?'square':'sawtooth',hz(from||n),t,d);if(from)o.frequency.exponentialRampToValueAtTime(hz(n),t+.045);const f=F('lowpass',cut,15+acc*5),f2=F('lowpass',cut*2.2,1);f.frequency.setValueAtTime(Math.min(9500,cut*(1.9+acc*2.4)),t);f.frequency.exponentialRampToValueAtTime(Math.max(180,cut*.5),t+d);f2.frequency.value=Math.min(12000,cut*5);const v=E(t,.002,d,(.24+acc*.13)*g);cn(o,f,f2,v,acidIn);send(v,.28,.05)},
   arp(t,n,g,p,cut,d=.1){const f=F('lowpass',cut,6);f.frequency.setValueAtTime(cut,t);f.frequency.exponentialRampToValueAtTime(cut*.22,t+d);O('sawtooth',hz(n),t,d+.05,-6).connect(f);cn(O('square',hz(n),t,d+.05,7),G(.6),f);const x=cn(f,E(t,.0015,d+.03,g*AR),F('highpass',380),P(p));x.connect(bus.mus);send(x,.42,.12)},
   bell(t,n,g,p){const m=O('sine',hz(n)*3.01,t,.2),mg=G(0);mg.gain.setValueAtTime(hz(n)*3,t);mg.gain.exponentialRampToValueAtTime(1,t+.13);const o=O('sine',hz(n),t,.3);m.connect(mg);mg.connect(o.frequency);const x=cn(o,E(t,.0015,.24,g),P(p));x.connect(bus.mus);send(x,.5,.25)},
-  lead(t,n,d,g=1,from=0){const v=H(t,.006,d,.03,.34*g),l=O('sine',6.2,t,d),lg=G(0);lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(22,t+Math.min(.35,d));l.connect(lg);for(const[ty,dt,oc,k]of[['sawtooth',-9,0,1],['sawtooth',10,0,1],['square',0,-12,.35]]){const o=O(ty,hz((from||n)+oc),t,d,dt);if(from)o.frequency.exponentialRampToValueAtTime(hz(n+oc),t+.055);lg.connect(o.detune);cn(o,G(k),v)}v.connect(leadIn);send(v,.40,.22)},
+  // the main synth. dv: how hard it is driven. 0 a dry pluck, 1 warm, 2 growling with a fifth under it, 3 torn apart. The mouth moves another way each time
+  lead(t,n,d,g=1,from=0,dv=1){const v=H(t,.004,d,.022,.34*g),[k,a,b,pk0,lv]=[[1.5,3400,900,1300,1.25],[4,900,3600,1700,.92],[10,4600,800,950,.74],[17,520,5600,2300,.60]][dv],T=Math.min(d,dv==3?.20:.13),f=F('lowpass',a,dv?5:3);f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+T);
+   const L=[['sawtooth',-9,0,1],['sawtooth',10,0,1],['square',0,-12,.45]];if(dv>1)L.push(['sawtooth',4,-5,.55],['sawtooth',-14,12,.4]);for(const[ty,dt,oc,w]of L){const o=O(ty,hz((from||n)+oc),t,d,dt);if(from)o.frequency.exponentialRampToValueAtTime(hz(n+oc),t+.05);if(d>.24){const l=O('sine',5.8,t,d),lg=G(0);lg.gain.setValueAtTime(0,t+.12);lg.gain.linearRampToValueAtTime(20,t+d);l.connect(lg);lg.connect(o.detune)}cn(o,G(w*.8),v)}
+   const w=ctx.createWaveShaper(),c=new Float32Array(2049);for(let i=0;i<2049;i++){const x=i/1024-1,y=Math.tanh(k*(x+.07*dv))-Math.tanh(k*.07*dv);c[i]=dv==3?.55*y+.45*Math.sin(x*7.5)*Math.min(1,Math.abs(x)*5):y}w.curve=c;w.oversample='4x';const x=cn(v,f,w,F('peaking',pk0,1.5,6+dv),G(lv*.82));x.connect(leadIn);send(x,.16,.11)},
   chord(t,ns,d,g,c0,c1,r=.03){const f=F('lowpass',c0,1.2);f.frequency.setValueAtTime(c0,t);f.frequency.exponentialRampToValueAtTime(c1,t+d);const v=H(t,Math.min(.01,d*.2),d,Math.min(r,d*.5),g*CH);for(const n of ns)for(const[c,p]of[[-13,-.7],[0,0],[12,.7]])cn(O('sawtooth',hz(n),t,d,c),P(p),f);const x=cn(f,F('highpass',210),v);x.connect(bus.mus);send(x,.15,.35)},
   gtr(t,n,d,g=1){const v=H(t,.002,d,.012,.36*g);for(const k of[0,7,12])for(const c of[-7,6])O('sawtooth',hz(n+k),t,d,c).connect(v);cn(N(t,.012),F('bandpass',2500,1),E(t,.001,.01,.35*g),gtrIn);v.connect(gtrIn);send(v,0,.04)},
   vox(t,n,d,w,g=.5,p=0){const VO={ah:[760,1200,2700],oh:[460,820,2600],ey:[430,2050,2800],hu:[330,900,2400]}[w],v=H(t,.008,d,.04,g),o=O('sawtooth',hz(n-3),t,d),o2=O('sawtooth',hz(n-3),t,d,14);for(const x of[o,o2])x.frequency.exponentialRampToValueAtTime(hz(n),t+.05);const y=P(p);VO.forEach((f,i)=>{const b=F('bandpass',f,[7,9,9][i]);o.connect(b);o2.connect(b);cn(b,G([1.6,1.3,.7][i]),v)});cn(N(t,.03),F('highpass',2600),E(t,.001,.028,.25*g),y);cn(v,y);y.connect(bus.mus);send(y,.35,.25)},
@@ -105,9 +108,14 @@ function makeOst(ctx,dest,name,solo,seed=7,rec){
     if(S.o.roll&&S.sb>=S.n-4&&!x.hole){const l=S.n-S.sb;if(l==4||l==3?x.z==0:l==2?s%2==0:1)V.snare(t,.16+.5*(1-(l*16-s)/64))}}
    // where the bass amplifiers are pushed over the edge: the last half bar of every four, whole stripped sections, and wherever a song says so
    if(C.sw&&s%8==0){const h=S.k=='strip'?.85:S.o.rot&&s==8&&S.sb%2?.9:s==8&&S.sb%4==3?1:s==0&&S.sb%8==0&&S.k!='in'&&S.k!="brk"?.7:.03;V.grind(t,h)}
-   if(C.sw&&!x.hole&&S.k!='brk'&&S.k!='end'&&!(S.k=='in'&&S.sb<4))groove(nm,x);
+   if(C.sw&&!x.hole&&(S.k!='brk'||S.o.le!=null&&S.sb>3)&&S.k!='end'&&!(S.k=='in'&&S.sb<4))groove(nm,x);
    fn(x);if(R()<(S.o.zap||.014))V.zap(t,R()<.35)}};
  const seq=(le,j)=>{const k=le.findIndex(e=>e[1]==j);return k<0?null:{d:le[k][0],l:le[k][2],p:le[(k+le.length-1)%le.length][0]}};
+ /* How the main synth plays a line. Every long note becomes a little figure round the beat: a hit, a dead note, a push into the next. No two hits are
+    driven alike, and the figures take turns. Cell: [sixteenth, length, loudness, drive, steps away]. */
+ const CELL={1:[[[0,.75,1,1]]],2:[[[0,1.25,1,2]],[[0,.7,1,1],[1,.7,.6,0]]],3:[[[0,1.45,1,2],[2,.5,.5,0]],[[0,.7,.9,1],[1,1.5,1,3]]],4:[[[0,1.5,1,2],[2,.45,.42,0],[3,.8,.85,1]],[[0,.8,1,1],[1,.45,.4,0],[2,1.5,1,3]]],
+  6:[[[0,1.6,1,3],[2,.45,.4,0],[3,1.3,.9,1],[5,.65,.6,2]],[[0,.8,1,1],[2,.8,.7,0],[3,2.4,1,3]]],8:[[[0,2.3,1,2],[3,.8,.8,1],[4,.45,.4,0],[6,1.5,.95,3]],[[0,.8,1,1],[2,.45,.45,0],[3,1.6,.95,3],[5,.45,.4,0],[6,.8,.8,2],[7,.6,.6,1]]]};
+ let turn=0;const sing=(t,s,n,l,g,from=0)=>{if(l==5)l=4;let o=0;while(l>0){const k=CELL[l]?l:l>8?8:l>6?6:4,C2=CELL[k],c=C2[turn++%5%C2.length];c.forEach(([p,d,a,dv],i)=>{const u=s+o+p,sw=q*((u%2)-(s%2))*(C.sw||0);V.lead(t+(o+p)*q+sw,n,q*d,g*a,i==0&&o==0?from:p&&a>.8&&dv==3?n-2:0,dv)});o+=k;l-=k}};
  // a line that keeps its shape but rewrites a few of its notes every eight bars
  const live=(a,pool)=>{let l=a.slice(),at=-1;return(i,k)=>{const w=Math.floor(i/128);if(w!=at){at=w;if(w)for(let n=0;n<l.length*.22;n++)l[Math.floor(R()*l.length)]=R()<.24?'.':pk(pool)}return l[k%l.length]}};
  const roll32=(x,D,f,o=1)=>{for(const h of[0,.5])V.acid(x.t+h*q,D(f[x.s-8],o+(h?1:0))+x.ks,x.s%2,900+560*(x.s-8),0,q*.48,.6+.06*(x.s-8),1)};
@@ -136,7 +144,7 @@ function makeOst(ctx,dest,name,solo,seed=7,rec){
    if((brk||o.bl)&&s==0&&sb%2==0){const c=brk?pr[sb%4]:r;V.chord(t,[d(c,2),d(c+2,2),d(c+4,2)],q*(brk?31.5:31),brk?.10:.05,500,brk?1400+3500*p:2600,.2)}
    if(full&&!o.bl&&sb>7||brk){const n=[0,-1,4,7,4,9,7,4,1,0,5,8,5,7,4,2][i%16];V.arp(t,d(n+r,2+(i%5==0?1:0)),brk?.11:.105,Math.sin(i*1.9)*.65,900+(brk?4500*p:3400*sw),.09)}
    if(o.gr&&s==0&&sb%2==1)V.growl(t,rt+pk([0,1,6]),q*pk([6,8,11]),.75,q*pk([.5,.667,1]),['aoeu','oaie','uaoa'][sb%3]);
-   if(o.le!=null&&!(brk&&sb<4)){const m=seq(A1,x.j4);if(m)V.lead(t,d(m.d,2),q*m.l*.96,brk?.7:.85,m.l<4?d(m.p,2):0)}
+   if(o.le!=null&&!(brk&&sb<4)){const m=seq(A1,x.j4);if(m)sing(t,s,d(m.d,2),m.l,brk?.8:.95,m.l<4?d(m.p,2):0)}
    if(full&&(sb%4==3&&s==14))V.squelch(t,d(pk([4,7,9]),3),q*3,.20,rn(-.7,.7))})}
 
  /* NITRO HALO, 168. The race. Broken drums, a gallop, a stretch at half speed through a tunnel, and a last lap a minor third up. */
@@ -163,7 +171,7 @@ function makeOst(ctx,dest,name,solo,seed=7,rec){
    if(k=='in'&&sb>=4&&s%8==0)V.gtr(t,root+12,q*(sb>=6?3.4:1.4),.5);
    if(brok&&sb>=4||brk||race){const a=hk[(i+(b%2?5:0))%16];V.arp(t,m(c+a,2+(s%8==7?1:0)),brk?.16:.12,s%2?.6:-.6,brk?700+5600*p:3000+3000*sw,.07)}
    if((o.frac||race&&sb>7)){const[a,f,y]=fr[(i+(o.pr?7:0))%32];if(y)V.frac(t,m(c+a,1),f*(.8+.5*sw),.20,Math.sin(i*2.3)*.7)}
-   if(o.le!=null){const y=seq(o.le?B1:A1,x.j4);if(y&&!(brk&&x.n<9&&sb<4))V.lead(t,m(y.d+(o.pr?[0,0,0,0][sb&3]:0),2),q*y.l*.95,brk?.75:1,y.l<5?m(y.p,2):0)}
+   if(o.le!=null){const y=seq(o.le?B1:A1,x.j4);if(y&&!(brk&&x.n<9&&sb<4))sing(t,s,m(y.d,2),y.l,brk?.85:1.1,y.l<5?m(y.p,2):0)}
    if(brk&&s==0&&sb%2==0)V.chord(t,[m(c,2),m(c+2,2),m(c+4,2)],q*(sb==x.n-2?24:32.2),.09,500,1500+3500*p,.1);
    if(o.stab&&[0,3,6,10,13].includes(s))V.chord(t,[m(c,2),m(c+2,2),m(c+4,2)],q*1.3,.12,6500,2000);
    if((brok||race)&&sb%4==3){if(s==4)V.vox(t,root+31+ks,q*1.6,'ey',.55,-.3);if(s==7)V.vox(t,root+31+ks,q*1.6,'oh',.5,.3)}
@@ -191,7 +199,7 @@ function makeOst(ctx,dest,name,solo,seed=7,rec){
     const r=sb%8==6?1:0,c=ar[(i+(sb%2?3:0))%16];V.arp(t,d(c+r,2+(i%5==0?1:0)),.115,Math.sin(i*2.1)*.7,1500+4200*sw,.08);const a=ac(i,s);if(a!='.'&&(i%2==0||R()<.6))V.acid(t,d(+a+r,1+(s%8==6?1:0)),z==2?1:0,500+3000*sw,0,q*1.05,.85,1);
     if(o.gr&&s%4==2&&sb%2)V.growl(t,root+12+r,q*1.7,.42,q*.6,VW[sb%4])}
    if(brk){const c=pr[sb%8];if(s==0){V.chord(t,[d(c,2),d(c+2,2),d(c+4,2)],q*16.3,.095,500,1500+4000*p,.1);V.sub(t,d(c,0),q*15,.34)}V.arp(t,d(ar[s]+(c==1?1:0),2),.15,Math.sin(i*2.1)*.7,600+5600*p,.09)}
-   if(o.le!=null){const m=seq(o.le?B1:A1,x.j4);if(m)V.lead(t,d(m.d,psy?3:2),q*m.l*.96,psy?.75:.65)}})}
+   if(o.le!=null){const m=seq(o.le?B1:A1,x.j4);if(m)sing(t,s,d(m.d,psy?3:2),m.l,psy?.85:.75)}})}
 
  /* LOOSE GRAVEL, 132. Big break, fat funk bass, rave stabs and an organ. */
  {const root=28,d=D([0,2,3,5,7,9,10],root),K=pat('x..x ..x. ..x. .x..'),K2=pat('x..x ..x. ..xx ....'),S=pat('.... x..g .g.. x..g'),S2=pat('.... x..g .g.. x.gg'),
@@ -213,7 +221,7 @@ function makeOst(ctx,dest,name,solo,seed=7,rec){
    if(o.ar||brk||half&&sb>3)V.arp(tt,D2(c+ap[(i+(s>7?3:0))%8],2+(s%6==5?1:0)),.12,s%2?.6:-.6,1200+(brk?4500*p:3600*sw),.09);
    if(o.ac){const n='0.70 0.37 0.07 6.40'.replace(/ /g,'')[s];if(n!='.')V.acid(t,D2(c+ +n,1),z==3?1:0,500+3400*(sb*16+s)/256,0,q*.95,.95)}
    if(half){if(s==0&&sb%2==0)V.hoov(t,D2(sb%4?3:0,2),q*14,.55);if(s==0)V.reese(t,D2(sb%4>1?3:0,0),q*6.6,.8,300,2200);if(s==10)V.reese(t,D2(0,0)+(sb%2?3:0),q*5.6,.8,300,3000)}
-   if(o.le!=null){const m=seq(o.le?B1:A1,x.j4);if(m&&!(k=='main'&&x.n>8&&sb<4))V.lead(t,D2(m.d,2),q*m.l*.95,.9,m.l<4?D2(m.p,2):0)}
+   if(o.le!=null){const m=seq(o.le?B1:A1,x.j4);if(m&&!(k=='main'&&x.n>8&&sb<4))sing(t,s,D2(m.d,2),m.l,1,m.l<4?D2(m.p,2):0)}
    if(!brk&&!inn&&sb%8==3&&(s==10||s==12))V.vox(t,root+31+ks,q*1.6,s==10?'ey':'ah',.5,s==10?-.4:.4)})}
 
  /* NIGHT STAGE, 138. European house by headlight: straight kick, jumping octave bass, bright chords and a tune you can sing. */
@@ -232,13 +240,13 @@ function makeOst(ctx,dest,name,solo,seed=7,rec){
    if(brk&&s==0)V.chord(t,[m(c,2),m(c+2,2),m(c+4,2),m(c+7,2)],q*16.3,.11,600,1500+4500*p,.1);
    if(o.pl||brk||inn){const n=pl[(i+(sb%2?4:0))%16];V.arp(t,m(c+n,2),(inn?.10:.13),Math.sin(i*1.7)*.65,inn?500+1500*p:brk?700+5000*p:2200+3200*sw,.10);if(main&&s%4==2)V.bell(t,m(c+pl[s],3),.10,s>8?.7:-.7)}
    if(o.ac||strip){const n='0070 0307 0700 4030'.replace(/ /g,'')[s];if(strip||z)V.acid(t,m(c+ +n,1),z==2?1:0,500+3600*(strip?p:sw),0,q*.95,.9)}
-   if(o.le!=null){const y=seq(o.le?B1:A1,x.j4);if(y&&!(brk&&x.n<9&&sb<4))V.lead(t,m(y.d,2),q*y.l*.95,brk?.75:.95,y.l<3?m(y.p,2):0)}
+   if(o.le!=null){const y=seq(o.le?B1:A1,x.j4);if(y&&!(brk&&x.n<9&&sb<4))sing(t,s,m(y.d,2),y.l,brk?.85:1.05,y.l<3?m(y.p,2):0)}
    if(main&&sb%8==5&&(s==4||s==10))V.vox(t,root+24+ks,q*2,s==4?'oh':'ah',.42,s==4?-.4:.4)})}
 
  return{tick:T[name],bpm,bars:BARS[name]};
 }
 /* The player. The song is written eight bars ahead as a list of notes. Notes that differ only in loudness or place share one baked sound. */
-const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nitro:'Nitro Halo',theme:'Rave Invader'},OSTP=(()=>{
+const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nitro:'Nitro Halo',theme:'Rave Invader'},OSTD=()=>{
  const lg=(x,s)=>Math.exp(Math.round(Math.log(x)/s)*s),rd=(x,s)=>Math.round(x/s)*s,LOW=[],alt={};
  const vr=(k,n)=>alt[k]=((alt[k]||0)+1)%n;
  // for each instrument: a the notes to bake with, d how long it rings, g loudness and p place at playing time, e and r its share in echo and room, b its bus
@@ -253,7 +261,7 @@ const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nit
   acid:(n,c,cut,f,d,g=1,sq)=>({a:[n,c,lg(cut,.14),f,d,rd(g,.1),sq],d:d+.06,b:'acid',m:1,s:[1,.18]}),
   arp:(n,g,p,cut,d=.1)=>({a:[n,.13,0,lg(cut,.16),d],d:d+.09,g:g/.13*1.414,p,e:.42,r:.12,b:'mus',m:1}),
   bell:(n,g,p)=>({a:[n,.1,0],d:.30,g:g/.1*1.414,p,e:.5,r:.25,b:'mus',m:1}),
-  lead:(n,d,g=1,f=0)=>({a:[n,d,g,f],d:d+.08,b:'mus',m:1,s:[1,.55]}),
+  lead:(n,d,g=1,f=0,dv=1)=>({a:[n,d,1,f,dv],g,d:d+.08,b:'mus',m:1,s:[g,.55*g]}),
   chord:(ns,d,g,a,b,r=.03)=>({a:[ns,d,.1,a,lg(b,.2),r],d:d+.05,g:g/.1,e:.15,r:.35,b:'mus'}),
   stab:(ns,d,g,c=4200,p=0)=>({a:[ns,d,.2,lg(c,.14),0],d:d+.18,g:g/.2*1.414,p,e:.32,r:.22,b:'mus',m:1}),
   organ:(ns,d,g)=>({a:[ns,d,g],d:d+.05,e:.18,r:.2,b:'mus',m:1}),
@@ -279,19 +287,21 @@ const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nit
    F=(ty,f,Q=.7,g=0)=>{const x=ctx.createBiquadFilter();x.type=ty;x.frequency.value=f;x.Q.value=Q;x.gain.value=g;return x},P=v=>{if(!ctx.createStereoPanner)return G();const p=ctx.createStereoPanner();p.pan.value=v;return p},
    K=(a,b,c,d,e)=>{const x=ctx.createDynamicsCompressor();x.threshold.value=a;x.ratio.value=b;x.knee.value=c;x.attack.value=d;x.release.value=e;return x};
   const sh=ctx.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<2049;i++)cv[i]=Math.tanh(1.35*(i/1024-1))/Math.tanh(1.35);sh.curve=cv;sh.oversample='2x';
-  const mix=G(.46),dyn=G(),out=G(),EQ=C.eq,B={},duckL=G(),duck=G(),strip=G();
-  cn(mix,F('highpass',26,.7),F('peaking',42,1,EQ[0]),F('peaking',115,.6,EQ[1]),F('peaking',3600,.7,EQ[2]+1.5),F('highshelf',8000,.7,EQ[3]),K(-16,1.8,8,.03,.16),G(1.05),K(-5,18,2,.001,.06),G(.98),sh,G(C.out),dyn,out,dest);
+  const mix=G(.46),dyn=G(),out=G(),hp=F('highpass',10),lp=F('lowpass',21000),vol=G(),thr=G(0),td=ctx.createDelay(1),EQ=C.eq,B={},duckL=G(),duck=G(),strip=G();
+  cn(mix,F('highpass',26,.7),F('peaking',42,1,EQ[0]),F('peaking',115,.6,EQ[1]),F('peaking',3600,.7,EQ[2]+1.5),F('highshelf',8000,.7,EQ[3]),K(-16,1.8,8,.03,.16),G(1.05),K(-5,18,2,.001,.06),G(.98),sh,G(C.out),dyn,out,hp,lp,vol,dest);cn(lp,thr,td,dest);cn(td,G(.6),td);
   ['kick','low','drum','mus','acid'].forEach((k,i)=>B[k]=G(C.lv[i]));cn(B.kick,strip,mix);cn(B.drum,strip);cn(B.low,duckL,strip);cn(B.mus,F('highpass',230,.6),F('peaking',480,.8,-2.5),duck,mix);cn(B.acid,duck);
   let sd=5;const R=()=>(sd=sd*16807%2147483647)/2147483647,L=ctx.sampleRate*2.4|0,ir=ctx.createBuffer(2,L,ctx.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let lp=0;for(let i=0;i<L;i++){lp+=((R()*2-1)-lp)*(.7-.5*i/L);d[i]=lp*(1-i/L)**3}}
   const rev=ctx.createConvolver();rev.buffer=ir;cn(rev,F('highpass',240),G(.42),B.mus);const echo=G(),a=ctx.createDelay(1),b=ctx.createDelay(1),fb=G(.42);a.delayTime.value=b.delayTime.value=q*3;cn(echo,F('highpass',400),F('lowpass',5500),a,b,fb,a);cn(a,P(-.75),G(.55),B.mus);cn(b,P(.75),G(.55),B.mus);cn(a,G(.25),rev);
   // sends are shared: one gain for every share that occurs
   const sn={},send=(n,to,v)=>{const k=(to==echo?'e':'r')+v.toFixed(2);if(!sn[k]){sn[k]=G(v);sn[k].connect(to)}n.connect(sn[k])};
-  return{C,q,B,G,P,dyn,out,strip,duckL,duck,echo,rev,send,live:new Set()}};
+  td.delayTime.value=q*3;return{C,q,B,G,P,dyn,out,hp,lp,vol,thr,td,strip,duckL,duck,echo,rev,send,live:new Set()}};
  // A new song, or the same one written anew
  X.load=(name,seed)=>{if(name!=X.name)X.bank.clear();X.run++;X.name=name;X.seed=seed;X.ev=[];X.wr=X.at=0;X.h=.03;X.need=[];for(const k in alt)alt[k]=0;const rec={};
   for(const k in S)rec[k]=(t,...a)=>{const n=S[k](...a);if(n.b=='low'&&k!='sub'&&k!='boom')n.h=X.h;n.v=k;n.t=t;n.k=k+JSON.stringify(n.a,(q,v)=>typeof v=='number'?+v.toFixed(4):v)+(n.h||'');X.ev.push(n);if(!X.bank.has(n.k)){X.bank.set(n.k,null);X.need.push(n)}};
   rec.dyn=(t,a,z,u)=>X.ev.push({v:'dyn',t,a,z,u});rec.grind=(t,h)=>X.h=h;X.song=makeOst(null,null,name,'',seed,rec);X.bars=X.song.bars;X.q=60/X.song.bpm/4};
  X.write=bars=>{const n=Math.min(X.bars,bars)*16;while(X.wr<n)X.song.tick(X.wr,X.wr++*X.q)};
+ // Starts at a later bar: what comes before it is never baked
+ X.skip=bars=>{const c=bars*16*X.q-1e-4,K=X.ev.filter(n=>n.t>=c),k=new Set(K.map(n=>n.k));X.need=X.need.filter(n=>k.has(n.k));for(const[a,b]of X.bank)if(!b&&!k.has(a))X.bank.delete(a);X.ev=K;X.at=0};
  // Bakes a handful of notes in one go, on a thread of its own. The low notes and the others lie side by side.
  X.bake=async(sr,max=5)=>{if(X.busy||!X.need.length)return;X.busy=true;const run=X.run,lane=[[],[]],at=[.02,.02];
   while(X.need.length&&lane[0].length+lane[1].length<90){const n=X.need[0],l=n.b=='low'?0:1;if(at[l]>.02&&at[l]+n.d>max)break;X.need.shift();n.o=at[l];lane[l].push(n);at[l]+=n.d+.05}
@@ -302,6 +312,8 @@ const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nit
     let e=N-1;for(;e>200;e--)if(chs.some(x=>Math.abs(x[e])>2e-4))break;e=Math.min(N,e+64);const mk=(cs)=>{const b=X.ctx.createBuffer(cs.length,e,sr);cs.forEach((x,i)=>b.copyToChannel(x.subarray(0,e),i));return b};
     const o={b:mk(chs)};if(n.s)o.s=mk([get(4)]);X.bank.set(n.k,o);X.baked++;X.secs+=e/sr*(chs.length+(n.s?1:0))}}
   catch(e){X.err=e.message;if(run==X.run)for(const n of lane.flat())X.bank.delete(n.k)}X.busy=false};
+  // One slice of the song again, at time t: what starts between a and a+l. v: how fast the record turns
+ X.slice=(t,a,l,v=1)=>{const D=X.desk;for(const n of X.ev){if(n.t<a-1e-4||n.t>=a+l-1e-4||!n.k||n.b=='low'&&n.d>1)continue;const o=X.bank.get(n.k);if(!o)continue;const s=play(D,o.b,t+(n.t-a)/v),g=D.G(n.g||1);s.playbackRate.value=v;g.gain.setTargetAtTime(0,t+l/v*.94,.004);s.connect(g);g.connect(D.B[n.b])}};
  X.ready=t=>!X.need.some(n=>n.t<t)&&!(X.busy&&X.ev.some(n=>n.t<t&&n.k&&!X.bank.get(n.k)));
  const play=(D,b,t)=>{const s=X.ctx.createBufferSource();s.buffer=b;s.start(t);D.live.add(s);s.onended=()=>{s.disconnect();D.live.delete(s)};return s};
  // Plays the notes up to song time u. Song time 0 is at t0.
@@ -311,5 +323,5 @@ const OSTN={gravel:'Loose Gravel',night:'Night Stage',gravity:'Gravity Well',nit
    const o=X.bank.get(n.k);if(!o){X.miss++;continue}
    let x=play(D,o.b,t),src=x;if(n.g){const g=D.G(n.g);x.connect(g);x=g}if(n.p!=null){const p=D.P(n.p);x.connect(p);x=p}x.connect(D.B[n.b]);
    if(n.s){const s=play(D,o.s,t);s.connect(D.echo);D.send(s,D.rev,n.s[1])}else{if(n.e)D.send(x,D.echo,n.e);if(n.r)D.send(x,D.rev,n.r)}}
-  if(X.at>4000){X.ev.splice(0,X.at);X.at=0}};
- return X})();
+  if(X.at>4000){X.ev.splice(0,X.at-400);X.at=400}};
+ return X};

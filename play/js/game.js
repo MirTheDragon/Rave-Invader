@@ -42,7 +42,7 @@ const LANES=[-.84,-.42,0,.42,.84],COLS=[-.93,-.62,-.31,0,.31,.62,.93],NC=COLS.le
 // So a hit slows everything down, and form 1 is always a place to recover.
 const flowTo=()=>clamp([0,0,.18,.34,.48,.57,.65,.72,.78][G.tier]+min(.28,G.combo*.007));
 // Stars, fleets and the swarm are long flights, so that there is time to be part of them.
-const waveLen=w=>w%4==0&&(!G.mix||['orbit','deep','hole'].includes(routeOf(w)[0]))?16:({star:72,battle:64,dyson:64,pulsar:64,relay:112,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
+const waveLen=w=>w%4==0&&(!G.mix||['orbit','deep','hole'].includes(routeOf(w)[0]))?16:({star:72,battle:64,dyson:64,pulsar:64,relay:144,unmaker:64,ring:64,quarry:72,kerr:80,warworlds:64})[routeOf(w)[0]]||32;
 const hard=()=>min(1,(G.wave-1)/5+.25)*(.2+.8*G.flow);
 const rockRow=(gap,wide=0)=>COLS.flatMap((u,i)=>abs(i-gap)<=wide?[]:[['rock',u,{sz:.95,r:.14,hp:1}]]);
 const PATS={
@@ -98,7 +98,7 @@ const BOSSES=[
  B=>['STROBE LASH',[[0],[0],[0]],{path:()=>sin(G.ph*PI/3)*.6}]]}];
 // Which boss ends which wave, smallest to biggest. To take one out, delete its entry. After wave 16 it starts again, and from then on the titans come back unchained.
 const RUN=[,'','ball','ripjaw','widow1','cube','hive','litany','void','throne','mandate','uninvited','gate','vesper','concord','queen','god',
- 'brood','hydra','wreck','choir','twins','scourge','metronome','void','shell','conductor','echo','wyrm','vesper','sub','leech','god'],bossOf=w=>G.mix?mixAt(w).b:w==1?'':RUN[(w-1)%32+1]||'ball';
+ 'brood','hydra','wreck','choir','twins','scourge','metronome','void','shell','conductor','echo','wyrm','vesper','sub','leech','god'],bossOf=w=>G.mix?mixAt(w).b:w==1?'':routeOf(w)[0]=='relay'&&!G.lab?.d?WPBIG[floor(w/6)%2]:RUN[(w-1)%32+1]||'ball';
 function startBoss(){
  const type=bossOf(G.wave),t=titanOf(type);if(type=='void')return startFall();if(t)return titanStart(t);
  const d=BOSSES.find(d=>d.type==type)||BOSSES[0],hp=(95+G.wave*11)*(d.type=='hydra'?.7:1)*(1+max(0,G.tier-3)*.18+G.heat*.7);
@@ -125,7 +125,7 @@ function bossDown(B){
  burst(x,y,1.4,60,0);burst(x,y,.8,30,180);G.score+=500+G.wave*50;G.shake=.8;G.stop=.05;G.ammo=clip();G.rel=0;
  for(const e of G.ents)if(!isPick(e)){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.6,5,e.hue)}
  if(B.type=='hole'||B.def?.survive&&!G.trial){if(B.won)G.lives=min(MAXL,G.lives+2);G.ents=G.ents.filter(isPick);hud();return startVoyage(B.def?5.5:0)}
- if(B.def?.drive){startSling(true);return hud()}say(`${B.name} is dead`,'More are coming');spawn(gift(),0,.6);hud()}
+ if(B.def?.drive){startSling(true);return hud()}if(B.mid){G.bossDone=false;say(`${B.name} is gone`,'The far galaxy is close');spawn(gift(),0,.6);return hud()}say(`${B.name} is dead`,'More are coming');spawn(gift(),0,.6);hud()}
 
 function onNewBeat(n){
  if(G.mode=='menu'||G.mode=='over'){if(n%2==0&&G.ents.length<7)spawn(random()<.75?'foe':'rock',pick([-1.5,-1.1,-.6,.6,1.1,1.5]));return}
@@ -234,7 +234,7 @@ function slice(e){const[x,y,q]=place(e.u,e.z);e.cut=G.dir;e.hp=0;e.dead=1;kill(e
  FXV.cuts.push({x,y,a:-G.dir*.38,t:0,r:120*unit*(.4+q)});bleed(e.u,e.z,30,1.2,1.1);try{navigator.vibrate?.([12,20,30])}catch{}}
 function collect(e){
  const[x,y]=place(e.u,e.z),b=60/M.bpm;e.dead=1;burst(x,y,1,20,50);
- if(e.kind=='bolt'){G.zip=ZIP.t;G.ammo=clip();G.rel=0;say('Lightning','1.5x speed, 2x fire');fxRing(x,y,120*unit,52,.5,9);flare(G.u,.03,52,6,.5);try{navigator.vibrate?.([15,25,15])}catch{}}
+ if(e.kind=='bolt'){G.zip=ZIP.t;G.ammo=clip();G.rel=0;WPK()?say('Lightning','Triple speed. Burn through the dust'):say('Lightning','1.5x speed, 2x fire');fxRing(x,y,120*unit,52,.5,9);flare(G.u,.03,52,6,.5);try{navigator.vibrate?.([15,25,15])}catch{}}
  else if(e.kind=='shield'){G.shield=1;pop(x,y-40,'SHIELD UP',190,1.1)}
  else if(e.kind=='slow'){G.slow=b*12;pop(x,y-40,'TIME BLEEDS',270,1.1)}
  else if(G.tier<MAXT&&++G.pw<pcost()){plate();pop(x,y-40,`UPGRADE ${G.pw} OF ${pcost()}`,50,1.1);fxRing(x,y,90*unit,50,.5,8)}
@@ -245,7 +245,7 @@ function nearMiss(e){if(G.hit>0||isPick(e)||e.gap>e.r+HITW+.11)return;
  G.near++;addCombo();G.score+=25*multi();const[x,y]=arch(clamp(G.u+(e.u<G.u?-.12:.12),-1,1),80*unit);pop(x,y,pick(['CLOSE','GRAZED','IT MISSED'])+' +25',170,.75);hud()}
 function over(why){G.mode='over';G.shots=[];G.mis=[];G.rail=null;G.railC=0;G.q=[];G.frenzy=G.slow=G.shield=0;banner.t=0;IN.fire=false;IN.x=IN.l=IN.r=0;if(G.lab)return labEnd(`${G.lab.n}: ${why||'it got you'}`);const nb=G.score>G.best;if(nb){G.best=G.score;store.set('ri-best',G.score)}
  menu(`${G.score} points, wave ${G.wave}`,(why?why+' ':'')+(nb?'Your deepest run yet. They will remember.':`Your best is ${G.best}. They are still hungry.`),'Go back in')}
-function menu(stat,msg,go){$('stat').textContent=stat;$('msg').textContent=msg;$('got').textContent=go;srcPaint();{const q=$('qr');$('ask').before(q);q.hidden=G.mode!='pause';$('more').hidden=!q.hidden} // friends can scan it while the game waits
+function menu(stat,msg,go){$('stat').textContent=stat;$('msg').textContent=msg;$('got').textContent=go;srcPaint();{const q=$('qr');$('go').after(q);q.hidden=G.mode!='pause';$('more').hidden=!q.hidden} // friends can scan it while the game waits
  $('menu').hidden=false;$('hud').hidden=$('pads').hidden=true}
 const livesHud=()=>{const l=$('lives'),k=G.lives<REGEN.to&&G.lives>0?floor(G.regen*20)*5:-1,s=G.lives+'/'+k;if(l.k==s)return;l.k=s;l.textContent='♥'.repeat(max(0,G.lives));if(k>=0){const i=document.createElement('i');i.textContent='♥';i.style.setProperty('--k',k+'%');l.append(i)}};
 function pause(){if(G.mode!='play')return;G.mode='pause';IN.fire=false;IN.x=IN.l=IN.r=0;if(G.lab)return labOpen(`${G.lab.n}: paused`);menu(`${G.score} points`,'Paused. They are waiting.','Continue')}
@@ -253,13 +253,13 @@ function hud(){$('score').textContent=G.score;$('combo').textContent=G.combo>=6?
 // The magazine: one bullet for each shot, stacked beside the gun stick. Fired ones jump out, and a reload stacks them up again.
 let magK='';const MAGE=[];function magHud(){const n=clip(),k=G.rel>0?floor(n*(1-G.rel/G.relT)):G.ammo,key=n+'/'+k;if(key==magK)return;magK=key;const m=$('mag');
  while(MAGE.length<CLIPS[MAXT]){const e=document.createElement('i');m.append(e);MAGE.push(e)}
- MAGE.forEach((e,i)=>{const w=i>=n?'no':i<k?'':'out';if(e.className!=w)e.className=w});m.classList.toggle('low',k<=n*.25);m.setAttribute('aria-label',`${k} of ${n} bullets`)}
+ MAGE.forEach((e,i)=>{const w=i>=n?'no':i<k?'':'out';if(e.className!=w)e.className=w});const e=G.rel>0?0:clamp((.62-k/n)/.5);m.style.setProperty('--mk',Math.round(e*100)+'%');m.classList.toggle('low',G.rel<=0&&k<=max(2,n*.2));m.setAttribute('aria-label',`${k} of ${n} bullets`)}
 let pill='';function hudLive(){railHud();magHud();livesHud();
  const s=M.mic?(n=>M.silent?`${n} hears silence`:M.conf>.2?`${n} ${Math.round(M.bpm)} BPM`:`${n} listening`)({mic:'Mic',sys:'System',file:'Music'}[M.kind]):TUNE.live()?(TUNE.mute?'Music off':TUNE.name()):M.taps.length>2?`${Math.round(M.bpm)} BPM, tap to sync`:SRC=='game'?'Music on':'Tap the beat';if(s!=pill)$('tap').textContent=pill=s;
  const need=!auto&&G.ammo<=0&&G.rel<=0;if(need!=MAGE.need){MAGE.need=need;$('rtap').hidden=!need;$('mag').classList.toggle('empty',need);$('reload').classList.toggle('need',need);gunLabel()}$('reload').firstElementChild.style.transform=`scaleX(${G.rel>0?1-G.rel/G.relT:0})`}
 const HITW=.038; // the ship's half width on the arch, a little kinder than it looks
 // Speed of everything that flies in. It follows the tempo, so rows land in time at any BPM.
-const pace=()=>(G.zip>0?ZIP.pace:1)*min(.62+.08*G.heat,(.06*G.heat+.19+.2*G.flow+min(.22,(G.wave-1)*.025)*(.3+.7*G.flow))*(.9+M.fast*.25)*clamp(M.bpm/128,.85,1.12)*(G.slow>0?.55:1)); // the cap keeps over a second and a half between seeing and meeting
+const pace=()=>(G.zip>0?WPK()?3:ZIP.pace:1)*min(.62+.08*G.heat,(.06*G.heat+.19+.2*G.flow+min(.22,(G.wave-1)*.025)*(.3+.7*G.flow))*(.9+M.fast*.25)*clamp(M.bpm/128,.85,1.12)*(G.slow>0?.55:1)); // the cap keeps over a second and a half between seeing and meeting
 function step(dt){
  if(G.voy?.ice&&(dt=freeze(dt))==null)return;
  const play=G.mode=='play';
@@ -283,7 +283,7 @@ function step(dt){
   if(play&&G.inv>0&&e.kind=='rock'&&!e.under&&e.z<.15&&e.z>-.05&&abs(e.u-G.u)<e.r+.1){e.under=1;const[a,b]=arch(G.u,70*unit);pop(a,b,'UNDER',190,.9)}
   if(play&&e.z<.05&&z0>-.05){const d=abs(e.u-G.u);
    if(isPick(e)){if(d<e.r+.06)collect(e)}
-   else if(e.dead){}else{e.gap=min(e.gap,d);if(d<e.r+HITW&&G.hit<=0&&G.inv<=0&&!e.under&&!e.touched){if(e.f?.hard){e.touched=1;const[a,b]=arch(G.u,20*unit);burst(a,b,.8,18,200)}else e.dead=1;hurt(e);if(G.mode!='play')break}
+   else if(e.dead){}else{e.gap=min(e.gap,d);if(d<e.r+HITW&&e.f?.soft&&burning()){e.dead=1;const[a,b,q]=place(e.u,max(.02,e.z));burst(a,b,q*.6,6,50);fxSparks(a,b,14,520*unit,50);G.score+=e.f.pts}else if(d<e.r+HITW&&G.hit<=0&&G.inv<=0&&!e.under&&!e.touched){if(e.f?.hard){e.touched=1;const[a,b]=arch(G.u,20*unit);burst(a,b,.8,18,200)}else e.dead=1;hurt(e);if(G.mode!='play')break}
     else if(e.z<=-.05)nearMiss(e)}}
   if(e.z<-.16)e.dead=1}
  if(play)moveClouds(dt,sp);if(G.mode=='play'){moveBoss(dt);moveShots(dt);arms(dt)}

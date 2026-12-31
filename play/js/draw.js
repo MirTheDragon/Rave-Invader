@@ -54,7 +54,7 @@ function drawWarn(){
    c.globalAlpha=w*min(1,k*5,(1-k)*5);P();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=r*2.4;c.strokeStyle='#ff102855';c.stroke();c.lineWidth=r;c.strokeStyle=i%3?'#ff2436':'#ff8a3c';c.stroke();P();c.arc(x,y,r*.6,0,TAU);c.fillStyle='#fff';c.fill()}}
  c.globalAlpha=1}
 function draw(){
- const I=TR[trip].v,dt=clamp(T-FXV.t,0,.05);FXV.t=T;watchFx(dt);draw3(dt);
+ const I=TR[trip].v,dt=clamp(T-FXV.t,0,.05);FXV.t=T;watchFx(dt);draw3(dt);warmStep(dt);
  // Leaving part of the last frame behind makes the ghost trails.
  c.globalCompositeOperation='destination-out';c.globalAlpha=1;c.fillStyle=`rgba(0,0,0,${trip==0?1:trip==1?.6:.4})`;c.fillRect(0,0,W,H);c.globalCompositeOperation='source-over';
  const q=G.shake*14*I,sx=rnd(-q,q),sy=rnd(-q,q);{ // the whole picture breathes a little on the beat

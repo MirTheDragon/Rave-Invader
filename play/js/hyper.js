@@ -3,7 +3,7 @@
    through all nine rings and the ship is thrown into hyperspace: the stars draw out into streaks, and things that are nothing but energy live
    there. All the while another galaxy grows ahead, until the ship drops out right under it.
    q is how far the flight has come: until HYT.go the approach, HYT.in the last ring, HYT.out back to normal space. */
-const HYT={go:.40,in:.50,out:.90},HY={o:[],k:0,ring:-1,seen:0,fx:0,w:0},HYN=9,HYGAP=17;
+const HYT={go:.30,in:.38,out:.90},HY={o:[],k:0,ring:-1,seen:0,fx:0,w:0},HYN=9,HYGAP=17;
 // Where the first ring is. It creeps closer, then the whole array rushes past.
 const hyBase=q=>q<HYT.go?lerp(165,34,mgS(q/HYT.go)*.55+.45*q/HYT.go):lerp(34,-HYN*HYGAP-8,((q-HYT.go)/(HYT.in-HYT.go))**1.7);
 const hyIn=q=>mgS((q-HYT.go-.035)/(HYT.in-HYT.go-.03))*(1-mgS((q-HYT.out)/.05));
@@ -29,6 +29,9 @@ function makeHyper(){
  HY.tun=add((()=>{const g=new THREE.CylinderGeometry(1,1,1,56,30,true);g.rotateX(PI/2);g.translate(0,0,-.5);return g})(),mat({...GL,side:THREE.BackSide,vertexShader:HD+`varying vec3 q;void main(){float d=-position.z*215.-8.;float a=atan(position.y,position.x);vec3 b=bendF(max(d,0.));q=vec3(a,d,0.);vec3 w=vec3(b.xy*.8+vec2(0.,6.)+position.xy*mix(62.,24.,smoothstep(0.,215.,d)),-d);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);${FAR}}`,
  fragmentShader:HD+`varying vec3 q;void main(){float a=q.x/6.28318+.5,d=q.y;vec2 p=vec2(a*3.,d*.0035-uT*.55);vec4 n=texture2D(uN,p),m=texture2D(uN,vec2(a*11.,d*.0022-uT*.9));float s=pow(n.g,2.2)*.8+pow(m.r,3.5)*1.4;
   float k=clamp(d/200.,0.,1.);int i=int(clamp(k*8.,0.,8.));vec3 c=mix(vec3(.34,.05,.20),mix(vec3(.10,.10,.52),vec3(.30,.62,1.),k),smoothstep(0.,.55,k+(n.b-.5)*.3))*s*(.30+.9*k)*(.55+.55*uOct[i]);
+  // the walls fold into a flower of light with six leaves, and its colour drifts from violet over green to gold on the way
+  float fo=abs(fract(a*6.+.12*sin(d*.03-uT))-.5)*2.,w=sin(fo*7.-d*.085+uT*3.2+n.g*3.),pt=pow(max(0.,1.-abs(w)*2.4),2.)*(.35+.65*m.g),hq=.74-.62*smoothstep(.38,.90,uQ)+.10*sin(d*.02-uT*.4);
+  c+=clamp(abs(fract(hq+vec3(0.,.6667,.3333))*6.-3.)-1.,0.,1.)*pt*(.34+.55*k)*(.45+.8*uOct[int(clamp(fo*8.,0.,8.))]);
   c+=vec3(.35,.55,1.)*pow(max(0.,1.-abs(fract(d*.012-uT*.8)-.5)*6.),3.)*.16*(.4+uBeat);c*=uK*smoothstep(-8.,20.,d);${MGout}}`}),-4.45);
  // the stars, drawn out. Blue ahead, red where they fall behind
  const sg=new THREE.PlaneGeometry(1,2,1,1);sg.translate(.5,0,0);
@@ -53,14 +56,15 @@ function makeHyper(){
  // the charge: arcs of light around the inside of each ring, never across the middle
  const fg=new THREE.RingGeometry(12,19,96,6);
  add(instanced(fg,HYN,i=>[i],1),mat({...GL,vertexShader:`attribute float aI;varying vec3 q;varying float D;`+HD+`void main(){float d=uB+aI*${HYGAP}.;vec3 b=bendF(max(d,0.));vec3 w=vec3(b.xy+vec2(0.,5.),-d)+position;q=vec3(position.xy,aI);vec3 vW=w;D=length(w-cameraPosition);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);${BACK}if(d<-2.)gl_Position=vec4(0.,0.,2.,1.);}`,
- fragmentShader:HD+`varying vec3 q;varying float D;void main(){float r=length(q.xy),a=atan(q.y,q.x),k=(r-12.)/7.;vec4 n=texture2D(uN,vec2(a*.6366+q.z*.37,k*.35-uT*.25));float s=pow(k,3.),z=pow(max(0.,1.-abs(n.g-.5)*9.),2.);vec3 c=(vec3(.16,.40,1.)*s*.55+vec3(.65,.88,1.)*z*k*k*1.3)*uC*(.5+.7*uHit[2])*uW*smoothstep(3.,14.,D);${MGout}}`}),-2.9)}
+ fragmentShader:HD+`varying vec3 q;varying float D;void main(){float r=length(q.xy),a=atan(q.y,q.x),k=(r-12.)/7.;vec4 n=texture2D(uN,vec2(a*.6366+q.z*.37,k*.35-uT*.25));float s=pow(k,3.),z=pow(max(0.,1.-abs(n.g-.5)*9.),2.);vec3 c=(vec3(.16,.40,1.)*s*.55+vec3(.65,.88,1.)*z*k*k*1.3)*uC*(.5+.7*uHit[2])*uW*smoothstep(3.,14.,D);${MGout}}`}),-2.9);makeWarpSky(add,GL,HD,FAR)}
 
 function drawHyper(dt,I,w){
  HY.w=w;for(const o of HY.o)o.visible=w>.01;if(w<=.01){HY.k=0;HY.ring=-1;HY.on=0;return}
- const u=HY.u,q=PLC.now=='relay'?PLC.q:1,k=mgS(w),play=G.mode=='play'&&PLC.now=='relay';
+ {const raw=PLC.q,hold=G.mode=='play'&&G.boss?.def?.warp||G.mode=='play'&&WPB.has(bossOf(G.wave))&&!(G.bossDone&&!G.boss&&G.left<=0)&&!G.lab?.place;HY.q=raw<(HY.q??0)-.2?raw:min(max(HY.q??raw,min(raw,.88)),1);HY.q=hold?min(raw,HYT.out-.015):raw>HYT.out-.02?min(1,max(HY.q,HYT.out-.02)+dt*.05):raw;if(G.lab?.d?.warp){HY.q=.62+.1*sin(T*.05);HY.k=1}}
+ const u=HY.u,q=PLC.now=='relay'?HY.q:1,k=mgS(w),play=G.mode=='play'&&PLC.now=='relay';
  if(PLC.now=='relay'){HY.k=lerp(HY.k,hyIn(q),min(1,dt*5));const b=hyBase(q);HY.b=HY.ring==-1?b:lerp(HY.b,b,min(1,dt*6))}
  u.uB.value=HY.b;u.uW.value=k;u.uK.value=HY.k*k;u.uQ.value=q;u.uR.value+=dt*(.02+HY.k*(1+.35*HA.chg));u.uC.value=clamp(q/HYT.go*.8+(q>HYT.go?.35:0))*k;
- for(const o of[HY.tun,HY.str])o.visible=HY.k>.01;
+ for(const o of[HY.tun,HY.str,HY.cub,HY.end])o.visible=HY.k>.01;
  // the other galaxy: a smudge at first, then it fills the sky
  const g=clamp((q-.05)/.85),far=clamp((q-HYT.out)/.10),b=bend(110),s=lerp(10,120,g**1.9)+45*mgS(far),x=b[0]*.5+lerp(10,0,g),y=max(b[1]*.5,-6)+lerp(34,66,g)+30*mgS(far);
  HY.gx=lerp(HY.gx??x,x,min(1,dt*1.5));HY.gy=lerp(HY.gy??y,y,min(1,dt*1.5));u.uG.value.set(HY.gx,HY.gy,-200,s);u.uM.value.x=k*lerp(.5,1,g)*(.92+.1*HA.r4);
@@ -75,17 +79,21 @@ const hyHurt=(a,b)=>Math.round(a+G.tier*b+G.heat*b*2),hyIs=f=>G.ents.some(e=>e.f
 function hyFire(){const L=G.ents.filter(e=>e.f===GUARDIAN&&!e.dead);if(!L.length&&HY.kills){G.score+=750;say('The array is yours','+750')}else warn('Array firing','Hold on',true,2.6);HY.on=0;
  for(const e of G.ents)if(!isPick(e)&&!e.dead&&!e.f?.hard){e.dead=1;const[a,b,q]=place(e.u,e.z);burst(a,b,q*.6,8,200)}G.q=[]}
 function relayBeat(){
- if(PLC.now!='relay'||G.boss)return false;if(!(G.left<=HY.left)){HY.n=HY.kills=HY.set=HY.in=HY.on=0;HY.ring=-1}HY.left=G.left;
+ if(PLC.now=='relay'&&!G.boss&&!G.lab&&routeOf(G.wave)[0]!='relay'){G.q=[];return true} // on the way out nothing new comes
+
+ if(PLC.now!='relay'){if(routeOf(G.wave)[0]!='relay'||G.boss)return false;G.q=[];return true}if(G.boss)return false;if(!(G.left<=HY.left)){HY.n=HY.kills=HY.set=HY.in=HY.on=HY.mid=0;HY.ring=-1}HY.left=G.left;
  const q=PLC.q;const n=HY.n++;G.q=[];if(G.left<5)return true;
  if(q<HYT.go){
   if(!HY.set){HY.set=1;HY.n=1;[-.55,.55].forEach((u,i)=>sendGuardian(u,i));warn('Relay guardians','Destroy them before the array fires',true,3)}
-  else if(HY.set==1&&q>.20&&!hyIs(GUARDIAN)||HY.set==1&&q>.27){HY.set=2;const m=G.ents.filter(e=>e.f===GUARDIAN&&!e.dead).length;(m?[0]:G.wave>16?[-.6,0,.6]:[-.4,.4]).forEach((u,i)=>sendGuardian(u,i+2))}
-  if(n%4==2&&q<HYT.go-.05)sendRow([[n%8==2?'rock':'foe',clamp(G.u+rnd(-.35,.35),-.9,.9),{sz:rnd(.8,1.2),r:.14,hp:n%8==2?1:undefined}].map(x=>x)]);
+  else if(HY.set==1&&q>.15&&!hyIs(GUARDIAN)||HY.set==1&&q>.20){HY.set=2;const m=G.ents.filter(e=>e.f===GUARDIAN&&!e.dead).length;(m?[0]:G.wave>16?[-.6,0,.6]:[-.4,.4]).forEach((u,i)=>sendGuardian(u,i+2))}
+  if(n%8==2&&q<HYT.go-.05)n%16==2?sendWisps(rnd(-.4,.4)):sendRay(flip());
   return true}
- if(q<HYT.in||q>HYT.out-.05)return true;
+ if(q<HYT.in||G.lab?.place&&q>HYT.out-.05)return true;
  // inside: one kind at a time first, then together
- if(G.heat>.3&&n%8==5&&random()<G.heat)sendRay(flip());const m=HY.m=(HY.m||0)+1,live=G.ents.filter(e=>e.f?.hy&&!e.dead).length;if(!HY.in){HY.in=1;HY.m=0;return true}
- if(live<5&&m%4==1){const i=floor(m/4)%4;if(i==0){sendRay(-1);sendRay(1)}else if(i==1){sendLash(rnd(-.4,.4));if(G.tier>4)sendRay(flip())}else if(i==2){sendNova(clamp(G.u+rnd(-.2,.2),-.7,.7));sendNova(clamp(-G.u+rnd(-.2,.2),-.8,.8))}else{sendLash(-.35);sendNova(.5*flip())}}
+ if(G.heat>.3&&n%8==5&&random()<G.heat)sendRay(flip());const m=HY.m=(HY.m||0)+1,live=G.ents.filter(e=>e.f?.hy&&!e.dead).length;if(!HY.in){HY.in=1;HY.m=0;spawn('bolt',clamp(G.u+rnd(-.2,.2),-.7,.7));warn('Between galaxies','Nothing here has a body',false,3);return true}
+ if(!HY.mid&&q>.62&&!G.lab?.foe){if(live>1&&q<.70)return true;HY.mid=1;titanStart(titanOf(G.lab?.wm||pick(WPSMALL)));G.boss.mid=1;return true}
+ if(m%8==6&&!hyIs(DUST)){sendDust();return true}
+ if(live<5&&m%4==1&&m%12==5){random()<.5?sendWisps(rnd(-.4,.4)):sendArc(rnd(-.45,.45))}else if(live<5&&m%4==1){const i=floor(m/4)%4;if(i==0){sendRay(-1);sendRay(1)}else if(i==1){sendLash(rnd(-.4,.4));if(G.tier>4)sendRay(flip())}else if(i==2){sendNova(clamp(G.u+rnd(-.2,.2),-.7,.7));sendNova(clamp(-G.u+rnd(-.2,.2),-.8,.8))}else{sendLash(-.35);sendNova(.5*flip())}}
  return true}
 
 /* Relay guardians. st 0 flying in, 1 waiting, 2 marking a lane, 3 letting go of a hoop of lightning. */

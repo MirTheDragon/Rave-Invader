@@ -1,10 +1,9 @@
 /* ---------- THE WINGMAN ----------
-   A form 5 pilot who comes in at the side of the screen in two cases only: when a ship of form 1 or 2 is about to lose a boss fight, and on the way
-   to a black hole, where it flies along until just before the event horizon and then veers off. It never crosses it. When the boss is dead it has an
-   excuse, and leaves. It fires the same bullets as the ship (G.shots), watches the ship and the boss, and talks about what it sees.
+   A form 5 pilot who comes in at the side of the screen in one case only: right at the start of a boss fight, when the ship is smaller than form 4 (ALMAX).
+   Never near a black hole. When the boss is dead it has an excuse, and leaves. It fires the same bullets as the ship (G.shots), watches the ship and the boss, and talks about what it sees.
    G.al: {st: in, on, out, sd: side of the screen, t: time in this state, hole: came for the black hole, n: shots left in the burst, cd}.
    Its place is set in screen pixels, so it can never cover the road ahead. */
-const AL={o:null,m:null,f:[],x:0,y:0,bub:null,said:-99},HOLES={hole:1,kerr:1},alHole=w=>!!HOLES[routeOf(w)[0]],
+const ALMAX=4,AL={o:null,m:null,f:[],x:0,y:0,bub:null,said:-99},HOLES={hole:1,kerr:1},alHole=w=>!!HOLES[routeOf(w)[0]],
  ALGUN={burst:20,gap:.062,rest:[1.5,2.1],dmg:1.25,foe:1.5},
  ALSAY={hello:['Did someone call in the fleet?'],six:['I got your 6.'],boss:['This guy is no joke.','Aim for the big one.','Keep moving. I keep shooting.'],stage:['Now it is angry.','That hurt it. Again!'],low:['It is bleeding. Finish it!'],hit:['Stay with me!','Shake it off, pilot.'],rel:['Changing mags.'],
   cover:['Reload. I cover you.','You load, I shoot.'],left:['Break left!','Go left, now!'],right:['Break right!','Go right, now!'],save:['Got the one on your nose.','That one was mine.'],rail:['Nice shot!','Now that is a cannon.'],roll:['Smooth.','Show-off.'],zip:['Wait for me!'],win:['Scratch one monster.','Drinks are on you.'],
@@ -31,8 +30,7 @@ function stepAlly(dt){
  if(G.lab?.ally){labAlly(dt);if(G.mode!='play')return}
  let A=G.al;const B=G.boss,near=alHole(G.wave),edge=near?alEdge():0;
  if(!A){
-  if(near&&G.alW!=G.wave&&!B&&!edge&&PLC.wave==G.wave&&HOLES[PLC.now]&&!PLC.next&&PLC.warp<3){G.alW=G.wave;return allyCall(1)}
-  if(B&&!B.dying&&!B.helped&&B.t>3&&G.tier<3&&G.lives<=2&&!G.voy&&!G.fall&&!G.sling&&!B.def?.survive&&!B.def?.drive&&B.type!='hole'){B.helped=1;allyCall()}return}
+  if(near||routeOf(G.wave)[0]=='quarry')return;if(B&&!B.dying&&B.t>4)B.helped=1;if(B&&!B.dying&&!B.helped&&B.t>1.2&&G.tier<ALMAX&&!G.voy&&!G.fall&&!G.sling&&!B.def?.survive&&!B.def?.drive&&B.type!='hole'){B.helped=1;allyCall()}return}
  A.t+=dt;A.spin=max(0,A.spin-dt/.75);
  if(A.st=='out'){if(A.t>2.2)G.al=null;return}
  if(edge==2){if(A.bye==null)alTalk('bye',1,2.6);return alGo()}

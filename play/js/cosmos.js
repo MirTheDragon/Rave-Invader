@@ -105,11 +105,13 @@ function coFlares(){const A=8,ST=3,g=new THREE.PlaneGeometry(1,2,24,1);g.transla
 
 /* Rocks: lumpy, cratered, dark, lit by whichever star is nearest. One shader, two crowds. */
 const CO_R=`varying vec3 vO,vN,vW,vL,vC,vQ;varying float vS;
-float lump(vec3 n,float s){return 1.+.24*sin(n.x*2.3+s*17.)*sin(n.y*2.9+s*31.)+.17*sin(n.z*3.7+s*7.+n.x*2.6)+.08*sin(n.y*7.+s*5.+n.z*5.);}
-vec3 shp(vec3 n,float s){return n*lump(n,s)*vec3(1.,.72+.3*h1(s),.62+.3*h1(s+3.));}
+// craters: a bowl with a raised rim, five on every rock, each with another size
+float pits(vec3 n,float s){float r=0.;for(int i=0;i<5;i++){float f=s*7.+float(i)*1.7;vec3 c=normalize(vec3(h1(f),h1(f+.31),h1(f+.67))-.5);float w=.16+.34*h1(f+.9),d=acos(clamp(dot(n,c),-1.,1.))/w;r+=w*(.42*(1.-smoothstep(0.,.95,d))-.16*exp(-(d-1.05)*(d-1.05)*22.));}return r;}
+float lump(vec3 n,float s){return 1.+.24*sin(n.x*2.3+s*17.)*sin(n.y*2.9+s*31.)+.17*sin(n.z*3.7+s*7.+n.x*2.6)+.08*sin(n.y*7.+s*5.+n.z*5.)+.035*sin(n.x*15.+s*3.)*sin(n.z*13.+s*11.)*sin(n.y*14.)-pits(n,s);}
+vec3 shp(vec3 n,float s){vec3 p=n*lump(n,s)*vec3(1.,.66+.3*h1(s),.56+.34*h1(s+3.));if(h1(s+5.)>.62)p.yz*=1.-.38*exp(-p.x*p.x*9.);return p;}
 mat3 rot(vec3 a,float t){float c=cos(t),s=sin(t),d=1.-c;return mat3(a.x*a.x*d+c,a.x*a.y*d+a.z*s,a.x*a.z*d-a.y*s,a.x*a.y*d-a.z*s,a.y*a.y*d+c,a.y*a.z*d+a.x*s,a.x*a.z*d+a.y*s,a.y*a.z*d-a.x*s,a.z*a.z*d+c);}
 void rock(vec3 at,float sz,float s,float spin){vec3 n=normalize(position),t=normalize(cross(n,abs(n.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,t);
- vec3 p=shp(n,s),p1=shp(normalize(n+t*.12),s),p2=shp(normalize(n+b*.12),s);
+ vec3 p=shp(n,s),p1=shp(normalize(n+t*.07),s),p2=shp(normalize(n+b*.07),s);
  mat3 M=rot(normalize(vec3(h1(s),h1(s+1.),h1(s+2.))-.5),spin+s*40.);vO=p;vS=s;vN=M*normalize(cross(p1-p,p2-p));vW=at+M*p*sz;
  vec3 L=vec3(.25,.45,-.35)*.05;vC=vec3(.42,.48,.66);for(int i=0;i<3;i++){vec3 d=uS[i].xyz-at;float q=uK[i].x*uS[i].w*uS[i].w/dot(d,d);L+=normalize(d)*q;vC+=(uCm[i]*.75+uCh[i]*.5)*min(q*4.,1.7);}vL=normalize(L);vQ=vL*M;
  gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
@@ -119,18 +121,22 @@ void main(){vec3 n=normalize(vN),o=normalize(vO),v=normalize(cameraPosition-vW);
  vec3 st=vQ*.05;float h=a.a*.75+b.a*.4+b.g*.2,h2=tri((vO+st)*.33+vS*9.,o).a*.75+tri((vO+st)*.9+vS*4.,o).a*.4+b.g*.2;
  float l=dot(n,vL)+clamp((h-h2)*2.6,-.55,.55),df=smoothstep(-.12,1.,l),rim=pow(1.-max(dot(n,v),0.),3.);
  vec3 alb=mix(vec3(.26,.25,.28),vec3(.62,.56,.53),a.a*.6+b.g*.5)*(.55+.6*a.g);
- vec3 c=alb*(vec3(.08,.09,.14)+vC*df*1.15)+vC*rim*smoothstep(-.5,.5,l)*.2+vC*pow(max(dot(reflect(-vL,n),v),0.),14.)*.1*b.a;
- c+=vC*vC*smoothstep(.72,.95,a.b)*.12*(.4+uBeat);gl_FragColor=vec4(min(c,vec3(.8)),1.);}`;
+ vec3 c=alb*(vec3(.15,.16,.22)+vC*df*1.45)+vC*rim*smoothstep(-.5,.5,l)*.2+vC*pow(max(dot(reflect(-vL,n),v),0.),14.)*.1*b.a;
+ c+=vC*vC*smoothstep(.72,.95,a.b)*.12*(.4+uBeat);
+ // every third one is hot inside: seams of light that follow the bass
+ float hs=h1(vS*3.+.2);if(hs>.62){float se=pow(max(0.,1.-abs(b.g-.5)*13.),3.)*smoothstep(.35,.62,a.b);c+=mix(vec3(1.,.38,.10),vec3(.55,.45,1.),step(.86,hs))*se*(.35+1.2*uCb)*(.5+.5*uBeat);}
+ // fine grain up close
+ c*=.86+.28*tri(vO*3.1+vS,o).b;gl_FragColor=vec4(min(c,vec3(.85)),1.);}`;
 function coRocks(){
  // Loose ones. aI: angle round the road, distance from its centre line, start, size. aJ: speed, crossing, order of appearance, seed.
- const N=72,L=200,ig=new THREE.IcosahedronGeometry(1,2),jj=[],g=instanced(ig,N,i=>{const s=i%9==0?rnd(3,5):i%3==0?rnd(1.3,2.4):rnd(.35,1.1),x=i%4==1;jj.push(floor(rnd(6,15))/10,x?(random()<.5?-1:1)*rnd(4,9):0,(i*.618)%1,random());
+ const N=88,L=200,ig=new THREE.SphereGeometry(1,24,16),jj=[],g=instanced(ig,N,i=>{const s=i%9==0?rnd(3,5):i%3==0?rnd(1.3,2.4):rnd(.35,1.1),x=i%4==1;jj.push(floor(rnd(6,15))/10,x?(random()<.5?-1:1)*rnd(4,9):0,(i*.618)%1,random());
   return[random()*TAU,15+s*1.4+random()**1.6*26,random(),s]},4);g.setAttribute('aJ',new THREE.InstancedBufferAttribute(new Float32Array(jj),4));
  CO.loose=coAdd(g,coMat(`attribute vec4 aI,aJ;${CO_R}
  void main(){float z=mod(aI.z*${L}.+uCr*aJ.x,${L}.)-${L-14}.,see=smoothstep(aJ.z-.06,aJ.z+.06,.5+uCw*.6)*smoothstep(-${L-14}.,-${L-60}.,z);
   vec2 d=vec2(cos(aI.x),sin(aI.x)),q=d*aI.y;if(aJ.y!=0.)q+=vec2(-d.y,d.x)*(mod(uCt*aJ.y+aJ.w*140.,140.)-70.);
   vec3 p=vec3(q+bendF(-z).xy+vec2(0.,3.5),z);if(see<.01){gl_Position=vec4(2.,2.,2.,1.);return;}rock(p,aI.w*see,aJ.w,uCt*(1.6-aI.w*.25)*(.4+aJ.w));}`,CO_RF),0);
  // Belts. Orbit in star radii, phase, height, size. Inner ones run faster.
- const bg=instanced(new THREE.IcosahedronGeometry(1,1),150,i=>[0,random(),random(),random()],4);
+ const bg=instanced(new THREE.SphereGeometry(1,13,9),150,i=>[0,random(),random(),random()],4);
  coAdd(bg,coMat(`attribute vec4 aI;${CO_ORB}${CO_R}
  void main(){int k=int(aI.x);vec3 at=orb(k,aI.yzw,0.);float s=(.35+.028*uS[k].w*pow(h1(aI.w*9.),3.)+.012*uS[k].w*h1(aI.w*5.))*smoothstep(0.,.5,uK[k].x)*orbSee(at);if(uK[k].x<.01||s<.01){gl_Position=vec4(2.,2.,2.,1.);return;}
   rock(at,s,aI.w,uCt*(.15+aI.y*.35));}`,CO_RF),0)}
@@ -154,7 +160,7 @@ function coDust(){const g=new THREE.PlaneGeometry(1,2,18,1);g.translate(.5,0,0);
 function drawCosmos(dt,v,I,w,hero){
  if(!CO.on)return;const u=CO.u,go=min(1,v/6);{const n=floor(M.pos);if(n!=CO.bn){if(n%4==0||M.drop){CO.bt=0}CO.bn=n}CO.bt=(CO.bt??9)+dt*(go>0?1:0);const k=CO.bt/2.1;u.uCx.value.set(min(k,1),k<1?(1-k)**1.3*min(1,k*14)*(.45+.55*I):0)}w=clamp(w);CO.t+=dt*go*(.45+.55*I);CO.b=lerp(CO.b,M.bass*I,min(1,dt*7));
  u.uCt.value=CO.t;u.uCb.value=CO.b;u.uCw.value=w;u.uCr.value=(u.uCr.value+dt*v)%2000;
- for(const o of CO.ms)o.visible=o==CO.loose||w>0;
+ for(const o of CO.ms)o.visible=o==CO.loose?!(HY.k>.2):w>0;
  let ar=0,ax=0,ay2=-1;
  for(const s of CO.s){
   if(hero){ // the big one. The road rises towards it, swings down over its face, passes beneath the flares and leaves on the other side.

@@ -30,11 +30,11 @@ mixAt=w=>{const M=G.mix;while(M.length<w){const n=M.length+1,P=M.map(m=>m.r),nea
   const ok=k=>k=='orbit'?!(near.at(-1)=='orbit'&&near.at(-2)=='orbit'):!near.includes(k)&&!(HOLE3[k]&&P.slice(-3).some(r=>HOLE3[r[0]]))&&!(n<5&&(k=='hole'||k=='kerr'))&&!(n<6&&k=='relay')&&!(n==1&&(k=='quarry'||k=='deep'));
   const L=Object.keys(MIXW).filter(ok),W=L.map(k=>MIXW[k]/(.6+P.filter(r=>r[0]==k).length/MIXW[k])**1.5);let x=random()*W.reduce((a,b)=>a+b),q=0;while(q<L.length-1&&(x-=W[q])>0)q++;
   const k=L[q],r=k=='orbit'?['orbit',pick(WORLDNAMES.map((_,i)=>i).filter(i=>!worlds.includes(i)))]:[k];
-  const used=M.map(m=>m.b);let b='';if(k=='hole')b='void';else if(k=='kerr')b='vesper';else if(n>1){const big=n>3&&random()<.68&&!(used.at(-1) in BOSSRANK&&used.at(-2) in BOSSRANK),S=big?Object.keys(BOSSRANK).filter(b=>BOSSRANK[b]<=n):SMALLB,c=b=>used.filter(x=>x==b).length,m=min(...S.map(c));b=pick(S.filter(b=>c(b)==m))}
+  const used=M.map(m=>m.b);let b='';if(k=='hole')b='void';else if(k=='relay'){const c=b=>used.filter(x=>x==b).length;b=WPBIG[c(WPBIG[0])==c(WPBIG[1])?+(random()<.5):+(c(WPBIG[0])>c(WPBIG[1]))]}else if(k=='kerr')b='vesper';else if(n>1){const big=n>3&&random()<.68&&!(used.at(-1) in BOSSRANK&&used.at(-2) in BOSSRANK),S=big?Object.keys(BOSSRANK).filter(b=>BOSSRANK[b]<=n):SMALLB,c=b=>used.filter(x=>x==b).length,m=min(...S.map(c));b=pick(S.filter(b=>c(b)==m))}
   M.push({r,b})}return M[w-1]},
 routeOf=w=>{if(G.mix){const r=mixAt(w).r;return G.world!=null&&r[0]=='orbit'?['orbit',G.world]:r}const r=ROUTE[(w-1)%ROUTE.length];return r[0]!='orbit'?G.world!=null?['orbit',G.world]:r:['orbit',G.world??(r[1]+floor((w-1)/ROUTE.length)*4)%NW]};
 const PLC={now:'deep',next:null,n:0,nn:0,warp:0,q:0,w:{orbit:0,battle:0,star:0,dyson:0,pulsar:0,unmaker:0,ring:0,quarry:0,warworlds:0,kerr:0,relay:0,hole:0,inside:0,deep:1},warned:0,wave:0,old:null,bg:.6};
-function goTo(name,n=0){if(PLC.warp>0||PLC.now==name&&PLC.n==n)return;PLC.next=name;PLC.nn=n;PLC.warp=WARPT;if(PLC.quick){PLC.quick=0;for(const k in PLC.w)PLC.w[k]=min(PLC.w[k],.3);PLC.warp=WARPT*.72}}
+function goTo(name,n=0){if(PLC.warp>0){if(PLC.next){PLC.next=name;PLC.nn=n}return}if(PLC.now==name&&PLC.n==n)return;PLC.next=name;PLC.nn=n;PLC.warp=WARPT;if(PLC.quick){PLC.quick=0;for(const k in PLC.w)PLC.w[k]=min(PLC.w[k],.3);PLC.warp=WARPT*.72}}
 /* Every way in and out follows an orbit. A place comes out of the warp small and far off to one side, swings round and slows down in front of the ship.
    When its wave is over the ship flies past it: it swells, slides by on one side and falls behind, and only then come the lines of the jump.
    P.ar: how far it has arrived, P.lv: how far it is on its way out, both 0 to 1. Some just vanish: a fleet jumps away ship by ship, the relay throws the ship out. */
@@ -51,7 +51,7 @@ function makePlaces(){
 function drawPlaces(dt,v,I){
  const P=PLC,t=G.voy?G.voy.s:G.fall?G.fall.s:null,d=BHdim(t);
  // The route follows the wave. In the menu the game shows itself off.
- if(G.mode=='play'&&P.wave!=G.wave&&!G.voy&&!G.fall){P.wave=G.wave;warnPlace(G.wave);const r=routeOf(G.wave);if(P.now==r[0]&&P.n==(r[1]||0))P.q=0;goTo(r[0],r[1]||0)}
+ if(G.mode=='play'&&P.wave!=G.wave&&!(P.warp>0&&!P.next)&&!G.voy&&!G.fall){P.wave=G.wave;warnPlace(G.wave);const r=routeOf(G.wave);if(P.now==r[0]&&P.n==(r[1]||0))P.q=0;goTo(r[0],r[1]||0)}
  if(G.mode=='menu'&&(P.now=='deep'||P.now=='inside')&&!P.next)goTo('orbit',0);
  if(P.warp>0){const was=P.warp;P.warp=max(0,P.warp-dt);
   if(P.next&&was>WARPT*.66&&P.warp<=WARPT*.66){if(P.now!=P.next&&!FADES[P.now])P.w[P.now]=0;P.now=P.next;P.n=P.nn;P.next=null;P.q=0;P.ar=0;P.lv=0;P.sd=flip();P.sx=0;if(G.mode=='play'&&P.now!='hole'&&!G.boss)say(P.now=='orbit'?WORLDNAMES[P.n%NW]:PLACES[P.now].name,`Wave ${G.wave}`)}}

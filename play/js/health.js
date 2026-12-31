@@ -3,7 +3,7 @@
    core, The Sum a green shield over both. That Which Waits has one green bar, and its last form white over purple over blue. */
 const SHIPS=new Set(['cube','hive','litany','throne','concord','mandate','uninvited','queen','wreck','scourge']);
 const HB={red:['#ff5a5f','#e0102c','#5a0614'],orange:['#ffc06a','#ff7a10','#6a2c00'],blue:['#a6d8ff','#1f86ff','#062a66'],green:['#a8ffc0','#16d860','#04491f'],purple:['#d9a6ff','#9a2cff','#33085e'],white:['#ffffff','#dfe6f5','#5d6478']};
-const layersOf=B=>B.def?.survive?B.ev?['blue','purple','white']:['green']:B.two?['red','white']:B.type=='cube'?['red','orange','green']:SHIPS.has(B.type)?['red','orange']:['red'];
+const layersOf=B=>B.def?.survive?B.ev?['blue','purple','white']:['green']:B.two?['red','white']:B.type=='cube'?['red','orange','green']:B.def?.warp?B.def.mini?['blue']:['purple','blue']:SHIPS.has(B.type)?['red','orange']:['red'];
 
 /* That Which Waits, as the player left it. p: how much of the green bar is left. n: meetings, won: how often its last form was killed.
    Its wounds stay from one meeting to the next, also between games. A ship at its last form that hits it without a pause from the first beat

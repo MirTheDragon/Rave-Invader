@@ -39,7 +39,7 @@ function init3(){
  try{R3=new THREE.WebGLRenderer({canvas:glc,alpha:true,antialias:true,powerPreference:'high-performance'})}catch(e){R3=null;$('msg').textContent='This browser can’t draw 3D. Try Chrome with hardware acceleration on.';return}
  R3.setClearColor(0,0);makeFluid();R3.outputColorSpace=THREE.LinearSRGBColorSpace;S3=new THREE.Scene();cam=new THREE.PerspectiveCamera(60,1,.3,220);
  U3={uSing:{value:0},uT:{value:0},uBeat:{value:0},uBass:{value:0},uMid:{value:0},uHigh:{value:0},uBands:{value:M.bands},uRoad:{value:0},uGate:{value:0},uDrop:{value:0},uBn:{value:0},uBp:{value:0},uRun:{value:0},uPh:{value:new THREE.Vector4()},uAmp:{value:new THREE.Vector4(9,5,.35,0)},uI:{value:1},uPx:{value:4},uPxS:{value:4},uGo:{value:Array.from({length:5},()=>new THREE.Vector4(0,-999,0,0))}};
- makeHist();makeRoad();makeTowers();makeGaps();makeCells();makeBars();makeShards();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
+ makeHist();makeRoad();makeTowers();makeGaps();makeCells();makeBars();makeGates();makeStars();makeSun();makeShip();makeWeapons();makeBooms();makeClouds();makeStageFx();makeGore();makePlaces();makeSling();makeWing();makeAlly();makeArcs();makeStrikes();inFront(ship);WG.o.forEach(inFront);inFront(AL.o);resize3()}
 function resize3(){if(!R3)return;
  R3.setPixelRatio(min(devicePixelRatio||1,res3));R3.setSize(W,H,false);
  pxu=Ra/RR;U3.uPx.value=min(devicePixelRatio||1,res3)*pxu*.13;U3.uPxS.value=U3.uPx.value*lerp(1,.6,VW.spd);aim3()}
@@ -119,16 +119,6 @@ function makeEdges(){const wt=WAVE.tex=new THREE.DataTexture(WAVE.data,WAVE.n,1,
 const instanced=(geo,n,fill,size)=>{const g=new THREE.InstancedBufferGeometry();g.index=geo.index;g.setAttribute('position',geo.attributes.position);if(geo.attributes.normal)g.setAttribute('normal',geo.attributes.normal);if(geo.attributes.uv)g.setAttribute('uv',geo.attributes.uv);
  const a=new Float32Array(n*size);for(let i=0;i<n;i++)fill(i).forEach((v,k)=>a[i*size+k]=v);g.setAttribute('aI',new THREE.InstancedBufferAttribute(a,size));g.instanceCount=n;return g};
 const add3=(g,m)=>{const o=new THREE.Mesh(g,m);o.frustumCulled=false;S3.add(o);return o};
-
-/* Broken crystals drifting overhead. */
-function makeShards(){
- const g=instanced(new THREE.OctahedronGeometry(1,0),54,i=>[rnd(-1.45,1.45),random(),rnd(11,25),random()],4);
- PLC.shards=add3(g,mat({uniforms:{...common(),uRoad:U3.uRoad},vertexShader:`attribute vec4 aI;uniform float uNote[12],uHit[9];uniform float uRoad,uT;varying vec3 vP;varying float vF;${BEND}
- mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
- void main(){float L=130.,z=mod(aI.y*L+uRoad*(.6+aI.w*.5),L)-L+8.;float b=.7*uNote[int(aI.w*11.99)]+.5*uHit[int(aI.w*47.)%6+2];float s=smoothstep(-122.,-90.,z)*(.35+aI.w*.75+b*1.3);
-  vec3 p=position*vec3(.55,1.7,.55)*s;p.xy*=r2(uT*(.5+aI.w)+aI.x*9.);p.yz*=r2(uT*(.9-aI.w)+aI.y*20.);
-  float a=aI.x+sin(uT*.3+aI.w*6.)*.15;p+=vec3(sin(a)*aI.z,cos(a)*aI.z-1.,z)+vec3(bendF(-z).xy,0.);vF=aI.w;vec4 m=modelViewMatrix*vec4(p,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}`,
- fragmentShader:`varying vec3 vP;varying float vF;${GLSL_LIT}void main(){${FACE}vec3 c=rgbLit(n,v,vF+uT*.05,vec3(.03));gl_FragColor=vec4(mix(vec3(dot(c,vec3(.33))),c,.15)*.55,1.);}`}))}
 
 /* Gates that turn and fly past, one shape after another. */
 const gates=[];
