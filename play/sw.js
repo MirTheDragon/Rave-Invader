@@ -2,7 +2,8 @@
    At every start it asks for the newest version number first: a newer game is fetched and shown right away, and only when that fails or takes
    too long the kept copy opens. So an installed app never stays behind. */
 const RAW='https://raw.githubusercontent.com/MirTheDragon/rave-invader/gh-pages/play/',PAGE=new URL('index.html',self.registration.scope).href,BOX='rave-invader';
-const num=v=>v.split('.').reduce((a,b)=>a*1000+ +b,0),verOf=t=>(t.match(/id="ep">Version ([0-9.]+)</)||[])[1];
+// The update number always has three parts and stands in a comment before the version that players see: 5.5 on the screen, 5.5.1 here
+const num=v=>[...v.split('.'),0,0].slice(0,3).reduce((a,b)=>a*1000+ +b,0),verOf=t=>(t.match(/id="ep">Version ([0-9.]+)</)||[])[1];
 const late=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('late')),ms))]);
 const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(r.status);return r.text()};
 async function kept(){const r=await(await caches.open(BOX)).match(PAGE);return r?{r,v:r.headers.get('x-version')||'0'}:null}
