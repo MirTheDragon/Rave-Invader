@@ -9,11 +9,11 @@ const HB={red:['#ff5a5f','#e0102c','#5a0614'],orange:['#ffc06a','#ff7a10','#6a2c
  flesh:['#ff5a5f','#e0102c','#5a0614'],armor:['#ffb45e','#ff7208','#642800'],hull:['#fff79a','#ffe000','#5e4c00'],shields:['#b4f1ff','#14b9f2','#063c58'],exotic:['#a8ffc0','#16d860','#04491f'],energy:['#9db8ff','#2456ff','#0a1a66'],light:['#ffffff','#dfe6f5','#5d6478'],pdcs:['#ffffff','#e9eef8','#5d6478'],warp:['#efe0ff','#cfa8ff','#4a2f70']};
 const LAY={shell:'fa',leech:'fa',brood:'fa',metronome:'fa',gate:'fa',widow1:'fa',wyrm:'fa',god:'fa',hive:'ah',wreck:'ah',scourge:'ah',litany:'ah',uninvited:'ah',throne:'ahs',cube:'ahs',mandate:'ahs',concord:'ahs',queen:'ahsp',eater:'ahs'},LAYN={f:'flesh',a:'armor',h:'hull',s:'shields',p:'pdcs',w:'warp',x:'exotic',l:'light',e:'energy'},
  LAYS={flesh:'',armor:'Armor broken',hull:'Hull breached',shields:'Shields down',pdcs:'Point defence down',warp:'Warp field broken',light:'Energy drained',exotic:'Exotic matter gone',energy:'Plasma burnt out'},LAYT={flesh:'Flesh',armor:'Armor',hull:'Hull',shields:'Shields',pdcs:'PDCs',warp:'Warp',light:'Energy',exotic:'Exotic matter',energy:'Plasma'},
- /* HOW MUCH THERE IS. One segment is the same amount in every fight: about two seconds of steady fire from the ship you fly (SEGD: the damage in it, for every
+ /* HOW MUCH THERE IS. One segment is the same amount in every fight: about one second of steady fire from the ship you fly (SEGD: the damage in it, for every
     form of the ship). How the segments are spread says what the boss is made of, and how many there are says how hard it is. From the bottom bar up;
     after a stroke: the second form, or what comes on top when the boss unfolds. In black holes a colour that a boss already had keeps its size in the next form
     (only the sliver of blue at the start of That Which Waits grows). */
- SEGD=[1,10,17,25,37,58,68,105,165],
+ SEGD=[.5,5,8.5,12.5,18.5,29,34,52.5,82.5],
  SEG=(o=>{for(const k in o)o[k]=o[k].split('/').map(s=>s.split(' ').map(Number));return o})({ripjaw:'7',ball:'8',echo:'8',twins:'9',conductor:'10',sub:'11',hydra:'12',shell:'3 6',leech:'5 5',brood:'6 3',metronome:'3 8',
   knot:'5 5',lantern:'6 4',static:'4 6',firstlight:'12 7/6',taker:'8 11/6',serpent:'15 12/9',
   choir:'20',gate:'9 13',widow1:'13 6/10 4 7',wyrm:'9 11/8 7 7',god:'16 9/12 6 8',vesper:'21/21 12 9',

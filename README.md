@@ -64,9 +64,9 @@ The rarest ones wait far out. The rest are yours to find.
 <p><img src="media/headers/versions.jpg" width="100%" alt="Versions"></p>
 
 <!-- versions: newest first, only three -->
+- **5.5.1** Every boss falls twice as fast, and the start screen says Episode 5.
 - **5.5** Fight black hole bosses as long as you like, two very rare giants, new bosses and designs, a new launch, boss bars that shatter
 - **5.4.1** The start screen fits phones held sideways
-- **5.4** Energy beings in the galactic warp, music that follows the boss fight, a simple start screen
 
 [All versions](https://mirthedragon.github.io/Rave-Invader/#versions)
 
