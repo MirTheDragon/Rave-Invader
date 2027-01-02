@@ -1,12 +1,13 @@
 /* On the web the game is a single file. A page that still asks for this file there is an old copy of it: send it to the newest one. */
-if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.3'+(n?'.'+n:''))})();
+if(/githack|github\.io/.test(location.host))(()=>{const k='ri-old',n=+(sessionStorage.getItem(k)||0);if(n>2)return;sessionStorage.setItem(k,n+1);location.replace((n?'https://mirthedragon.github.io/Rave-Invader/play/':location.pathname)+'?v=5.6.4'+(n?'.'+n:''))})();
 /* ---------- LOOP ---------- */
+const MPIC={on:/Android/.test(navigator.userAgent),cv:null,tt:null,L:[],wait:0};
 let lastT=performance.now(),slow=0;const letters=[];
 // The title tears into red, green and blue on the bass. Mellow, the reduced motion default, keeps the tear small and the letters still.
 function titleFx(){
  const v=TR[trip].v,calm=trip==0,d=1.5+(M.bass*7+M.pulse*3)*v*(calm?.4:1),H=[$('title').style,$('ep').style];
  for(const h of H){h.setProperty('--d',d.toFixed(1)+'px');h.setProperty('--y',(calm?0:sin(T*1.7)*d*.35).toFixed(1)+'px')}
- letters.forEach((s,i)=>{const b=calm?0:M.bands[(i*5+2)%NB]*v;s.style.transform=calm?'':`translateY(${(-b*9).toFixed(1)}px) scaleY(${(1+b*.16).toFixed(3)})`})}
+ const tf=[];letters.forEach((s,i)=>{const b=calm?0:M.bands[(i*5+2)%NB]*v;s.style.transform=calm?'':`translateY(${(-b*9).toFixed(1)}px) scaleY(${(1+b*.16).toFixed(3)})`;tf.push(calm?[0,1]:[-b*9,1+b*.16])});if(MPIC.on&&MPIC.title)MPIC.title(d,calm?0:sin(T*1.7)*d*.35,tf)}
 // Saving power: sixty pictures a second at most, however fast the screen is, and thirty while nobody is playing.
 let nextF=0;
 function frame(now){
